@@ -25,7 +25,7 @@ struct Instruction
 namespace InstructionTable
 {
   const Instruction* findByName(const std::string &name);
-  const Instruction* findByOpcode(int opcode);
+  const Instruction* findByOpcode(Opcode opcode);
 
   // "LDA 0 99" for a command, "-5" for a number, "" for an empty word
   std::string getText(const Word &word);

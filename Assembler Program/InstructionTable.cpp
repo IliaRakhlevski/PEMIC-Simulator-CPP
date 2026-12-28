@@ -43,13 +43,13 @@ const Instruction* InstructionTable::findByName(const std::string &name)
 }
 
 
-const Instruction* InstructionTable::findByOpcode(int opcode)
+const Instruction* InstructionTable::findByOpcode(Opcode opcode)
 {
-  static const std::map<int, const Instruction*> dictionary = []
+  static const std::map<Opcode, const Instruction*> dictionary = []
   {
-    std::map<int, const Instruction*> result;
+    std::map<Opcode, const Instruction*> result;
     for (const Instruction &instruction : instructions)
-      result[static_cast<int>(instruction.opcode)] = &instruction;
+      result[instruction.opcode] = &instruction;
     return result;
   }();
 
@@ -60,11 +60,11 @@ const Instruction* InstructionTable::findByOpcode(int opcode)
 
 std::string InstructionTable::getText(const Word &word)
 {
-  if (word.getKind() == WordKind::EMPTY)
+  if (word.isEmpty())
     return "";
 
   const Instruction *instruction = nullptr;
-  if (word.getKind() == WordKind::COMMAND)
+  if (word.isCommand())
     instruction = findByOpcode(word.getOpcode());
 
   if (instruction == nullptr)

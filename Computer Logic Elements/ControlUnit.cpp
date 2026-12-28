@@ -1,6 +1,8 @@
 #include "ControlUnit.h"
 #include "Computer.h"
 #include "../ALU Operations/DataOperation.h"
+#include "../Assembler Program/InstructionTable.h"
+#include "../Assembler Program/PerformAssemblerCommand.h"
 
 
 ControlUnit::ControlUnit(Computer &usedComputer) : computer(usedComputer)
@@ -8,12 +10,12 @@ ControlUnit::ControlUnit(Computer &usedComputer) : computer(usedComputer)
 }
 
 
-const AssemblerCommand& ControlUnit::getCurrentCommand() const
+const Word& ControlUnit::getCurrentCommand() const
 {
-  const AssemblerCommand *command = computer.m_RegIR.getCommand();
-  if (command == nullptr)
+  const Word &command = computer.m_RegIR.getValue();
+  if (!command.isCommand())
     throw std::logic_error("There is no command in IR");
-  return *command;
+  return command;
 }
 
 
@@ -44,7 +46,7 @@ void ControlUnit::copyValue(const std::string &text, const ComputerLogicBuffer &
 void ControlUnit::setNumber(const std::string &text, const Elements &from, ComputerLogicBuffer &to, int number)
 {
   announceTransfer(text, from, to);
-  to.setValue(AssemblerData(number));
+  to.setValue(Word::fromNumber(number));
 }
 
 
@@ -105,10 +107,10 @@ void ControlUnit::checkAddress(int address)
 
 void ControlUnit::setMAR()
 {
-  const AssemblerCommand &command = getCurrentCommand();
+  const Word &command = getCurrentCommand();
   const int address = command.getAddress();
 
-  if (command.getAddressing() == Addressing::DIRECT)
+  if (!command.isIndexed())
   {
     setNumber("Direct addressing mode: Set value IR[AD] = " + std::to_string(address) + " in register 'MAR'",
       { &computer.m_RegIR }, computer.m_RegMAR, address);
@@ -175,8 +177,8 @@ void ControlUnit::moveCommandFromMemToIR()
 
 void ControlUnit::executeAssemblyLine()
 {
-  const AssemblerCommand &command = getCurrentCommand();
-  command.performCommand(*this);
+  const Word command = getCurrentCommand();
+  PerformAssemblerCommand::get(command.getOpcode()).performCommand(*this, command);
 
   setE(0);
   if (computer.m_RegM.getNumber() == 1 ||
@@ -218,7 +220,9 @@ void ControlUnit::moveDataFromMemToMBR()
   const int address = computer.m_BusMEM_Add.getNumber();
   const ComputerLogicBuffer &cell = computer.m_Memory.getCell(address);
 
-  if (cell.getCommand() != nullptr)
+  if (cell.getValue().isEmpty())
+    throw ProgramError("ERROR: Empty assembly line");
+  if (cell.getValue().isCommand())
     throw ProgramError("ERROR: This line is command line and contains no data");
 
   copyValue("Copy value " + cell.getValueText() + " from memory to memory data bus",
@@ -234,7 +238,7 @@ void ControlUnit::performInt()
 {
   // ICODE holds the lowest of the waiting interrupts
   computer.getNotifier().transfer({ &computer.m_RegINT }, computer.m_RegICODE);
-  computer.m_RegICODE.setValue(AssemblerData(computer.m_RegINT.getMinOneBit()));
+  computer.m_RegICODE.setValue(Word::fromNumber(computer.m_RegINT.getMinOneBit()));
 
   setCurrentOperString("    ", "Copy PC value in address 256 of main memory - saving next assembly line address");
 
@@ -290,7 +294,7 @@ void ControlUnit::moveDataFromAluResToA()
 }
 
 
-void ControlUnit::performALUCommand(const AssemblerCommand &command, const std::string &message)
+void ControlUnit::performALUCommand(const Word &command, const std::string &message)
 {
   setCurrentOperString("    ", message);
 
@@ -310,7 +314,7 @@ void ControlUnit::performALUCommand(const AssemblerCommand &command, const std::
 }
 
 
-void ControlUnit::performALUOperation(const AssemblerCommand &command)
+void ControlUnit::performALUOperation(const Word &command)
 {
   // SHL has no operand in memory: MBR still holds the command itself
   const bool hasOperand = command.getOpcode() != Opcode::SHL;
@@ -326,14 +330,14 @@ void ControlUnit::performALUOperation(const AssemblerCommand &command)
     case Opcode::OR:  operation.operationOR();  break;
     case Opcode::CMP: operation.operationCMP(); break;
     case Opcode::SHL: operation.operationSHL(); break;
-    default: throw std::logic_error("'" + command.toString() + "' is not an ALU command");
+    default: throw std::logic_error("'" + InstructionTable::getText(command) + "' is not an ALU command");
   }
 
   Elements operands = { &computer.m_ALURegA };
   if (hasOperand)
     operands.push_back(&computer.m_ALURegMBR);
 
-  setNumber("Performing of '" + command.toString() + "' command",
+  setNumber("Performing of '" + InstructionTable::getText(command) + "' command",
     operands, computer.m_ALURegRes, operation.getResult());
 
   setS(operation.S);

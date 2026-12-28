@@ -1,24 +1,42 @@
 #include "ComputerLogicBuffer.h"
+#include "../Assembler Program/InstructionTable.h"
 #include <utility>
 
 
 ComputerLogicBuffer::ComputerLogicBuffer(const Notifier &notifier, ElementType type, int size, std::string name) :
-  ComputerLogicElement(notifier, type, std::move(name)), bufferSize(size), value(std::make_unique<AssemblerData>(0))
+  ComputerLogicElement(notifier, type, std::move(name)), bufferSize(size), value(getInitialValue())
 {
 }
 
 
-void ComputerLogicBuffer::setValue(const Assembler &newValue)
+Word ComputerLogicBuffer::getInitialValue() const
 {
-  value = newValue.copyValue();
+  return getElementType() == ElementType::MEM_CELL ? Word() : Word::fromNumber(0);
+}
+
+
+void ComputerLogicBuffer::setValue(const Word &newValue)
+{
+  value = newValue;
   notifyChanged();
 }
 
 
 void ComputerLogicBuffer::clearValue()
 {
-  if (getCommand() == nullptr && getNumber() == 0)   // already clear
-    return;
+  const Word initial = getInitialValue();
+  if (value != initial)
+    setValue(initial);
+}
 
-  setValue(AssemblerData(0));
+
+std::string ComputerLogicBuffer::getValueText() const
+{
+  return InstructionTable::getText(value);
+}
+
+
+std::string ComputerLogicBuffer::getBitsText() const
+{
+  return value.getBitsText().substr(Word::SIZE - bufferSize);
 }

@@ -28,7 +28,7 @@ void ProgramRunning::loadProgToMemory()
   computer.resetAll();
 
   for (const AssemblerLine &line : program.lines)
-    computer.m_Memory.setCellValue(line.getLocation(), line.getContent());
+    computer.m_Memory.setCellValue(line.location, line.content);
 }
 
 
@@ -56,9 +56,12 @@ void ProgramRunning::continueProgramRunning()
       cpu.setCurrentOperString("", "Executing of assembly line at address " + std::to_string(address));
       ControlUnit::checkAddress(address);
 
-      if (computer.m_Memory.getCell(address).getCommand() == nullptr)
+      const Word &word = computer.m_Memory.getCell(address).getValue();
+      if (!word.isCommand())
       {
-        cpu.setCurrentOperString("", "Current assembly line is DATA line. End of program running");
+        cpu.setCurrentOperString("", word.isEmpty()
+          ? "Current assembly line is NULL. End of program running"
+          : "Current assembly line is DATA line. End of program running");
         break;
       }
 

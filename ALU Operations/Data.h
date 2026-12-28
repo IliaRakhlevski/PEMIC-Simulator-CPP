@@ -23,6 +23,5 @@ public:
   std::vector<uint8_t>& getBits() { return bits; }
   int getSignBit() const { return static_cast<int>(bits.size()) - 1; }
 
-  void clearBits(int first, int last);
   void updateNumber();                  // call it after changing the bits
 };

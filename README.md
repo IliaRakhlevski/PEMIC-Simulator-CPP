@@ -54,6 +54,21 @@ would, and does not use the arithmetic of the host computer. After every operati
 32768 cells of 24 bits, addresses 0–32767. A cell holds either a number (−8388608 … 8388607) or an
 instruction. Program and data share the same memory.
 
+### A word of 24 bits
+
+A number is kept in two's complement. An instruction has three fields; the layout and the opcodes are
+those of the book:
+
+| Bits | Field | In `LDA 0 99` |
+|---|---|---|
+| 16–23 | opcode | `00001010` (0A) |
+| 15 | IX, the addressing mode | `0` |
+| 0–14 | AD, the address | `000000001100011` (99) |
+
+The same 24 bits read as a number are 655459. A real machine cannot tell the difference: a word is an
+instruction when it is fetched and a number when it is an operand. The simulator keeps a mark next to the
+bits: number, instruction or empty. It is used to show the word as text and to report errors, never in calculations.
+
 ### Buses
 
 | Bus | Size | Direction | Carries |
@@ -160,7 +175,7 @@ This is what the simulator prints while executing `ADD 99`:
         Copy value 1000 from memory data bus to register 'MBR'
         Copy value 1000 from 'MBR' to register 'ALU MBR' in ALU
         Copy value 2000 from 'A' to register 'ALU A' in ALU
-        Performing of 'ADD 99' command
+        Performing of 'ADD 0 99' command
         Set value 0 in register 'S'
         Set value 0 in register 'C'
         Set value 0 in register 'Z'
@@ -188,18 +203,17 @@ The program stops when it reaches a cell that holds no instruction.
 
 | Directory | Main classes | Responsibility |
 |---|---|---|
-| `Assembler Program` | `Compiler`, `StringUtils` | check the program text and turn it into objects |
+| `Assembler Program` | `Compiler`, `StringUtils` | check the program text and turn it into words |
 | | `CompiledProgram`, `AssemblerLine` | the compiled program: address and content of every line |
-| | `AssemblerCommand`, `AssemblerData` | what a line, a memory cell or a register can hold: an instruction or a number |
 | | `InstructionTable` | all instructions: name, opcode, operands; kept in dictionaries |
 | | `ProgramRunning` | loads the program into memory and runs it |
-| | `PerformAssemblerCommand` and 20 derived classes | what each instruction does |
+| | `PerformAssemblerCommand` and 20 derived classes | what each instruction does; `get()` finds the object for an opcode |
 | `Computer Logic Elements` | `Computer` | owns all parts of the machine |
 | | `ControlUnit` | fetches and executes instructions on one computer; contains the shared micro-operations |
 | | `ComputerLogicBuffer` | one register, flag, bus, port or memory cell |
 | | `ComputerLogicMemory` | the main memory, 32768 buffers |
 | | `ComputerLogicINTReg` | the interrupt register |
-| | `Word` | 24 bits of an instruction or a number. Used only by the tests so far |
+| | `Word` | 24 bits: a number or an instruction, the content of every element |
 | `ALU Operations` | `Data`, `DataOperation` | a number as an array of bits, and the ALU operations on it |
 | `Observer` | `ISimulatorObserver` | the interface of everything that listens to the simulator |
 | | `Notifier` | the list of observers, one for each computer |
@@ -213,20 +227,22 @@ The program stops when it reaches a cell that holds no instruction.
 
 ### Classes
 
-![Class diagram: AssemblerLine owns an Assembler, which is AssemblerData or AssemblerCommand; AssemblerCommand has a PerformAssemblerCommand; machine elements tell the Notifier about changes, and it tells the observers](docs/images/classes.svg)
+![Class diagram: AssemblerLine and ComputerLogicBuffer own a Word; InstructionTable gives its text; PerformAssemblerCommand receives it; machine elements tell the Notifier about changes, and it tells the observers](docs/images/classes.svg)
 
 A triangle means inheritance, a diamond means ownership.
 
 - Registers (except INT), buses and memory cells are `ComputerLogicBuffer` objects and hold the same type,
-  `Assembler`. This is why an instruction can travel over the data bus in the same way as a number.
-- `setValue()` stores a copy, so a register never shares its value with the memory cell it came from.
-- An instruction is kept as an object and is not encoded into 24 bits.
+  `Word`. This is why an instruction can travel over the data bus in the same way as a number.
+- `Word` is a small value. It is copied like a number, so a register never shares its value with the memory
+  cell it came from.
+- Every element shows its value in two forms: `getValueText()` gives `-5` or `LDA 0 99`, `getBitsText()` gives
+  the bits, as many as the element has.
 
 ### From text to result
 
 1. `main()` passes the program text to `Compiler::getCompiledProgram()`. The compiler checks every
-   line. For an instruction it creates an `AssemblerCommand` with the matching
-   `PerformAssemblerCommand…` object inside, for a number an `AssemblerData`.
+   line and turns its content into a `Word`: an instruction with `Word::fromCommand()`, a number with
+   `Word::fromNumber()`.
 2. `main()` creates a `Computer`, passes it with the compiled program to `ProgramRunning`, adds the
    observers and calls `loadProgToMemory()`. The machine is reset and every line is copied to its memory cell.
 3. `run()` writes the start address to PC and repeats fetch and execute until PC points to a cell
@@ -240,8 +256,8 @@ This is what happens during `ADD 99`:
 
 ![Call sequence: ProgramRunning looks at the next cell, calls moveCommandFromMemToIR, then executeAssemblyLine, which calls performCommand of the ADD class; the shared micro-operations of ControlUnit change the Computer and use DataOperation](docs/images/calls.svg)
 
-`ProgramRunning` does not know which instruction it executes. It calls the virtual `performCommand()`,
-and the class of the instruction decides what to do. That class is short, because the
+`ProgramRunning` does not know which instruction it executes. `ControlUnit` takes the opcode from IR,
+finds the object for it and calls the virtual `performCommand()`: the class of the instruction decides what to do. That class is short, because the
 micro-operations are functions of `ControlUnit`, which it receives as a parameter: for example `setMAR()`,
 `moveDataFromMemToMBR()` and `moveDataFromAluResToA()`. They all use `copyValue()` or `setNumber()`, which
 report the step and the transfer and then change the element.
@@ -277,17 +293,12 @@ observer of its own and also checks the sources and destinations of whole instru
 | Pattern | Where |
 |---|---|
 | Command | `PerformAssemblerCommand` and its 20 derived classes |
-| Factory | `Compiler::getCommandPerformer()` gives the object for an instruction from a dictionary; all lines with the same instruction share it |
+| Factory | `PerformAssemblerCommand::get()` gives the object for an opcode from a dictionary; there is one for every instruction |
 | Observer | `ISimulatorObserver` and `Notifier` |
 | Dependency injection | `main()` creates the computer and the observers and passes them to `ProgramRunning` |
 
 There are no singletons. Computers share no data, so a program can create several of them;
 `tests/test_running.cpp` runs two at once.
-
-### What will change
-
-A register still holds an object, either a number or an instruction. It will be replaced by the `Word` class,
-which keeps both as 24 bits.
 
 ---
 
@@ -300,7 +311,7 @@ which keeps both as 24 bits.
 
 An interrupt starts, but the program cannot return from it until `IRET` is written.
 
-The run ends with a message if a program reads an instruction as a number or uses an address outside the
+The run ends with a message if a program reads an instruction or an empty cell as a number or uses an address outside the
 memory (0–32767).
 
 ## Tests

@@ -41,7 +41,8 @@ enum class WordKind
 };
 
 
-// A word of 24 bits: the content of a memory cell, of the data bus, MBR and IR.
+// A word of 24 bits: the content of a register, a bus or a memory cell.
+// A narrower element, such as PC, uses the lowest bits.
 //
 // A number is kept in two's complement. The fields of a command are
 //
@@ -69,12 +70,14 @@ public:
   static Word fromCommand(Opcode opcode, bool indexed, int address);
 
   WordKind getKind() const { return kind; }
+  bool isCommand() const { return kind == WordKind::COMMAND; }
+  bool isEmpty() const { return kind == WordKind::EMPTY; }
   uint32_t getBits() const { return bits; }
   std::string getBitsText() const;       // 24 characters, the highest bit first
 
   int getNumber() const;                 // the bits as a signed number
 
-  int getOpcode() const { return static_cast<int>(bits >> 16); }   // may be unknown
+  Opcode getOpcode() const { return static_cast<Opcode>(bits >> 16); }   // of a number: may be unknown
   bool isIndexed() const { return ((bits >> 15) & 1) != 0; }
   int getAddress() const { return static_cast<int>(bits & MAX_ADDRESS); }
 

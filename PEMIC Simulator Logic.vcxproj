@@ -79,7 +79,6 @@
   <ItemGroup>
     <ClCompile Include="ALU Operations\Data.cpp" />
     <ClCompile Include="ALU Operations\DataOperation.cpp" />
-    <ClCompile Include="Assembler Program\AssemblerLine.cpp" />
     <ClCompile Include="Assembler Program\Compiler.cpp" />
     <ClCompile Include="Assembler Program\InstructionTable.cpp" />
     <ClCompile Include="Assembler Program\PerformAssemblerCommand.cpp" />
@@ -97,7 +96,6 @@
   <ItemGroup>
     <ClInclude Include="ALU Operations\Data.h" />
     <ClInclude Include="ALU Operations\DataOperation.h" />
-    <ClInclude Include="Assembler Program\AssemblerLine.h" />
     <ClInclude Include="Assembler Program\CompiledProgram.h" />
     <ClInclude Include="Assembler Program\Compiler.h" />
     <ClInclude Include="Assembler Program\InstructionTable.h" />

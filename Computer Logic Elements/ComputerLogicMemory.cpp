@@ -18,7 +18,7 @@ void ComputerLogicMemory::clearMemory()
 }
 
 
-void ComputerLogicMemory::setCellValue(int address, const Assembler &value)
+void ComputerLogicMemory::setCellValue(int address, const Word &value)
 {
   m_Memory.at(address).setValue(value);
 }

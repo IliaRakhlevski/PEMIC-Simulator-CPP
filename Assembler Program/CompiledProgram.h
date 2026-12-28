@@ -1,7 +1,15 @@
 #pragma once
-#include "AssemblerLine.h"
+#include "../Computer Logic Elements/Word.h"
 #include <string>
 #include <vector>
+
+
+// A line of a compiled program: what is written, and in which memory cell
+struct AssemblerLine
+{
+  int location;
+  Word content;
+};
 
 
 struct CompiledProgram

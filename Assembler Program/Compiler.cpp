@@ -1,8 +1,6 @@
 #include "Compiler.h"
 #include "InstructionTable.h"
-#include "PerformAssemblerCommand.h"
 #include "StringUtils.h"
-#include <map>
 #include <utility>
 
 
@@ -27,37 +25,6 @@ namespace
     const std::size_t first = line.find_first_not_of(' ');
     return first == std::string::npos || line[first] == ';';
   }
-}
-
-
-std::shared_ptr<const PerformAssemblerCommand> Compiler::getCommandPerformer(Opcode opcode)
-{
-  // one object for every command, it is shared by all lines of the program
-  static const std::map<Opcode, std::shared_ptr<const PerformAssemblerCommand>> performers =
-  {
-    { Opcode::ADD,  std::make_shared<PerformAssemblerCommandADD>() },
-    { Opcode::AND,  std::make_shared<PerformAssemblerCommandAND>() },
-    { Opcode::CMP,  std::make_shared<PerformAssemblerCommandCMP>() },
-    { Opcode::HLT,  std::make_shared<PerformAssemblerCommandHLT>() },
-    { Opcode::IN,   std::make_shared<PerformAssemblerCommandIN>() },
-    { Opcode::IRET, std::make_shared<PerformAssemblerCommandIRET>() },
-    { Opcode::JE,   std::make_shared<PerformAssemblerCommandJE>() },
-    { Opcode::JG,   std::make_shared<PerformAssemblerCommandJG>() },
-    { Opcode::JL,   std::make_shared<PerformAssemblerCommandJL>() },
-    { Opcode::JMP,  std::make_shared<PerformAssemblerCommandJMP>() },
-    { Opcode::LDA,  std::make_shared<PerformAssemblerCommandLDA>() },
-    { Opcode::LDX,  std::make_shared<PerformAssemblerCommandLDX>() },
-    { Opcode::LDSW, std::make_shared<PerformAssemblerCommandLDSW>() },
-    { Opcode::OR,   std::make_shared<PerformAssemblerCommandOR>() },
-    { Opcode::OUT,  std::make_shared<PerformAssemblerCommandOUT>() },
-    { Opcode::SHL,  std::make_shared<PerformAssemblerCommandSHL>() },
-    { Opcode::STA,  std::make_shared<PerformAssemblerCommandSTA>() },
-    { Opcode::STSW, std::make_shared<PerformAssemblerCommandSTSW>() },
-    { Opcode::STX,  std::make_shared<PerformAssemblerCommandSTX>() },
-    { Opcode::SUB,  std::make_shared<PerformAssemblerCommandSUB>() }
-  };
-
-  return performers.at(opcode);
 }
 
 
@@ -130,10 +97,10 @@ bool Compiler::compileLine(const std::string &line, std::vector<AssemblerLine> &
     operands.push_back({ getOperandType(parts[i]), parts[i] });
 
   Content content = compileContent(operands);
-  if (content == nullptr)
+  if (!content)
     return false;
 
-  lines.emplace_back(toNumber(parts[0]), std::move(content));
+  lines.push_back({ toNumber(parts[0]), *content });
   return true;
 }
 
@@ -161,18 +128,13 @@ bool Compiler::Operand::isAddress() const
 Compiler::Content Compiler::fail(const std::string &reason)
 {
   error = reason;
-  return nullptr;
+  return std::nullopt;
 }
 
 
-Compiler::Content Compiler::createCommand(const Operands &operands, Addressing addressing, int address)
+Compiler::Content Compiler::createCommand(const Operand &command, bool indexed, int address)
 {
-  std::string text = operands[0].text;
-  for (std::size_t i = 1; i < operands.size(); i++)
-    text += " " + operands[i].text;
-
-  const Opcode opcode = InstructionTable::findByName(operands[0].text)->opcode;
-  return std::make_unique<AssemblerCommand>(opcode, addressing, address, getCommandPerformer(opcode), std::move(text));
+  return Word::fromCommand(InstructionTable::findByName(command.text)->opcode, indexed, address);
 }
 
 
@@ -200,14 +162,14 @@ Compiler::Content Compiler::compileOneOperand(const Operands &operands)
   {
     if (getFormat(operand.text) != OperandFormat::NONE)
       return fail("Command has parameters");
-    return createCommand(operands, Addressing::DIRECT, 0);
+    return createCommand(operand, false, 0);
   }
 
   int number = 0;
   if (!StringUtils::toInt(operand.text, number) || number < Word::MIN_NUMBER || number > Word::MAX_NUMBER)
     return fail("Data value must be in range " + std::to_string(Word::MIN_NUMBER) + " ... " + std::to_string(Word::MAX_NUMBER));
 
-  return std::make_unique<AssemblerData>(number);
+  return Word::fromNumber(number);
 }
 
 
@@ -221,7 +183,7 @@ Compiler::Content Compiler::compileTwoOperands(const Operands &operands)
   if (!operands[1].isAddress())
     return fail("Second operand must be address");
 
-  return createCommand(operands, Addressing::DIRECT, toNumber(operands[1].text));
+  return createCommand(operands[0], false, toNumber(operands[1].text));
 }
 
 
@@ -239,6 +201,5 @@ Compiler::Content Compiler::compileThreeOperands(const Operands &operands)
   if (!operands[2].isAddress())
     return fail("Third operand must be address");
 
-  const Addressing addressing = toNumber(operands[1].text) == 0 ? Addressing::DIRECT : Addressing::INDIRECT;
-  return createCommand(operands, addressing, toNumber(operands[2].text));
+  return createCommand(operands[0], toNumber(operands[1].text) == 1, toNumber(operands[2].text));
 }

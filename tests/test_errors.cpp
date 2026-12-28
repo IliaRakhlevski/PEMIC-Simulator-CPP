@@ -285,6 +285,29 @@ namespace {
         CHECK(run.computer.m_Memory.getCell(99).getValueText() == "7");
     }
 
+    /** @brief An empty cell holds nothing, not 0: it cannot be read and ends the program, as in C#. */
+    void test_empty_cell()
+    {
+        Run read("100\n2\n100 LDA 50\n101 SHL");
+        CHECK(read.reported("ERROR: Empty assembly line"));
+        CHECK(read.steps.back() == "End of running");
+        CHECK(read.computer.m_RegPC.getValueText() == "101");
+
+        Run zero("100\n2\n50 0\n100 LDA 50");
+        CHECK(!zero.reported("ERROR"));
+        CHECK(zero.reported("Current assembly line is NULL. End of program running"));
+
+        Run written("100\n4\n99 7\n100 LDA 99\n101 STA 50\n102 ADD 50");     // STA fills the cell
+        CHECK(!written.reported("ERROR"));
+        CHECK(written.computer.m_RegA.getValueText() == "14");
+
+        Run data("100\n2\n100 SHL\n101 5");
+        CHECK(data.reported("Current assembly line is DATA line. End of program running"));
+
+        Run no_handler("100\n1\n100 SHL", 5);
+        CHECK(no_handler.reported("ERROR: Empty assembly line"));
+    }
+
     /** @brief The memory ends at 32767: the program stops instead of the simulator. */
     void test_address_outside_memory()
     {
@@ -316,5 +339,6 @@ void test_errors()
     test_iret_message();
     test_reset_clears_ir();
     test_command_as_data();
+    test_empty_cell();
     test_address_outside_memory();
 }

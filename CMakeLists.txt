@@ -23,7 +23,6 @@ endif()
 add_library(pemic_core STATIC
     "ALU Operations/Data.cpp"
     "ALU Operations/DataOperation.cpp"
-    "Assembler Program/AssemblerLine.cpp"
     "Assembler Program/Compiler.cpp"
     "Assembler Program/InstructionTable.cpp"
     "Assembler Program/PerformAssemblerCommand.cpp"

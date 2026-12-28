@@ -12,7 +12,7 @@
 <rect x="410" y="20" width="300" height="95" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="426" y="50" font-size="17" fill="#4c1d95" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">Compiler</text>
 <text x="426" y="74" font-size="14" fill="#475569">checks the text, creates</text>
-<text x="426" y="94" font-size="14" fill="#475569">commands and data</text>
+<text x="426" y="94" font-size="14" fill="#475569">words of 24 bits</text>
 <rect x="800" y="20" width="300" height="95" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="816" y="50" font-size="17" fill="#4c1d95" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">CompiledProgram</text>
 <text x="816" y="74" font-size="14" fill="#475569">start address, program lines</text>

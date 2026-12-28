@@ -21,5 +21,6 @@ public:
 
   bool isAllElementsFalse() const { return getMinOneBit() == -1; }
   int getMinOneBit() const;                // the lowest waiting interrupt, -1 if there is none
-  std::string getValueText() const override;   // 256 characters, 0 or 1
+  std::string getValueText() const override;   // 256 characters, 0 or 1, interrupt 0 first
+  std::string getBitsText() const override { return getValueText(); }
 };

@@ -1,5 +1,5 @@
 #pragma once
-#include "../Assembler Program/AssemblerLine.h"
+#include "Word.h"
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -30,8 +30,8 @@ public:
 
   Computer& getComputer() { return computer; }
 
-  // the command in IR, which remains the owner
-  const AssemblerCommand& getCurrentCommand() const;
+  // the command in IR
+  const Word& getCurrentCommand() const;
 
   void setCurrentOperString(const std::string &spaces, const std::string &text);
 
@@ -63,6 +63,6 @@ public:
   void moveDataFromMBRToAluMBR();
   void moveDataFromAToAluA();
   void moveDataFromAluResToA();
-  void performALUCommand(const AssemblerCommand &command, const std::string &message);
-  void performALUOperation(const AssemblerCommand &command);
+  void performALUCommand(const Word &command, const std::string &message);
+  void performALUOperation(const Word &command);
 };

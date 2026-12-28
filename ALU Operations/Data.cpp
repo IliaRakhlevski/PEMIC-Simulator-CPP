@@ -1,5 +1,4 @@
 #include "Data.h"
-#include <algorithm>
 
 
 void Data::setNumber(int value)
@@ -10,16 +9,6 @@ void Data::setNumber(int value)
   number = value;
   for (int i = 0; i <= getSignBit(); i++)
     bits[i] = (static_cast<uint32_t>(value) >> i) & 1;
-}
-
-
-void Data::clearBits(int first, int last)
-{
-  if (first < 0 || last > getSignBit() || first > last)
-    return;
-
-  std::fill(bits.begin() + first, bits.begin() + last + 1, uint8_t{ 0 });
-  updateNumber();
 }
 
 

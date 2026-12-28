@@ -14,7 +14,7 @@ public:
 
   ComputerLogicMemory(const Notifier &notifier, int size, std::string name);
 
-  void setCellValue(int address, const Assembler &value);
+  void setCellValue(int address, const Word &value);
   const ComputerLogicBuffer& getCell(int address) const;
   void clearMemory();
 };

@@ -33,7 +33,7 @@ namespace {
 
         CHECK(computer.m_Memory.getCell(101).getValueText() == "5");
         CHECK(computer.m_RegPC.getValueText() == "102");
-        CHECK(computer.m_RegIR.getValueText() == "STA 101");
+        CHECK(computer.m_RegIR.getValueText() == "STA 0 101");
     }
 
     /** @brief Address 0 is an address like any other: a jump to it does not end the run. */

@@ -31,5 +31,8 @@ public:
 
   ElementType getElementType() const { return m_ElementType; }
   const std::string& getElementName() const { return m_ElementName; }
-  virtual std::string getValueText() const { return ""; }   // what the element holds now, for the observers
+
+  // what the element holds now, for the observers
+  virtual std::string getValueText() const { return ""; }   // "-5", "LDA 0 99", "" for an empty cell
+  virtual std::string getBitsText() const { return ""; }    // the same as 0 and 1, one character for every bit
 };

@@ -15,6 +15,7 @@
 #include "tests.hpp"
 
 #include "../Assembler Program/Compiler.h"
+#include "../Assembler Program/InstructionTable.h"
 #include "../Assembler Program/ProgramRunning.h"
 #include "../Computer Logic Elements/Computer.h"
 #include "../Observer/ISimulatorObserver.h"
@@ -31,9 +32,9 @@
 
 namespace {
 
-    std::string value_of(const Assembler& value)
+    std::string value_of(const Word& value)
     {
-        return value.asCommand() != nullptr ? "command" : value.toString();
+        return value.isCommand() ? "command" : InstructionTable::getText(value);
     }
 
     /** @brief Writes down everything the simulator reports. */
@@ -144,15 +145,11 @@ namespace {
         replace(line, "O is equal to Z", "O is equal to S");
         replace(line, "O is not equal to Z", "O is not equal to S");
 
-        // C# always shows the addressing mode: "LDA 0 98" is "LDA 98"
-        if (line.find("Copy command '") != std::string::npos)
-            replace(line, " 0 ", " ");
-
         // C#: "'ALU A' in A", C++: "'ALU A' in ALU"
         if (line.size() > 5 && line.compare(line.size() - 5, 5, " in A") == 0)
             line += "LU";
 
-        // C#: "Performing of ADD command", C++: "Performing of 'ADD 99' command"
+        // C#: "Performing of ADD command", C++: "Performing of 'ADD 0 99' command"
         const std::size_t quote = line.find("Performing of '");
         if (quote != std::string::npos)
         {
@@ -160,9 +157,6 @@ namespace {
             const std::size_t name_end = line.find_first_of(" '", name);
             line = line.substr(0, name - 1) + line.substr(name, name_end - name) + " command";
         }
-
-        // an empty cell is null in C# and holds 0 in C++
-        replace(line, "assembly line is NULL.", "assembly line is DATA line.");
 
         // the results of jump conditions are indented differently
         const std::size_t first = line.find_first_not_of(' ');
@@ -261,7 +255,7 @@ namespace {
         // the reference lists every used cell, so all the others are untouched
         for (const auto& cell : actual)
         {
-            const bool untouched = cell.second == "0";
+            const bool untouched = cell.second.empty();
             CHECK(untouched);
             if (!untouched)
                 std::cout << "  " << cell.first << ": empty in C#, C++ " << cell.second << '\n';

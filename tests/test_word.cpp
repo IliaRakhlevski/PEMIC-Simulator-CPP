@@ -9,7 +9,9 @@
 #include "check.hpp"
 #include "tests.hpp"
 
+#include "../Assembler Program/Compiler.h"
 #include "../Assembler Program/InstructionTable.h"
+#include "../Assembler Program/ProgramRunning.h"
 
 #include <set>
 #include <string>
@@ -60,15 +62,15 @@ namespace {
             if (instruction == nullptr)
                 continue;
 
-            CHECK(static_cast<int>(instruction->opcode) == entry.opcode);
-            CHECK(InstructionTable::findByOpcode(entry.opcode) == instruction);
+            CHECK(instruction->opcode == static_cast<Opcode>(entry.opcode));
+            CHECK(InstructionTable::findByOpcode(static_cast<Opcode>(entry.opcode)) == instruction);
 
             for (bool indexed : { false, true })
                 for (int address : { 0, 1, 99, 256, Word::MAX_ADDRESS })
                 {
                     const Word word = Word::fromCommand(instruction->opcode, indexed, address);
                     CHECK(word.getKind() == WordKind::COMMAND);
-                    CHECK(word.getOpcode() == entry.opcode);
+                    CHECK(word.getOpcode() == static_cast<Opcode>(entry.opcode));
                     CHECK(word.isIndexed() == indexed);
                     CHECK(word.getAddress() == address);
                 }
@@ -78,7 +80,7 @@ namespace {
         }
 
         for (int opcode = -1; opcode <= 0x100; opcode++)
-            CHECK((InstructionTable::findByOpcode(opcode) != nullptr) == (known.count(opcode) == 1));
+            CHECK((InstructionTable::findByOpcode(static_cast<Opcode>(opcode)) != nullptr) == (known.count(opcode) == 1));
 
         for (const char* name : { "", "LNA", "lda", "LDA ", "UNK" })
             CHECK(InstructionTable::findByName(name) == nullptr);
@@ -128,6 +130,52 @@ namespace {
         CHECK(InstructionTable::getText(Word::fromCommand(Opcode::ADD, false, 0)) == "ADD 0 0");
     }
 
+    /** @brief Every element shows its value as text and as bits, as many as it has. */
+    void test_elements()
+    {
+        Computer computer;
+        CHECK(computer.m_Memory.getCell(0).getValue().isEmpty());
+        CHECK(computer.m_Memory.getCell(0).getValueText() == "");
+        CHECK(computer.m_RegA.getValueText() == "0");
+
+        ProgramRunning running(computer, Compiler::getCompiledProgram(
+            "100\n5\n98 -1\n99 5\n100 LDA 98\n101 LDX 1 99\n102 CMP 99"));
+        running.loadProgToMemory();
+
+        // the same command is the same word, however it was written
+        const Word command = computer.m_Memory.getCell(100).getValue();
+        CHECK(command == Word::fromCommand(Opcode::LDA, false, 98));
+        CHECK(computer.m_Memory.getCell(100).getValueText() == "LDA 0 98");
+        CHECK(computer.m_Memory.getCell(100).getBitsText() == "000010100000000001100010");
+
+        running.run();
+        CHECK(computer.m_RegA.getValueText() == "-1");
+        CHECK(computer.m_RegA.getBitsText() == std::string(24, '1'));
+        CHECK(computer.m_RegIR.getValueText() == "CMP 0 99");
+        CHECK(computer.m_RegIR.getBitsText() == "000000100000000001100011");
+        CHECK(computer.m_RegX.getBitsText() == "000000000000101");
+        CHECK(computer.m_RegPC.getBitsText() == "000000001100111");         // 103
+        CHECK(computer.m_RegF.getBitsText() == "1");
+        CHECK(computer.m_Port0.getBitsText() == "00000000");
+        CHECK(computer.m_RegINT.getBitsText() == std::string(256, '0'));
+
+        computer.resetAll();
+        CHECK(computer.m_Memory.getCell(100).getValue().isEmpty());
+    }
+
+    /** @brief A number is not executed, even if its bits are those of a command. */
+    void test_number_is_not_command()
+    {
+        Computer computer;
+        ProgramRunning running(computer, Compiler::getCompiledProgram("100\n2\n99 5\n100 655459"));
+        running.loadProgToMemory();
+        running.run();
+
+        CHECK(computer.m_Memory.getCell(100).getBitsText() == Word::fromCommand(Opcode::LDA, false, 99).getBitsText());
+        CHECK(computer.m_RegA.getValueText() == "0");
+        CHECK(computer.m_RegPC.getValueText() == "100");
+    }
+
 } // namespace
 
 void test_word()
@@ -136,4 +184,6 @@ void test_word()
     test_bits();
     test_numbers();
     test_empty();
+    test_elements();
+    test_number_is_not_command();
 }

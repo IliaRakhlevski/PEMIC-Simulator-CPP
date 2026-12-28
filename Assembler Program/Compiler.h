@@ -1,12 +1,8 @@
 #pragma once
-#include "AssemblerLine.h"
 #include "CompiledProgram.h"
-#include <memory>
+#include <optional>
 #include <string>
 #include <vector>
-
-
-class PerformAssemblerCommand;
 
 
 // One object compiles one text
@@ -31,7 +27,7 @@ class Compiler
   };
 
   using Operands = std::vector<Operand>;
-  using Content = std::unique_ptr<Assembler>;   // nullptr if the line is wrong, see 'error'
+  using Content = std::optional<Word>;   // nothing if the line is wrong, see 'error'
 
   std::string error;   // why the last line is wrong
 
@@ -44,10 +40,9 @@ class Compiler
   Content fail(const std::string &reason);
 
   static OperandType getOperandType(const std::string &text);
-  static Content createCommand(const Operands &operands, Addressing addressing, int address);
+  static Content createCommand(const Operand &command, bool indexed, int address);
 
 public:
 
-  static std::shared_ptr<const PerformAssemblerCommand> getCommandPerformer(Opcode opcode);
   static CompiledProgram getCompiledProgram(const std::string &program);
 };
