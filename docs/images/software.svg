@@ -50,7 +50,7 @@
 <polyline points="710,67 797,67" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <text x="753" y="58" font-size="13" fill="#475569" text-anchor="middle">creates</text>
 <polyline points="170,115 170,187" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
-<text x="180" y="155" font-size="13" fill="#475569">Run()</text>
+<text x="180" y="155" font-size="13" fill="#475569">run()</text>
 <polyline points="950,115 950,152 260,152 260,187" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <text x="600" y="145" font-size="13" fill="#475569" text-anchor="middle">program lines</text>
 <polyline points="320,237 407,237" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
@@ -66,7 +66,7 @@
 <polyline points="560,455 560,502" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <text x="570" y="484" font-size="13" fill="#475569">changes</text>
 <polyline points="410,552 323,552" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
-<text x="366" y="543" font-size="13" fill="#475569" text-anchor="middle">on_step()</text>
+<text x="366" y="543" font-size="13" fill="#475569" text-anchor="middle">onStep()</text>
 <polyline points="710,580 797,580" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
-<text x="757" y="598" font-size="13" fill="#475569" text-anchor="middle">on_step()</text>
+<text x="757" y="598" font-size="13" fill="#475569" text-anchor="middle">onStep()</text>
 </svg>

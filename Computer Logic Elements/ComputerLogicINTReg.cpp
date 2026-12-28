@@ -1,37 +1,27 @@
 #include "ComputerLogicINTReg.h"
 #include <algorithm>
+#include <utility>
 
 
-
-ComputerLogicINTReg::ComputerLogicINTReg(const Notifier &notifier, int type, size_t size, const char* name) :
-  ComputerLogicElement(notifier, type, name), bits(size, false)
+ComputerLogicINTReg::ComputerLogicINTReg(const Notifier &notifier, int size, std::string name) :
+  ComputerLogicElement(notifier, ElementType::REGISTER, std::move(name)), bits(size, false)
 {
 }
 
 
-void ComputerLogicINTReg::setValue(int ind, bool val)
+void ComputerLogicINTReg::setValue(int index, bool value)
 {
-  if (ind < 0 || ind >= static_cast<int>(bits.size()))
+  if (!isIndex(index))
     return;
 
-  bits[ind] = val;
-
+  bits[index] = value;
   notifyChanged();
 }
 
 
-bool ComputerLogicINTReg::getValue(int ind) const
+bool ComputerLogicINTReg::getValue(int index) const
 {
-  return ind >= 0 && ind < static_cast<int>(bits.size()) && bits[ind];
-}
-
-
-string ComputerLogicINTReg::getValueText() const
-{
-  string text;
-  for (bool bit : bits)
-    text += bit ? '1' : '0';
-  return text;
+  return isIndex(index) && bits[index];
 }
 
 
@@ -40,19 +30,22 @@ void ComputerLogicINTReg::clearValue()
   if (isAllElementsFalse())   // already clear
     return;
 
-  fill(bits.begin(), bits.end(), false);
+  std::fill(bits.begin(), bits.end(), false);
   notifyChanged();
 }
 
 
-int ComputerLogicINTReg::GetMinOneBit() const
+int ComputerLogicINTReg::getMinOneBit() const
 {
-  const auto found = find(bits.begin(), bits.end(), true);
+  const auto found = std::find(bits.begin(), bits.end(), true);
   return found != bits.end() ? static_cast<int>(found - bits.begin()) : -1;
 }
 
 
-bool ComputerLogicINTReg::isAllElementsFalse() const
+std::string ComputerLogicINTReg::getValueText() const
 {
-  return GetMinOneBit() == -1;
+  std::string text;
+  for (bool bit : bits)
+    text += bit ? '1' : '0';
+  return text;
 }

@@ -1,20 +1,25 @@
 #pragma once
 #include "ComputerLogicElement.h"
+#include <string>
 #include <vector>
 
 
+// The interrupt register: bit N is set while interrupt N is waiting
 class ComputerLogicINTReg : public ComputerLogicElement
 {
-	vector<bool> bits;
+  std::vector<bool> bits;
+
+  bool isIndex(int index) const { return index >= 0 && index < static_cast<int>(bits.size()); }
 
 public:
 
-  bool isAllElementsFalse() const;
-  int GetMinOneBit() const;   // the lowest waiting interrupt, -1 if there is none
-  ComputerLogicINTReg(const Notifier &notifier, int type, size_t size, const char* name);
-  void clearValue();
-  void setValue(int ind, bool val);
-  bool getValue(int ind) const;
-  string getValueText() const override;   // 256 characters, 0 or 1
-};
+  ComputerLogicINTReg(const Notifier &notifier, int size, std::string name);
 
+  void setValue(int index, bool value);    // a wrong index is ignored
+  bool getValue(int index) const;
+  void clearValue();
+
+  bool isAllElementsFalse() const { return getMinOneBit() == -1; }
+  int getMinOneBit() const;                // the lowest waiting interrupt, -1 if there is none
+  std::string getValueText() const override;   // 256 characters, 0 or 1
+};

@@ -1,89 +1,43 @@
 #include "AssemblerLine.h"
-#include <cstdlib>
+#include "PerformAssemblerCommand.h"
+#include <stdexcept>
+#include <utility>
 
 
-
-
-AssemblerLine::AssemblerLine(size_t location, unique_ptr<Assembler> assembler) :
-  lineLocation(location), assemblerParam(std::move(assembler))
+AssemblerCommand::AssemblerCommand(Opcode commandOpcode, Addressing commandAddressing, int commandAddress,
+                                   std::shared_ptr<const PerformAssemblerCommand> commandPerformer,
+                                   std::string commandText) :
+  opcode(commandOpcode), addressing(commandAddressing), address(commandAddress),
+  performer(std::move(commandPerformer)), text(std::move(commandText))
 {
 }
 
 
-size_t AssemblerLine::getLineLocation() const
+std::unique_ptr<Assembler> AssemblerCommand::copyValue() const
 {
-  return lineLocation;
+  return std::make_unique<AssemblerCommand>(*this);
 }
 
 
-void AssemblerLine::setLineLocation(size_t location)
+int AssemblerCommand::getNumber() const
 {
-  lineLocation = location;
+  throw std::logic_error("The command '" + text + "' is used as a number");
 }
 
 
-int Assembler::getType() const
+void AssemblerCommand::performCommand(ControlUnit &cpu) const
 {
-  return type;
+  performer->performCommand(cpu, *this);
 }
 
 
-AssemblerCommand::AssemblerCommand(int command, int addressing, size_t address, shared_ptr<PerformAssemblerCommand> perform) :
-              Assembler(ASSEMBER_COMMAND), assemblerCommand(command), addressingParam(addressing),
-              addressParam(address), performCommand(std::move(perform))
+std::unique_ptr<Assembler> AssemblerData::copyValue() const
 {
+  return std::make_unique<AssemblerData>(*this);
 }
 
 
-unique_ptr<Assembler> AssemblerCommand::copyValue() const
-{
-  return make_unique<AssemblerCommand>(*this);
-}
-
-
-void AssemblerCommand::PerformCommand(ControlUnit &cpu)
-{
-  if(performCommand != nullptr)
-    performCommand->PerformCommand(cpu, *this);
-  else
-  {
-    Log::writeToLog(ERROR, "PerformCommand(): NULL pointer");
-    abort();
-  }
-}
-
-
-int AssemblerCommand::getAssemblerCommand() const
-{
-  return assemblerCommand;
-}
-
-
-int AssemblerCommand::getAddressingParam() const
-{
-  return addressingParam;
-}
-
-
-size_t AssemblerCommand::getAddressParam() const
-{
-  return addressParam;
-}
-
-
-AssemblerData::AssemblerData(int number) : Assembler(ASSEMBER_DATA), numberData(number)
+AssemblerLine::AssemblerLine(int lineLocation, std::unique_ptr<Assembler> lineContent) :
+  location(lineLocation), content(std::move(lineContent))
 {
 }
-
-
-unique_ptr<Assembler> AssemblerData::copyValue() const
-{
-  return make_unique<AssemblerData>(*this);
-}
-
-
-int AssemblerData::getNumber() const
-{
-  return numberData;
-}
-

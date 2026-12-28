@@ -1,130 +1,32 @@
 #include "Data.h"
-#include <math.h>
+#include <algorithm>
 
 
-Data::Data(uint8_t length)
+void Data::setNumber(int value)
 {
-	bits.resize(length);
-	LengthReg = length;
-	number = 0;
-	sign_bit = length - 1;
-	MaxVal = (int)(pow(2, length) / 2) - 1;
-	MinVal = -(int)(pow(2, length) / 2);
-}
+  if (value < minNumber() || value > maxNumber())
+    return;
 
-// set some bits to 0
-void Data::ClearBits(ushort start, ushort end)
-{
-	if (start > sign_bit || end > sign_bit) return;
-	for (ushort i = start; i <= end; i++)
-		bits[i] = 0;
-	GetNumberFromBits();
-}
-
-// set number in container
-void Data::SetNumber(int num)
-{
-	if (num >= MinVal && num <= MaxVal)
-	{
-		number = num;
-		GetBitsFromNumber();
-	}
-}
-
-// return bits - binary presentation of number 
-vector<uint8_t>& Data::GetBits()
-{
-	return bits;
-}
-
-// return number 
-int Data::GetNumber()
-{
-	return number;
-}
-
-// change sign of number
-void Data::InvertNumber()
-{
-	int i;
-
-	for (i = 0; i <= sign_bit; i++)
-	{
-		if (bits[i] == 0) { continue; }
-		else if (bits[i] == 1)
-		{
-			break;
-		}
-	}
-	i++;
-
-	for (; i <= sign_bit; i++)
-	{
-		if (bits[i] == 0)
-			bits[i] = 1;
-		else if (bits[i] == 1)
-		{
-			bits[i] = 0;
-		}
-	}
-
-} // InvertNumber()
-
-
-// set all the bits to 0
-void Data::ClearBits()
-{
-	for (ushort i = 0; i <= sign_bit; i++)
-	{
-		bits[i] = 0;
-	}
+  number = value;
+  for (int i = 0; i <= getSignBit(); i++)
+    bits[i] = (static_cast<uint32_t>(value) >> i) & 1;
 }
 
 
-// convert number to array of bits
-void Data::GetBitsFromNumber()
+void Data::clearBits(int first, int last)
 {
-	int num = 0;
-	if (number < 0)
-		num = -(number);
-	else
-		num = number;
+  if (first < 0 || last > getSignBit() || first > last)
+    return;
 
-	ClearBits();
-	int i = 0;
-	while (true)
-	{
-		bits[i] = (uint8_t)(num % 2);
-		num = num / 2;
-		i++;
-		if (num == 0) break;
-	}
-
-	if (number < 0) InvertNumber();
+  std::fill(bits.begin() + first, bits.begin() + last + 1, uint8_t{ 0 });
+  updateNumber();
 }
 
 
-// get number from array of bits
-void Data::GetNumberFromBits()
+// The sign bit has the weight of the smallest number, the others are positive
+void Data::updateNumber()
 {
-	bool IfNegativ = false;
-	if (bits[sign_bit] == 1)  // negative number
-	{
-		IfNegativ = true;
-		InvertNumber();
-	}
-
-	number = 0;
-	for (int i = 0; i < sign_bit; i++)
-	{
-		number += (bits[i] * ((int)pow(2, i)));
-	}
-
-	if (IfNegativ)
-	{
-		InvertNumber();
-		number = number * (-1);
-		if (number == 0)
-			number = MinVal;
-	}
+  number = bits.back() == 1 ? minNumber() : 0;
+  for (int i = 0; i < getSignBit(); i++)
+    number += bits[i] << i;
 }

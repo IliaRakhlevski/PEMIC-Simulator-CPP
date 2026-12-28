@@ -1,53 +1,53 @@
 #pragma once
-#include "PerformAssemblerCommand.h"
 #include "AssemblerLine.h"
-#include "StringUtils.h"
 #include "CompiledProgram.h"
 #include <memory>
 #include <string>
 #include <vector>
-using namespace std;
 
 
-// type of operand (command, parameter of command)
-enum _OperType_
-{
-  OP_TYPE_NUMBER,                        // can be number 
-  OP_TYPE_NUMBER_ADDRESS,                // can be both number and address  0 - 32767
-  OP_TYPE_NUMBER_ADDRESS_ADDRESSING,     // can be number, address and addressing mode 0 or 1
-  OP_TYPE_COMMAND,                       // command
-  OP_TYPE_UNKNOWN                        // unknown command
-};
-
-
-// describes operand
-typedef struct _Operand_
-{
-  int    opType;         // type of operand
-  string opString;       // string of operand
-}Operand;
+class PerformAssemblerCommand;
 
 
 // One object compiles one text
 class Compiler
 {
-  string error;                // string describes an compilation error
-  vector<string> allErrors;    // string contains all the compilation errors
-  int startAddress = 0;          // start address of assembly program
-  int numLines = 0;              // number of lines in assembly code
-  int numErrors = 0;             // number of compilation errors
+  // what an operand can be
+  enum class OperandType
+  {
+    NUMBER,                        // only a number
+    NUMBER_ADDRESS,                // a number or an address
+    NUMBER_ADDRESS_ADDRESSING,     // a number, an address or an addressing mode
+    COMMAND,
+    UNKNOWN
+  };
 
-  unique_ptr<AssemblerLine> compileAssemblerLineWithOneOper(vector<Operand> &opers);
-  unique_ptr<AssemblerLine> compileAssemblerLineWithTwoOpers(vector<Operand> &opers);
-  unique_ptr<AssemblerLine> compileAssemblerLineWithThreeOpers(vector<Operand> &opers);
-  vector<unique_ptr<AssemblerLine>> CompileProgram(string program);
+  struct Operand
+  {
+    OperandType type;
+    std::string text;
 
+    bool isAddress() const;
+  };
+
+  using Operands = std::vector<Operand>;
+  using Content = std::unique_ptr<Assembler>;   // nullptr if the line is wrong, see 'error'
+
+  std::string error;   // why the last line is wrong
+
+  CompiledProgram compileProgram(const std::string &program);
+  bool compileLine(const std::string &line, std::vector<AssemblerLine> &lines);
+  Content compileContent(const Operands &operands);
+  Content compileOneOperand(const Operands &operands);
+  Content compileTwoOperands(const Operands &operands);
+  Content compileThreeOperands(const Operands &operands);
+  Content fail(const std::string &reason);
+
+  static OperandType getOperandType(const std::string &text);
+  static Content createCommand(const Operands &operands, Addressing addressing, int address);
 
 public:
-  static int getCommand(string line);
-  static shared_ptr<PerformAssemblerCommand> getCommandPerformFunc(int comm);
-  unique_ptr<AssemblerLine> compileAssemblerLineWithoutLocation(string line);
-  unique_ptr<AssemblerLine> compileAssemblerLineWithLocation(string line); 
-  static CompiledProgram getCompiledProgram(string program);
-};
 
+  static std::shared_ptr<const PerformAssemblerCommand> getCommandPerformer(Opcode opcode);
+  static CompiledProgram getCompiledProgram(const std::string &program);
+};

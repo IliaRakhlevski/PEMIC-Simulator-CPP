@@ -1,110 +1,85 @@
 #pragma once
-#include "PerformAssemblerCommand.h"
-#include "../Log.h"
+#include "../Computer Logic Elements/Word.h"
 #include <memory>
 #include <string>
-using namespace std;
 
 
-enum _TypeOfAssemblerLine_
+class AssemblerCommand;
+class ControlUnit;
+class PerformAssemblerCommand;
+
+
+enum class Addressing
 {
-  ASSEMBER_COMMAND,   // command line
-  ASSEMBER_DATA       // data line (some number)  
+  DIRECT,     // AD is the address
+  INDIRECT    // AD + X is the address
 };
 
 
-enum _AssemblerCommand_
-{
-  ADD,
-  AND,
-  CMP,
-  HLT,
-  IN,
-  IRET,
-  JE,
-  JG,
-  JL,
-  JMP,
-  LDA,
-  LDX,
-  LDSW,
-  OR,
-  OUT,
-  SHL,
-  STA,
-  STSW,
-  STX,
-  SUB,
-  UNK   // unknown command 
-};
-
-
-// addressing description
-enum Addressing
-{
-  DIRECT_ADDRESSING,    // direct addressing
-  INDIRECT_ADDRESSING   // indirect addressing
-};
-
-
+// The content of a memory cell, a bus or a register: a number or a command
 class Assembler
 {
-  int type;                             // type of the assembler line
-  string commandString;                 // command string
-
 public:
 
-  Assembler(int _type) : type(_type) {}
-  int getType() const;
-  virtual unique_ptr<Assembler> copyValue() const = 0;
-  virtual string toString() const { return commandString; }   // the text of a command, the digits of a number
   virtual ~Assembler() = default;
-  void setCommandString(string command) { commandString = command; }
-  string getCommandString() { return commandString; }
+
+  virtual std::unique_ptr<Assembler> copyValue() const = 0;
+  virtual std::string toString() const = 0;                          // "-5", "LDA 0 99"
+  virtual int getNumber() const = 0;                                 // a command has none: std::logic_error
+  virtual const AssemblerCommand* asCommand() const { return nullptr; }   // nullptr for a number
 };
 
 
 class AssemblerCommand : public Assembler
 {
-  int assemblerCommand;                           // type of assembler command
-  int addressingParam;                            // first (optional) parameter
-  size_t addressParam;                            // second parameter - address
-  shared_ptr<PerformAssemblerCommand> performCommand;   // executes the command, common to all LDA, all ADD...
+  Opcode opcode;
+  Addressing addressing;
+  int address;
+  std::shared_ptr<const PerformAssemblerCommand> performer;   // common to all LDA, all ADD...
+  std::string text;
 
 public:
 
-  AssemblerCommand(int command, int addressing, size_t address, shared_ptr<PerformAssemblerCommand> perform);
-  int getAssemblerCommand() const;
-  int getAddressingParam() const;
-  size_t getAddressParam() const;
-  unique_ptr<Assembler> copyValue() const override;
-  void PerformCommand(ControlUnit &cpu);
+  AssemblerCommand(Opcode opcode, Addressing addressing, int address,
+                   std::shared_ptr<const PerformAssemblerCommand> performer, std::string text);
+
+  Opcode getOpcode() const { return opcode; }
+  Addressing getAddressing() const { return addressing; }
+  int getAddress() const { return address; }
+
+  std::unique_ptr<Assembler> copyValue() const override;
+  std::string toString() const override { return text; }
+  int getNumber() const override;
+  const AssemblerCommand* asCommand() const override { return this; }
+
+  void performCommand(ControlUnit &cpu) const;
 };
 
 
 class AssemblerData : public Assembler
 {
-   int numberData;         // data - some signed number, described by 24 bits
+  int number;         // a signed number of 24 bits
 
 public:
 
-  AssemblerData(int number);
-  int getNumber() const;
-  string toString() const override { return to_string(numberData); }
-  unique_ptr<Assembler> copyValue() const override;
+  explicit AssemblerData(int value) : number(value) {}
+
+  std::unique_ptr<Assembler> copyValue() const override;
+  std::string toString() const override { return std::to_string(number); }
+  int getNumber() const override { return number; }
 };
 
 
+// A line of a compiled program: what is written, and in which memory cell
 class AssemblerLine
 {
-  size_t lineLocation;            // location (address) of the command (data) in memory, if it is found there
-  unique_ptr<Assembler> assemblerParam;
+  int location;
+  std::unique_ptr<Assembler> content;
 
 public:
 
-  AssemblerLine(size_t location, unique_ptr<Assembler> assembler);
-  size_t getLineLocation() const;
-  void setLineLocation(size_t location);
-  Assembler* getAssembler() { return assemblerParam.get(); }
-};
+  AssemblerLine(int lineLocation, std::unique_ptr<Assembler> lineContent);
 
+  int getLocation() const { return location; }
+  const Assembler& getContent() const { return *content; }
+};

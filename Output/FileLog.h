@@ -1,6 +1,7 @@
 #pragma once
 #include "../Observer/ISimulatorObserver.h"
 #include <fstream>
+#include <string>
 
 
 // Writes every step to a text file; an old file is overwritten
@@ -12,7 +13,7 @@ public:
 
   explicit FileLog(const std::string &path) : file(path) {}
 
-  void on_step(const std::string &text) override
+  void onStep(const std::string &text) override
   {
     file << text << std::endl;
   }

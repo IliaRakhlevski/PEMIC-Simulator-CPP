@@ -31,9 +31,9 @@
 
 namespace {
 
-    std::string value_of(Assembler* value)
+    std::string value_of(const Assembler& value)
     {
-        return value->getType() == ASSEMBER_COMMAND ? "command" : value->toString();
+        return value.asCommand() != nullptr ? "command" : value.toString();
     }
 
     /** @brief Writes down everything the simulator reports. */
@@ -44,21 +44,21 @@ namespace {
         std::map<std::string, std::string> values;   ///< Last reported value by element name.
         std::vector<std::string> transfers;          ///< "source + source -> destination".
 
-        void on_step(const std::string& text) override
+        void onStep(const std::string& text) override
         {
             CHECK(pending_.empty());                 // the announced transfer has happened
             running_ = true;
             steps.push_back(text);
         }
 
-        void on_transfer(const std::vector<const ComputerLogicElement*>& from, const ComputerLogicElement& to) override
+        void onTransfer(const std::vector<const ComputerLogicElement*>& from, const ComputerLogicElement& to) override
         {
             CHECK(pending_.empty());
             pending_ = to.getElementName();
 
             std::string line;
             for (const ComputerLogicElement* element : from)
-                line += (line.empty() ? "" : " + ") + std::string(element->getElementName());
+                line += (line.empty() ? "" : " + ") + element->getElementName();
             transfers.push_back(line + " -> " + pending_);
 
             // "Copy ..." messages show the value of their only source
@@ -66,7 +66,7 @@ namespace {
                 CHECK(from.size() == 1 && steps.back().find(from[0]->getValueText()) != std::string::npos);
         }
 
-        void on_element_changed(const ComputerLogicElement& element) override
+        void onElementChanged(const ComputerLogicElement& element) override
         {
             values[element.getElementName()] = element.getValueText();
             CHECK(!running_ || pending_ == element.getElementName());   // no change without a transfer
@@ -83,7 +83,7 @@ namespace {
     {
     public:
         std::size_t steps = 0;
-        void on_step(const std::string&) override { ++steps; }
+        void onStep(const std::string&) override { ++steps; }
     };
 
     /** @brief Catches std::cout for as long as the object lives. */
@@ -218,8 +218,8 @@ namespace {
             { "O", value_of(computer.m_RegO.getValue()) },
         };
 
-        for (std::size_t address = 0; address < MEMORY_SIZE; ++address)
-            state[std::to_string(address)] = value_of(computer.m_Memory.getCellValue(address));
+        for (int address = 0; address < MEMORY_SIZE; ++address)
+            state[std::to_string(address)] = value_of(computer.m_Memory.getCell(address).getValue());
 
         return state;
     }
@@ -346,7 +346,7 @@ namespace {
             return;
 
         CompiledProgram compiled = Compiler::getCompiledProgram(program);
-        CHECK(compiled.Errors.empty());
+        CHECK(compiled.errors.empty());
 
         Computer computer;
         Recorder recorder;
@@ -354,10 +354,10 @@ namespace {
         CapturedOutput console;
         {
             ProgramRunning running(computer, std::move(compiled));
-            running.add_observer(recorder);
-            running.add_observer(counter);
-            running.LoadProgToMemory();
-            running.Run();
+            running.addObserver(recorder);
+            running.addObserver(counter);
+            running.loadProgToMemory();
+            running.run();
         }
         const std::string printed = console.text();
         console.release();

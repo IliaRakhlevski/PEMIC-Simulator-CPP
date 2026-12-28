@@ -5,196 +5,199 @@
 #include "../Computer Logic Elements/ControlUnit.h"
 
 
-void PerformAssemblerCommandHLT::PerformCommand(ControlUnit&, AssemblerCommand&)
+void PerformAssemblerCommandHLT::performCommand(ControlUnit&, const AssemblerCommand&) const
 {
 }
 
-void PerformAssemblerCommandIRET::PerformCommand(ControlUnit&, AssemblerCommand&)
+
+void PerformAssemblerCommandIRET::performCommand(ControlUnit&, const AssemblerCommand&) const
 {
 }
 
-void PerformAssemblerCommandSHL::PerformCommand(ControlUnit &cpu, AssemblerCommand &command)
-{
-	cpu.PerformALUCommand(command, "Execute SHL command");
-}
 
-void PerformAssemblerCommandADD::PerformCommand(ControlUnit &cpu, AssemblerCommand &command)
+void PerformAssemblerCommandSHL::performCommand(ControlUnit &cpu, const AssemblerCommand &command) const
 {
-	cpu.PerformALUCommand(command, "Execute ADD command");
-}
-
-void PerformAssemblerCommandAND::PerformCommand(ControlUnit&, AssemblerCommand&)
-{
-}
-
-void PerformAssemblerCommandCMP::PerformCommand(ControlUnit &cpu, AssemblerCommand &command)
-{
-	cpu.PerformALUCommand(command, "Execute CMP command");
-}
-
-void PerformAssemblerCommandIN::PerformCommand(ControlUnit&, AssemblerCommand&)
-{
-}
-
-void PerformAssemblerCommandJE::PerformCommand(ControlUnit &cpu, AssemblerCommand &command)
-{
-	cpu.SetCurrentOperString("    ", "Execute JE command");
-
-	if (((AssemblerData *)cpu.getComputer().m_RegZ.getValue())->getNumber() == 1)
-	{
-		string c;
-		c = "Z = 1: Perform jump to address " + to_string(command.getAddressParam());
-		cpu.SetCurrentOperString("        ", c);
-		cpu.SetPC(static_cast<int>(command.getAddressParam()), { &cpu.getComputer().m_RegIR });
-	}
-	else
-	{
-		cpu.SetCurrentOperString("        ", "Z = 0: NOT perform jump");
-	}
+  cpu.performALUCommand(command, "Execute SHL command");
 }
 
 
-void PerformAssemblerCommandJG::PerformCommand(ControlUnit &cpu, AssemblerCommand &command)
+void PerformAssemblerCommandADD::performCommand(ControlUnit &cpu, const AssemblerCommand &command) const
 {
-	cpu.SetCurrentOperString("    ", "Execute JG command");
-
-	string c;
-
-	if (((AssemblerData *)cpu.getComputer().m_RegO.getValue())->getNumber() == ((AssemblerData *)cpu.getComputer().m_RegS.getValue())->getNumber()
-		&&
-		((AssemblerData *)cpu.getComputer().m_RegZ.getValue())->getNumber() == 0)
-	{
-		c = "O = S and Z = 0: Perform jump to address " + to_string(command.getAddressParam());
-		cpu.SetCurrentOperString("        ", c);
-		cpu.SetPC(static_cast<int>(command.getAddressParam()), { &cpu.getComputer().m_RegIR });
-	}
-	else
-	{
-		string cur_oper_string = "";
-		bool flag = false;
-		if (((AssemblerData *)cpu.getComputer().m_RegO.getValue())->getNumber() != ((AssemblerData *)cpu.getComputer().m_RegS.getValue())->getNumber())
-		{
-			cur_oper_string = "O is not equal to S";
-			flag = true;
-		}
-		if (((AssemblerData *)cpu.getComputer().m_RegZ.getValue())->getNumber() == 1)
-		{
-			if (flag)
-				cur_oper_string += ", ";
-			cur_oper_string += "Z = 1";
-		}
-		cur_oper_string += ": NOT perform jump";
-		cpu.SetCurrentOperString("        ", cur_oper_string);
-	}
+  cpu.performALUCommand(command, "Execute ADD command");
 }
 
 
-void PerformAssemblerCommandJL::PerformCommand(ControlUnit &cpu, AssemblerCommand &command)
-{
-	cpu.SetCurrentOperString("    ", "Execute JL command");	
-
-	string c;
-
-	if (((AssemblerData *)cpu.getComputer().m_RegO.getValue())->getNumber() != ((AssemblerData *)cpu.getComputer().m_RegS.getValue())->getNumber()
-		&&
-		((AssemblerData *)cpu.getComputer().m_RegZ.getValue())->getNumber() == 0)
-	{		
-		c = "O is not equal S and Z = 0: Perform jump to address " + to_string(command.getAddressParam());
-		cpu.SetCurrentOperString("        ", c);
-		cpu.SetPC(static_cast<int>(command.getAddressParam()), { &cpu.getComputer().m_RegIR });
-	}
-	else
-	{
-		string cur_oper_string = "";
-		bool flag = false;
-		if (((AssemblerData *)cpu.getComputer().m_RegO.getValue())->getNumber() == ((AssemblerData *)cpu.getComputer().m_RegS.getValue())->getNumber())
-		{			
-			cur_oper_string = "O is equal to S";
-			flag = true;
-		}
-		if (((AssemblerData *)cpu.getComputer().m_RegZ.getValue())->getNumber() == 1)
-		{
-			if (flag)
-				cur_oper_string += ", ";
-			cur_oper_string += "Z = 1";
-		}
-		cur_oper_string += ": NOT perform jump";
-		cpu.SetCurrentOperString("        ", cur_oper_string);
-	}
-
-}
-
-
-void PerformAssemblerCommandJMP::PerformCommand(ControlUnit &cpu, AssemblerCommand &command)
-{
-	cpu.SetCurrentOperString("    ", "Execute JMP command");
-
-	cpu.SetPC(static_cast<int>(command.getAddressParam()), { &cpu.getComputer().m_RegIR });
-}
-
-void PerformAssemblerCommandLDA::PerformCommand(ControlUnit &cpu, AssemblerCommand&)
-{
-	cpu.SetCurrentOperString("    ", "Execute LDA command");
-	cpu.SetMAR();
-	cpu.MoveDataFromMemToMBR();
-
-	// copy value from MBR to A
-	Computer &computer = cpu.getComputer();
-	cpu.CopyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to register 'A'",
-		computer.m_RegMBR, computer.m_RegA);
-}
-
-void PerformAssemblerCommandLDX::PerformCommand(ControlUnit &cpu, AssemblerCommand&)
-{
-	cpu.SetCurrentOperString("    ", "Execute LDX command");
-	cpu.SetMAR();
-	cpu.MoveDataFromMemToMBR();
-
-	// copy value (15 bits) from MBR to X	
-	Data data(DATA_REG_SIZE);
-	data.SetNumber((int)((AssemblerData *)cpu.getComputer().m_RegMBR.getValue())->getNumber());
-	data.ClearBits(15, 23);
-	data.GetNumberFromBits();
-	int val = data.GetNumber();
-
-	cpu.SetNumber("Copy value " + to_string(val) + " from register 'MBR' (first 15 bits) to register 'X'",
-		{ &cpu.getComputer().m_RegMBR }, cpu.getComputer().m_RegX, val);
-}
-
-void PerformAssemblerCommandLDSW::PerformCommand(ControlUnit&, AssemblerCommand&)
+void PerformAssemblerCommandAND::performCommand(ControlUnit&, const AssemblerCommand&) const
 {
 }
 
-void PerformAssemblerCommandOR::PerformCommand(ControlUnit&, AssemblerCommand&)
+
+void PerformAssemblerCommandCMP::performCommand(ControlUnit &cpu, const AssemblerCommand &command) const
+{
+  cpu.performALUCommand(command, "Execute CMP command");
+}
+
+
+void PerformAssemblerCommandIN::performCommand(ControlUnit&, const AssemblerCommand&) const
 {
 }
 
-void PerformAssemblerCommandOUT::PerformCommand(ControlUnit&, AssemblerCommand&)
+
+void PerformAssemblerCommandJE::performCommand(ControlUnit &cpu, const AssemblerCommand &command) const
+{
+  cpu.setCurrentOperString("    ", "Execute JE command");
+
+  if (cpu.getComputer().m_RegZ.getNumber() == 1)
+  {
+    const std::string message = "Z = 1: Perform jump to address " + std::to_string(command.getAddress());
+    cpu.setCurrentOperString("        ", message);
+    cpu.setPC(command.getAddress(), { &cpu.getComputer().m_RegIR });
+  }
+  else
+  {
+    cpu.setCurrentOperString("        ", "Z = 0: NOT perform jump");
+  }
+}
+
+
+void PerformAssemblerCommandJG::performCommand(ControlUnit &cpu, const AssemblerCommand &command) const
+{
+  cpu.setCurrentOperString("    ", "Execute JG command");
+
+  if (cpu.getComputer().m_RegO.getNumber() == cpu.getComputer().m_RegS.getNumber()
+    && cpu.getComputer().m_RegZ.getNumber() == 0)
+  {
+    const std::string message = "O = S and Z = 0: Perform jump to address " + std::to_string(command.getAddress());
+    cpu.setCurrentOperString("        ", message);
+    cpu.setPC(command.getAddress(), { &cpu.getComputer().m_RegIR });
+  }
+  else
+  {
+    std::string message;
+    if (cpu.getComputer().m_RegO.getNumber() != cpu.getComputer().m_RegS.getNumber())
+    {
+      message = "O is not equal to S";
+    }
+    if (cpu.getComputer().m_RegZ.getNumber() == 1)
+    {
+      if (!message.empty())
+        message += ", ";
+      message += "Z = 1";
+    }
+    message += ": NOT perform jump";
+    cpu.setCurrentOperString("        ", message);
+  }
+}
+
+
+void PerformAssemblerCommandJL::performCommand(ControlUnit &cpu, const AssemblerCommand &command) const
+{
+  cpu.setCurrentOperString("    ", "Execute JL command");
+
+  if (cpu.getComputer().m_RegO.getNumber() != cpu.getComputer().m_RegS.getNumber()
+    && cpu.getComputer().m_RegZ.getNumber() == 0)
+  {
+    const std::string message = "O is not equal S and Z = 0: Perform jump to address " + std::to_string(command.getAddress());
+    cpu.setCurrentOperString("        ", message);
+    cpu.setPC(command.getAddress(), { &cpu.getComputer().m_RegIR });
+  }
+  else
+  {
+    std::string message;
+    if (cpu.getComputer().m_RegO.getNumber() == cpu.getComputer().m_RegS.getNumber())
+    {
+      message = "O is equal to S";
+    }
+    if (cpu.getComputer().m_RegZ.getNumber() == 1)
+    {
+      if (!message.empty())
+        message += ", ";
+      message += "Z = 1";
+    }
+    message += ": NOT perform jump";
+    cpu.setCurrentOperString("        ", message);
+  }
+}
+
+
+void PerformAssemblerCommandJMP::performCommand(ControlUnit &cpu, const AssemblerCommand &command) const
+{
+  cpu.setCurrentOperString("    ", "Execute JMP command");
+
+  cpu.setPC(command.getAddress(), { &cpu.getComputer().m_RegIR });
+}
+
+
+void PerformAssemblerCommandLDA::performCommand(ControlUnit &cpu, const AssemblerCommand&) const
+{
+  cpu.setCurrentOperString("    ", "Execute LDA command");
+  cpu.setMAR();
+  cpu.moveDataFromMemToMBR();
+
+  // copy value from MBR to A
+  Computer &computer = cpu.getComputer();
+  cpu.copyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to register 'A'",
+    computer.m_RegMBR, computer.m_RegA);
+}
+
+
+void PerformAssemblerCommandLDX::performCommand(ControlUnit &cpu, const AssemblerCommand&) const
+{
+  cpu.setCurrentOperString("    ", "Execute LDX command");
+  cpu.setMAR();
+  cpu.moveDataFromMemToMBR();
+
+  // copy value (15 bits) from MBR to X
+  Data data(DATA_REG_SIZE);
+  data.setNumber(cpu.getComputer().m_RegMBR.getNumber());
+  data.clearBits(15, 23);
+  const int value = data.getNumber();
+
+  cpu.setNumber("Copy value " + std::to_string(value) + " from register 'MBR' (first 15 bits) to register 'X'",
+    { &cpu.getComputer().m_RegMBR }, cpu.getComputer().m_RegX, value);
+}
+
+
+void PerformAssemblerCommandLDSW::performCommand(ControlUnit&, const AssemblerCommand&) const
 {
 }
 
-void PerformAssemblerCommandSTA::PerformCommand(ControlUnit &cpu, AssemblerCommand&)
-{
-	cpu.SetCurrentOperString("    ", "Execute STA command");
 
-	cpu.SetMAR();
-
-	Computer &computer = cpu.getComputer();
-	cpu.CopyValue("Copy value " + computer.m_RegA.getValueText() + " from register 'A' to register 'MBR'",
-		computer.m_RegA, computer.m_RegMBR);
-
-	cpu.MoveDataFromMBRToMem();
-}
-
-void PerformAssemblerCommandSTSW::PerformCommand(ControlUnit&, AssemblerCommand&)
+void PerformAssemblerCommandOR::performCommand(ControlUnit&, const AssemblerCommand&) const
 {
 }
 
-void PerformAssemblerCommandSTX::PerformCommand(ControlUnit&, AssemblerCommand&)
+
+void PerformAssemblerCommandOUT::performCommand(ControlUnit&, const AssemblerCommand&) const
 {
 }
 
-void PerformAssemblerCommandSUB::PerformCommand(ControlUnit &cpu, AssemblerCommand &command)
+
+void PerformAssemblerCommandSTA::performCommand(ControlUnit &cpu, const AssemblerCommand&) const
 {
-	cpu.PerformALUCommand(command, "Execute SUB command");
+  cpu.setCurrentOperString("    ", "Execute STA command");
+
+  cpu.setMAR();
+
+  Computer &computer = cpu.getComputer();
+  cpu.copyValue("Copy value " + computer.m_RegA.getValueText() + " from register 'A' to register 'MBR'",
+    computer.m_RegA, computer.m_RegMBR);
+
+  cpu.moveDataFromMBRToMem();
+}
+
+
+void PerformAssemblerCommandSTSW::performCommand(ControlUnit&, const AssemblerCommand&) const
+{
+}
+
+
+void PerformAssemblerCommandSTX::performCommand(ControlUnit&, const AssemblerCommand&) const
+{
+}
+
+
+void PerformAssemblerCommandSUB::performCommand(ControlUnit &cpu, const AssemblerCommand &command) const
+{
+  cpu.performALUCommand(command, "Execute SUB command");
 }

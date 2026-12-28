@@ -5,7 +5,7 @@
 #include <vector>
 
 
-// The one list of observers of the whole machine.
+// The list of observers of one computer.
 // The observers are not owned: they are created outside and live longer.
 class Notifier
 {
@@ -27,18 +27,18 @@ public:
   void step(const std::string &text) const
   {
     for (ISimulatorObserver *observer : observers)
-      observer->on_step(text);
+      observer->onStep(text);
   }
 
   void transfer(const std::vector<const ComputerLogicElement*> &from, const ComputerLogicElement &to) const
   {
     for (ISimulatorObserver *observer : observers)
-      observer->on_transfer(from, to);
+      observer->onTransfer(from, to);
   }
 
   void elementChanged(const ComputerLogicElement &element) const
   {
     for (ISimulatorObserver *observer : observers)
-      observer->on_element_changed(element);
+      observer->onElementChanged(element);
   }
 };

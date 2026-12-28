@@ -20,7 +20,7 @@
 <text x="576" y="244" font-size="14" fill="#475569">opcode, mode, address</text>
 <rect x="860" y="50" width="240" height="75" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
 <text x="876" y="80" font-size="17" fill="#164e63" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">PerformAssembler…</text>
-<text x="876" y="104" font-size="14" fill="#475569">virtual PerformCommand()</text>
+<text x="876" y="104" font-size="14" fill="#475569">virtual performCommand()</text>
 <rect x="860" y="190" width="240" height="75" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
 <text x="876" y="220" font-size="17" fill="#164e63" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">…LDA, …ADD, …JMP</text>
 <text x="876" y="244" font-size="14" fill="#475569">20 classes, one per instruction</text>

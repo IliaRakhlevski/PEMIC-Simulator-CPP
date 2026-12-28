@@ -1,9 +1,10 @@
 #include "ProgramRunning.h"
+#include <string>
+#include <utility>
 
 
-
-ProgramRunning::ProgramRunning(Computer &_computer, CompiledProgram _compiledProgram) :
-  computer(_computer), cpu(_computer), compiledProgram(std::move(_compiledProgram))
+ProgramRunning::ProgramRunning(Computer &usedComputer, CompiledProgram compiledProgram) :
+  computer(usedComputer), cpu(usedComputer), program(std::move(compiledProgram))
 {
 }
 
@@ -15,92 +16,74 @@ ProgramRunning::~ProgramRunning()
 }
 
 
-void ProgramRunning::add_observer(ISimulatorObserver &observer)
+void ProgramRunning::addObserver(ISimulatorObserver &observer)
 {
   computer.getNotifier().addObserver(observer);
   observers.push_back(&observer);
 }
 
 
-void ProgramRunning::LoadProgToMemory()
+void ProgramRunning::loadProgToMemory()
 {
   computer.resetAll();
 
-  for (const auto &line : compiledProgram.compiledProgram)
-  {
-    int location = line->getLineLocation();
-    Assembler *assembler = line->getAssembler();
-    computer.m_Memory.setCellValue(location, assembler);
-  }
+  for (const AssemblerLine &line : program.lines)
+    computer.m_Memory.setCellValue(line.getLocation(), line.getContent());
 }
 
 
-void ProgramRunning::StartProgramRunning()
+void ProgramRunning::startProgramRunning()
 {
+  cpu.setCurrentOperString("", "Start of running");
+  cpu.setCurrentOperString("", "Perform some initializations");
 
-  cpu.SetCurrentOperString("", "Start of running");
+  cpu.setCurrentOperString("    ", "Set start address in register 'PC'");
+  cpu.setPC(program.startAddress);
 
-  cpu.SetCurrentOperString("", "Perform some initializations");
-
-  cpu.SetCurrentOperString("    ", "Set start address in register 'PC'");
-
-  cpu.SetPC(compiledProgram.startAddress);
-
-  cpu.SetCurrentOperString("    ", "Set Execution and Fetch flags");
-
-  cpu.SetE(0);
-
-  cpu.SetF(1);
-
+  cpu.setCurrentOperString("    ", "Set Execution and Fetch flags");
+  cpu.setE(0);
+  cpu.setF(1);
 }
 
 
-void ProgramRunning::ContinueProgramRunning()
+void ProgramRunning::continueProgramRunning()
 {
   try
   {
     while (true)
     {
-      string c;
-  	  c = "Executing of assembly line at address " + to_string(((AssemblerData *)computer.m_RegPC.getValue())->getNumber());
-      cpu.SetCurrentOperString("", c);
+      const int address = computer.m_RegPC.getNumber();
+      cpu.setCurrentOperString("", "Executing of assembly line at address " + std::to_string(address));
+      ControlUnit::checkAddress(address);
 
-
-      AssemblerData *pc_data = dynamic_cast<AssemblerData*>(computer.m_RegPC.getValue());
-      ControlUnit::CheckAddress(pc_data->getNumber());
-      Assembler *ass_comm = computer.m_Memory.getCellValue(static_cast<size_t>(pc_data->getNumber()));
-
-      if (ass_comm->getType() == ASSEMBER_DATA)
+      if (computer.m_Memory.getCell(address).getCommand() == nullptr)
       {
-        cpu.SetCurrentOperString("", "Current assembly line is DATA line. End of program running");
+        cpu.setCurrentOperString("", "Current assembly line is DATA line. End of program running");
         break;
       }
 
-      cpu.MoveCommandFromMemToIR();
-
-      cpu.ExecuteAssemblyLine();
+      cpu.moveCommandFromMemToIR();
+      cpu.executeAssemblyLine();
 
       // ask for interrupt
-      if (!computer.m_RegINT.isAllElementsFalse() && ((AssemblerData*)computer.m_RegM.getValue())->getNumber() == 0)
+      if (!computer.m_RegINT.isAllElementsFalse() && computer.m_RegM.getNumber() == 0)
       {
-        cpu.SetCurrentOperString("", "Perform an interrupt");
-
-        cpu.PerformInt();
-
+        cpu.setCurrentOperString("", "Perform an interrupt");
+        cpu.performInt();
       }
     }
   }
   catch (const ProgramError &error)
   {
-    cpu.SetCurrentOperString("", error.what());
+    cpu.setCurrentOperString("", error.what());
   }
 
-  cpu.SetCurrentOperString("", "End of running");
+  cpu.setCurrentOperString("", "End of running");
 }
 
 
-void ProgramRunning::Run()
+void ProgramRunning::run()
 {
-  StartProgramRunning();
-  ContinueProgramRunning();
+  startProgramRunning();
+  continueProgramRunning();
 }

@@ -1,24 +1,35 @@
 #pragma once
+#include "../Computer Logic Elements/Word.h"
 #include "Data.h"
 
 
+// One operation of the ALU on the values of MBR and A.
+// It is performed bit by bit, the result and the flags are ready after it.
 class DataOperation
 {
-	int mbr, a, min, max;			 // values in MBR and A registers
-	Data Result;                     // result of operation
+  int mbr;
+  int a;
+  Data dataMBR{ Word::SIZE };
+  Data dataA{ Word::SIZE };
+  Data result{ Word::SIZE };
+
+  void finish(int64_t exactResult, int carry);   // sets the flags
 
 public:
 
-	uint8_t Z, O, C, S;					 // flags
+  int Z = 0;
+  int O = 0;
+  int C = 0;
+  int S = 0;
 
-	DataOperation(int _mbr, int _a, int _min, int _max);
-	void operationSHL();
-	void operationAND();
-	void operationOR();
-	void operationCMP();
-	void operationADD();
-	void operationSUB();
+  DataOperation(int valueMBR, int valueA);
 
-	Data& getResult() { return Result; }
+  void operationSHL();
+  void operationAND();
+  void operationOR();
+  void operationCMP();
+  void operationADD();
+  void operationSUB();
+
+  int getResult() const { return result.getNumber(); }
 };
-

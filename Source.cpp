@@ -5,7 +5,9 @@
 #include "Output/FileLog.h"
 #include <cstdio>
 #include <iostream>
-using namespace std;
+#include <string>
+#include <utility>
+
 
 int main()
 {
@@ -15,31 +17,30 @@ int main()
   FileLog log("Log.txt");
 
   /*********************************************************/
- // string str = "101 \n 5 \n 98 2000\n99 1000\n 101 LDA 98\n102 ADD 99 \n 103 STA 100";
- // string str = "100 \n 7 \n 99 110\n 100 LDX 99 \n 101 LDA 1 0\n102 SUB 1 1 \n 103 STA 1 2 \n 110 300 \n 111 200";
- // string str = "100 \n 6 \n 98  10\n 99  60 \n 100 LDA 98 \n101 SHL  \n 102 CMP 99 \n 103 JL 101 ";
- // string str = "100 \n 9 \n 99  1\n 100 LDA 0 106 \n101 CMP 0 107  \n 102 JE 108 \n 103 ADD 99 \n 104 STA 106 \n 105 JMP 100 \n 106 10 \n 107 20";
-  string str = "100 \n 15 \n 94 1 \n 95 0 \n 96 111 \n 97 10 \n 100 LDX 96 \n 101 LDA 95 \n 102 ADD 94 \n 103 CMP 97 \n 104 JG 120 \n 105 STA 1 0 \n 106 STA 95 \n 107 LDA 96 \n 108 ADD 94 \n 109 STA 96 \n 110 JMP 100";
+ // std::string str = "101 \n 5 \n 98 2000\n99 1000\n 101 LDA 98\n102 ADD 99 \n 103 STA 100";
+ // std::string str = "100 \n 7 \n 99 110\n 100 LDX 99 \n 101 LDA 1 0\n102 SUB 1 1 \n 103 STA 1 2 \n 110 300 \n 111 200";
+ // std::string str = "100 \n 6 \n 98  10\n 99  60 \n 100 LDA 98 \n101 SHL  \n 102 CMP 99 \n 103 JL 101 ";
+ // std::string str = "100 \n 9 \n 99  1\n 100 LDA 0 106 \n101 CMP 0 107  \n 102 JE 108 \n 103 ADD 99 \n 104 STA 106 \n 105 JMP 100 \n 106 10 \n 107 20";
+  std::string str = "100 \n 15 \n 94 1 \n 95 0 \n 96 111 \n 97 10 \n 100 LDX 96 \n 101 LDA 95 \n 102 ADD 94 \n 103 CMP 97 \n 104 JG 120 \n 105 STA 1 0 \n 106 STA 95 \n 107 LDA 96 \n 108 ADD 94 \n 109 STA 96 \n 110 JMP 100";
 
 
   CompiledProgram cp = Compiler::getCompiledProgram(str);
-  if (!cp.Errors.empty())
+  if (!cp.errors.empty())
   {
-    for (const string &error : cp.Errors)
-      cerr << error << endl;
+    for (const std::string &error : cp.errors)
+      std::cerr << error << std::endl;
     return 1;
   }
 
   ProgramRunning pr(computer, std::move(cp));
-  pr.add_observer(view);
-  pr.add_observer(log);
-  pr.LoadProgToMemory();
+  pr.addObserver(view);
+  pr.addObserver(log);
+  pr.loadProgToMemory();
 
-  pr.Run();
+  pr.run();
   /*********************************************************/
 
-	/*end of run*/
-	getchar();
-	return 0;
+  /*end of run*/
+  getchar();
+  return 0;
 }
-

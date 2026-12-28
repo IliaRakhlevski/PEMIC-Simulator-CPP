@@ -1,214 +1,85 @@
 #include "DataOperation.h"
 
 
-DataOperation::DataOperation(int _mbr, int _a, int _min, int _max) : Result(24)
+DataOperation::DataOperation(int valueMBR, int valueA) : mbr(valueMBR), a(valueA)
 {
-	mbr = _mbr;
-	a = _a;
-	min = _min;
-	max = _max;
+  dataMBR.setNumber(mbr);
+  dataA.setNumber(a);
 }
 
 
-// SHL operation
+// O is set if the exact result does not fit into the register
+void DataOperation::finish(int64_t exactResult, int carry)
+{
+  result.updateNumber();
+
+  Z = result.getNumber() == 0 ? 1 : 0;
+  O = exactResult < Word::MIN_NUMBER || exactResult > Word::MAX_NUMBER ? 1 : 0;
+  C = carry;
+  S = result.getBits()[result.getSignBit()];
+}
+
+
 void DataOperation::operationSHL()
 {
-	Data d_a(24);
-	d_a.SetNumber(a);
-	vector<uint8_t> &res_bits = Result.GetBits();
-	Z = 1;
+  for (int i = Word::SIZE - 1; i > 0; i--)
+    result.getBits()[i] = dataA.getBits()[i - 1];
+  result.getBits()[0] = 0;
 
-	for (ushort i = 23; i > 0; i--)
-	{
-		res_bits[i] = (uint8_t)((uint8_t)d_a.GetBits()[i - 1]);
-		if (res_bits[i] == 1) Z = 0;
-	}
-	res_bits[0] = 0;
-
-	// set overflow flag
-	if ((a * 2) > max || (a * 2) < min)
-		O = 1;
-	else
-		O = 0;
-
-	// set carry flag
-	C = d_a.GetBits()[23];
-
-	// set sign flag
-	S = Result.GetBits()[Result.getSignBit()];
+  finish(int64_t{ a } * 2, dataA.getBits()[dataA.getSignBit()]);
 }
 
 
-// AND operation
 void DataOperation::operationAND()
 {
-	Data d_a(24);
-	Data d_mbr(24);
+  for (int i = 0; i < Word::SIZE; i++)
+    result.getBits()[i] = dataA.getBits()[i] & dataMBR.getBits()[i];
 
-	d_a.SetNumber(a);
-	d_mbr.SetNumber(mbr);
-	vector<uint8_t> &res_bits = Result.GetBits();
-	Z = 1;
-
-	for (ushort i = 0; i < 24; i++)
-	{
-		res_bits[i] = (uint8_t)((uint8_t)d_a.GetBits()[i] & (uint8_t)d_mbr.GetBits()[i]);
-		if (res_bits[i] == 1) Z = 0;
-	}
-
-	// set overflow flag
-	O = 0;
-
-	// set carry flag
-	C = 0;
-
-	// set sign flag
-	S = Result.GetBits()[Result.getSignBit()];
+  finish(0, 0);
 }
 
 
-// OR operation
 void DataOperation::operationOR()
 {
-	Data d_a(24);
-	Data d_mbr(24);
+  for (int i = 0; i < Word::SIZE; i++)
+    result.getBits()[i] = dataA.getBits()[i] | dataMBR.getBits()[i];
 
-	d_a.SetNumber(a);
-	d_mbr.SetNumber(mbr);
-	vector<uint8_t> &res_bits = Result.GetBits();
-	Z = 1;
-
-	for (ushort i = 0; i < 24; i++)
-	{
-		res_bits[i] = (uint8_t)((uint8_t)d_a.GetBits()[i] | (uint8_t)d_mbr.GetBits()[i]);
-		if (res_bits[i] == 1) Z = 0;
-	}
-
-	// set overflow flag
-	O = 0;
-
-	// set carry flag
-	C = 0;
-
-	// set sign flag
-	S = Result.GetBits()[Result.getSignBit()];
+  finish(0, 0);
 }
 
-// CMP comparing operation
+
+// CMP is SUB whose result is not copied to A
 void DataOperation::operationCMP()
 {
-	operationSUB();
+  operationSUB();
 }
 
 
-// ADD adding operation
 void DataOperation::operationADD()
 {
-	uint8_t carry = 0;
-	Data d_a(24);
-	Data d_mbr(24);
+  int carry = 0;
+  for (int i = 0; i < Word::SIZE; i++)
+  {
+    const int sum = dataA.getBits()[i] + dataMBR.getBits()[i] + carry;
+    result.getBits()[i] = sum % 2;
+    carry = sum / 2;
+  }
 
-	d_a.SetNumber(a);
-	d_mbr.SetNumber(mbr);
-	vector<uint8_t> &res_bits = Result.GetBits();
-	Z = 1;
-
-	for (ushort i = 0; i < 24; i++)
-	{
-		uint8_t r = (uint8_t)((uint8_t)d_a.GetBits()[i] + (uint8_t)d_mbr.GetBits()[i] + carry);
-		if (r == 0 || r == 1)
-		{
-			res_bits[i] = r;
-			carry = 0;
-			if (r == 1)
-				Z = 0;
-		}
-		else if (r == 2)
-		{
-			res_bits[i] = 0;
-			carry = 1;
-		}
-		else if (r == 3)
-		{
-			res_bits[i] = 1;
-			carry = 1;
-			Z = 0;
-		}
-	}
-
-	// set overflow flag
-	if ((a + mbr) > max || (a + mbr) < min)
-		O = 1;
-	else
-		O = 0;
-
-	// set carry flag
-	C = carry;
-
-	// set sign flag
-	S = Result.GetBits()[Result.getSignBit()];
+  finish(int64_t{ a } + mbr, carry);
 }
 
 
-// SUB subtract operation
 void DataOperation::operationSUB()
 {
-	uint8_t carry = 0;
-	Data d_a(24);
-	Data d_mbr(24);
+  int borrow = 0;
+  for (int i = 0; i < Word::SIZE; i++)
+  {
+    int difference = dataA.getBits()[i] - dataMBR.getBits()[i] - borrow;
+    borrow = difference < 0 ? 1 : 0;
+    if (borrow == 1)
+      difference += 2;              // 1 borrowed from the next bit
+    result.getBits()[i] = static_cast<uint8_t>(difference);
+  }
 
-	d_a.SetNumber(a);
-	d_mbr.SetNumber(mbr);
-	vector<uint8_t> &res_bits = Result.GetBits();
-	Z = 1;
-
-	for (ushort i = 0; i < 24; i++)
-	{
-		uint8_t r = (uint8_t)((uint8_t)d_a.GetBits()[i] - (uint8_t)d_mbr.GetBits()[i]);
-		if (r == 1 || r == 0)
-		{
-			res_bits[i] = r;
-			if (r == 1)
-				Z = 0;
-		}
-		else
-		{
-			ushort j = (ushort)(i + 1);
-
-			while (true)
-			{
-				if (j == 24)
-				{
-					res_bits[j - 1] = 0;
-					carry = 1;
-					break;
-				}
-				if (d_a.GetBits()[j] == 1)
-				{
-					d_a.GetBits()[j] = 0;
-					break;
-				}
-				else
-				{
-					d_a.GetBits()[j++] = 1;
-				}
-
-			} // end while
-			res_bits[i] = 1;
-			Z = 0;
-		}
-	}  // end for
-
-
-	// set overflow flag
-	if ((a - mbr) > max || (a - mbr) < min)
-		O = 1;
-	else
-		O = 0;
-
-	// set carry flag
-	C = carry;
-
-	// set sign flag
-	S = Result.GetBits()[Result.getSignBit()];
+  finish(int64_t{ a } - mbr, borrow);
 }

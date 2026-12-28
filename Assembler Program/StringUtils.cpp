@@ -1,69 +1,61 @@
 #include "StringUtils.h"
-#include <algorithm>
-#include <cctype>
+#include "../Computer Logic Elements/Word.h"
 #include <charconv>
+#include <system_error>
 
 
-
-
-void StringUtils::split(vector<string> &strings, string text, string delim)
+std::vector<std::string> StringUtils::split(const std::string &text, const std::string &delimiters)
 {
-  size_t start = text.find_first_not_of(delim);
-  while (start != string::npos)
+  std::vector<std::string> parts;
+
+  std::size_t start = text.find_first_not_of(delimiters);
+  while (start != std::string::npos)
   {
-    const size_t end = text.find_first_of(delim, start);
-    strings.push_back(text.substr(start, end - start));
-    start = text.find_first_not_of(delim, end);
+    const std::size_t end = text.find_first_of(delimiters, start);
+    parts.push_back(text.substr(start, end - start));
+    start = text.find_first_not_of(delimiters, end);
   }
+
+  return parts;
 }
 
 
-// check if string can be number
-bool StringUtils::isNumber(string line)
+std::string StringUtils::trim(const std::string &text)
 {
-  short start = 0;
-  if (line[0] == '-')  // negative number
-  {
-    if (line.length() == 1) 
-      return false;
-    start = 1;
-  }
-  for (int i = start; i < static_cast<int>(line.length()); i++)
-  {
-    if (line[i] < '0' || line[i] > '9') 
-      return false;
-  }
-  return true;
+  const char *spaces = " \t\n\v\f\r";
+
+  const std::size_t first = text.find_first_not_of(spaces);
+  if (first == std::string::npos)
+    return "";
+
+  return text.substr(first, text.find_last_not_of(spaces) - first + 1);
 }
 
 
-bool StringUtils::toInt(const string &line, int &number)
+bool StringUtils::isNumber(const std::string &text)
 {
-  const char *end = line.data() + line.size();
-  const from_chars_result result = from_chars(line.data(), end, number);
-  return result.ec == errc() && result.ptr == end;
+  const std::size_t start = !text.empty() && text[0] == '-' ? 1 : 0;
+  return text.size() > start && text.find_first_not_of("0123456789", start) == std::string::npos;
 }
 
 
-// check if string can be address 0 - 32767
-bool StringUtils::isAddress(string line)
+bool StringUtils::toInt(const std::string &text, int &number)
+{
+  const char *end = text.data() + text.size();
+  const std::from_chars_result result = std::from_chars(text.data(), end, number);
+  return result.ec == std::errc() && result.ptr == end;
+}
+
+
+bool StringUtils::isAddress(const std::string &text)
 {
   int number = 0;
-  return toInt(line, number) && number >= 0 && number <= 32767;
+  return toInt(text, number) && number >= 0 && number <= Word::MAX_ADDRESS;
 }
 
 
-// check if string can be addressing mode 0, 1
-bool StringUtils::isAddressing(string line)
+bool StringUtils::isAddressing(const std::string &text)
 {
   int number = 0;
-  return toInt(line, number) && (number == 0 || number == 1);
-}
-
-
-string StringUtils::trim(const std::string &s)
-{
-  auto wsfront = find_if_not(s.begin(), s.end(), [](int c) {return isspace(c);});
-  auto wsback = find_if_not(s.rbegin(), s.rend(), [](int c) {return isspace(c);}).base();
-  return (wsback <= wsfront ? std::string() : std::string(wsfront, wsback));
+  return toInt(text, number) && (number == 0 || number == 1);
 }

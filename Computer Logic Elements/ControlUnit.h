@@ -1,8 +1,8 @@
 #pragma once
+#include "../Assembler Program/AssemblerLine.h"
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "../Assembler Program/AssemblerLine.h"
 
 
 class Computer;
@@ -26,43 +26,43 @@ class ControlUnit
 
 public:
 
-  explicit ControlUnit(Computer &_computer);
+  explicit ControlUnit(Computer &usedComputer);
 
   Computer& getComputer() { return computer; }
 
   // the command in IR, which remains the owner
-  AssemblerCommand* getCurrentCommand() const;
+  const AssemblerCommand& getCurrentCommand() const;
 
-  void SetCurrentOperString(string spaces, string main_string);
+  void setCurrentOperString(const std::string &spaces, const std::string &text);
 
   // elements a value comes from; empty for a constant
-  typedef vector<const ComputerLogicElement*> Elements;
+  using Elements = std::vector<const ComputerLogicElement*>;
 
-  void AnnounceTransfer(const string &text, const Elements &from, const ComputerLogicElement &to);
-  void CopyValue(const string &text, const ComputerLogicBuffer &from, ComputerLogicBuffer &to);
-  void SetNumber(const string &text, const Elements &from, ComputerLogicBuffer &to, int number);
+  void announceTransfer(const std::string &text, const Elements &from, const ComputerLogicElement &to);
+  void copyValue(const std::string &text, const ComputerLogicBuffer &from, ComputerLogicBuffer &to);
+  void setNumber(const std::string &text, const Elements &from, ComputerLogicBuffer &to, int number);
 
-  void SetPC(int val, const Elements &from = {});
-  void SetE(int val);
-  void SetF(int val);
-  void SetS(int val);
-  void SetZ(int val);
-  void SetO(int val);
-  void SetM(int val);
-  void SetC(int val);
+  void setPC(int value, const Elements &from = {});
+  void setE(int value);
+  void setF(int value);
+  void setS(int value);
+  void setZ(int value);
+  void setO(int value);
+  void setM(int value);
+  void setC(int value);
 
-  static void CheckAddress(int address);   // throws ProgramError if there is no such cell
-  void SetMAR();
-  void MoveCommandFromMemToIR();
-  void SetRWandAddressBus(int value);
-  void ExecuteAssemblyLine();
-  void PerformInt();
-  void Set256ToMAR();
-  void MoveDataFromMBRToMem();
-  void MoveDataFromMemToMBR();
-  void MoveDataFromMBRToAluMBR();
-  void MoveDataFromAToAluA();
-  void MoveDataFromAluResToA();
-  void PerformALUCommand(AssemblerCommand &command, string mes);
-  void PerformALUOperation(AssemblerCommand &command);
+  static void checkAddress(int address);   // throws ProgramError if there is no such cell
+  void setMAR();
+  void moveCommandFromMemToIR();
+  void setRWandAddressBus(int value);
+  void executeAssemblyLine();
+  void performInt();
+  void set256ToMAR();
+  void moveDataFromMBRToMem();
+  void moveDataFromMemToMBR();
+  void moveDataFromMBRToAluMBR();
+  void moveDataFromAToAluA();
+  void moveDataFromAluResToA();
+  void performALUCommand(const AssemblerCommand &command, const std::string &message);
+  void performALUOperation(const AssemblerCommand &command);
 };

@@ -92,7 +92,6 @@
     <ClCompile Include="Computer Logic Elements\ComputerLogicMemory.cpp" />
     <ClCompile Include="Computer Logic Elements\ControlUnit.cpp" />
     <ClCompile Include="Computer Logic Elements\Word.cpp" />
-    <ClCompile Include="Log.cpp" />
     <ClCompile Include="Source.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -108,12 +107,10 @@
     <ClInclude Include="Computer Logic Elements\Computer.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicBuffer.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicElement.h" />
-    <ClInclude Include="Computer Logic Elements\ComputerLogicElementType.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicINTReg.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicMemory.h" />
     <ClInclude Include="Computer Logic Elements\ControlUnit.h" />
     <ClInclude Include="Computer Logic Elements\Word.h" />
-    <ClInclude Include="Log.h" />
     <ClInclude Include="Observer\ISimulatorObserver.h" />
     <ClInclude Include="Observer\Notifier.h" />
     <ClInclude Include="Output\ConsoleView.h" />

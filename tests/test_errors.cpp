@@ -28,14 +28,14 @@ namespace {
         explicit Run(const char* text, int interrupt = -1)
         {
             CompiledProgram compiled = Compiler::getCompiledProgram(text);
-            CHECK(compiled.Errors.empty());
+            CHECK(compiled.errors.empty());
 
             ProgramRunning running(computer, std::move(compiled));
-            running.add_observer(*this);
-            running.LoadProgToMemory();
+            running.addObserver(*this);
+            running.loadProgToMemory();
             if (interrupt >= 0)
                 computer.m_RegINT.setValue(interrupt, true);
-            running.Run();
+            running.run();
         }
 
         bool reported(const std::string& text) const
@@ -45,31 +45,31 @@ namespace {
         }
 
     private:
-        void on_step(const std::string& text) override { steps.push_back(text); }
+        void onStep(const std::string& text) override { steps.push_back(text); }
     };
 
     /** @brief S is bit 23, the sign of the result, and not bit 22. */
     void test_sign_flag()
     {
-        const int min = -8388608, max = 8388607, bit22 = 4194304;
+        const int min = Word::MIN_NUMBER, max = Word::MAX_NUMBER, bit22 = 4194304;
 
-        DataOperation op_and(bit22, bit22, min, max);
+        DataOperation op_and(bit22, bit22);
         op_and.operationAND();
         CHECK(op_and.S == 0);
 
-        DataOperation op_or(0, min, min, max);
+        DataOperation op_or(0, min);
         op_or.operationOR();
         CHECK(op_or.S == 1);
 
-        DataOperation shift(0, bit22 / 2, min, max);
+        DataOperation shift(0, bit22 / 2);
         shift.operationSHL();
         CHECK(shift.S == 0);
 
-        DataOperation add(1, max, min, max);      // the sum does not fit and becomes negative
+        DataOperation add(1, max);      // the sum does not fit and becomes negative
         add.operationADD();
         CHECK(add.S == 1 && add.O == 1);
 
-        DataOperation subtract(0, bit22, min, max);
+        DataOperation subtract(0, bit22);
         subtract.operationSUB();
         CHECK(subtract.S == 0);
 
@@ -101,9 +101,8 @@ namespace {
     std::string error_of(const std::string& line)
     {
         const CompiledProgram compiled = Compiler::getCompiledProgram("100\n1\n" + line);
-        CHECK(compiled.Errors.size() <= 1);
-        CHECK(compiled.numErrors == static_cast<int>(compiled.Errors.size()));
-        return compiled.Errors.empty() ? "" : compiled.Errors[0];
+        CHECK(compiled.errors.size() <= 1);
+        return compiled.errors.empty() ? "" : compiled.errors[0];
     }
 
     /** @brief Every wrong line is rejected with an explanation. */
@@ -154,11 +153,11 @@ namespace {
         const auto rejected = [](const char* program, const std::string& reason)
         {
             const CompiledProgram compiled = Compiler::getCompiledProgram(program);
-            const bool ok = compiled.Errors.size() == 1 && compiled.Errors[0] == "Error: " + reason;
+            const bool ok = compiled.errors.size() == 1 && compiled.errors[0] == "Error: " + reason;
             CHECK(ok);
             if (!ok)
                 std::cout << "  " << program << " -> "
-                          << (compiled.Errors.empty() ? "no errors" : compiled.Errors[0]) << '\n';
+                          << (compiled.errors.empty() ? "no errors" : compiled.errors[0]) << '\n';
         };
 
         const std::string start = "First line of program must be start address";
@@ -188,12 +187,12 @@ namespace {
         reg.setValue(255, true);
         reg.setValue(7, true);
         CHECK(!reg.isAllElementsFalse());
-        CHECK(reg.GetMinOneBit() == 7);
+        CHECK(reg.getMinOneBit() == 7);
         CHECK(reg.getValue(255));
 
         reg.clearValue();
         CHECK(reg.isAllElementsFalse());
-        CHECK(reg.GetMinOneBit() == -1);
+        CHECK(reg.getMinOneBit() == -1);
 
         reg.setValue(-1, true);
         reg.setValue(256, true);

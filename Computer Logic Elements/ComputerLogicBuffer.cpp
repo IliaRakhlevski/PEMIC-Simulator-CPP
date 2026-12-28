@@ -1,53 +1,24 @@
 #include "ComputerLogicBuffer.h"
+#include <utility>
 
 
-
-ComputerLogicBuffer::ComputerLogicBuffer(const Notifier &notifier, int type, size_t size, const char* name) :
-  ComputerLogicElement(notifier, type, name), bufferSize(size)
+ComputerLogicBuffer::ComputerLogicBuffer(const Notifier &notifier, ElementType type, int size, std::string name) :
+  ComputerLogicElement(notifier, type, std::move(name)), bufferSize(size), value(std::make_unique<AssemblerData>(0))
 {
 }
 
 
-Assembler* ComputerLogicBuffer::getValue() const
+void ComputerLogicBuffer::setValue(const Assembler &newValue)
 {
-  return value.get();
-}
-
-
-string ComputerLogicBuffer::getValueText() const
-{
-  return value != nullptr ? value->toString() : "";
-}
-
-
-void ComputerLogicBuffer::setValue(const Assembler *new_value)
-{
-  if (new_value == nullptr)
-    return;
-
-  value = new_value->copyValue();
-
+  value = newValue.copyValue();
   notifyChanged();
 }
 
 
 void ComputerLogicBuffer::clearValue()
 {
-	if (value == nullptr)
-	{
-		value = make_unique<AssemblerData>(0); // first value of a new element, not a change
-		return;
-	}
+  if (getCommand() == nullptr && getNumber() == 0)   // already clear
+    return;
 
-	if (value->getType() == ASSEMBER_DATA && ((AssemblerData *)value.get())->getNumber() == 0) // already clear
-		return;
-
-	value = make_unique<AssemblerData>(0);
-	notifyChanged();
-}
-
-
-size_t ComputerLogicBuffer::getBufferSize() const
-{
-  return bufferSize;
+  setValue(AssemblerData(0));
 }

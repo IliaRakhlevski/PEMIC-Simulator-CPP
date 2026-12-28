@@ -1,17 +1,17 @@
 #pragma once
-#include <vector>
 #include <string>
-using namespace std;
+#include <vector>
 
 
-class StringUtils
+namespace StringUtils
 {
+  // The parts of the text between the delimiters, without empty ones
+  std::vector<std::string> split(const std::string &text, const std::string &delimiters);
 
-public:
-  static void split(vector<string> &strings, string text, string delim);
-  static bool isNumber(string line);
-  static bool toInt(const string &line, int &number);   // false if it is not a number or does not fit into int
-  static bool isAddress(string line);
-  static bool isAddressing(string line);
-  static string trim(const std::string &s);
-};
+  std::string trim(const std::string &text);
+
+  bool isNumber(const std::string &text);          // digits, '-' is allowed before them
+  bool toInt(const std::string &text, int &number);    // false if it is not a number or does not fit into int
+  bool isAddress(const std::string &text);         // 0 - 32767
+  bool isAddressing(const std::string &text);      // 0 or 1
+}

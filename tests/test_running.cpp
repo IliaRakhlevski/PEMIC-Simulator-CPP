@@ -18,11 +18,11 @@ namespace {
     void run(Computer& computer, const char* text)
     {
         CompiledProgram compiled = Compiler::getCompiledProgram(text);
-        CHECK(compiled.Errors.empty());
+        CHECK(compiled.errors.empty());
 
         ProgramRunning running(computer, std::move(compiled));
-        running.LoadProgToMemory();
-        running.Run();
+        running.loadProgToMemory();
+        running.run();
     }
 
     /** @brief A command may overwrite its own cell: the CPU executes the copy in IR. */
@@ -53,7 +53,7 @@ namespace {
         Computer other;
         bool started = false;
 
-        void on_step(const std::string& text) override
+        void onStep(const std::string& text) override
         {
             if (!started && text.find("Execute ADD command") != std::string::npos)
             {
@@ -72,9 +72,9 @@ namespace {
             CompiledProgram compiled = Compiler::getCompiledProgram(
                 "101\n5\n98 2000\n99 1000\n101 LDA 98\n102 ADD 99\n103 STA 100");
             ProgramRunning running(computer, std::move(compiled));
-            running.add_observer(interloper);
-            running.LoadProgToMemory();
-            running.Run();
+            running.addObserver(interloper);
+            running.loadProgToMemory();
+            running.run();
         }
 
         CHECK(interloper.started);

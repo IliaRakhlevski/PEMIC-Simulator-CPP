@@ -29,7 +29,7 @@
 <text x="20" y="158" font-size="13" fill="#0f172a" font-weight="700">Fetch</text>
 <polyline points="110,199 327,199" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="119" y="179" width="174" height="16" fill="#f8fafc"/>
-<text x="122" y="192" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">MoveCommandFromMemToIR()</text>
+<text x="122" y="192" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">moveCommandFromMemToIR()</text>
 <polyline points="330,237 787,237" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="339" y="217" width="321" height="16" fill="#f8fafc"/>
 <text x="342" y="230" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">PC → MAR → address bus … → MBR → IR</text>
@@ -37,13 +37,13 @@
 <text x="20" y="262" font-size="13" fill="#0f172a" font-weight="700">Execute</text>
 <polyline points="110,303 327,303" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="119" y="283" width="153" height="16" fill="#f8fafc"/>
-<text x="122" y="296" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">ExecuteAssemblyLine()</text>
+<text x="122" y="296" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">executeAssemblyLine()</text>
 <polyline points="330,341 557,341" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="339" y="321" width="118" height="16" fill="#f8fafc"/>
-<text x="342" y="334" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">PerformCommand()</text>
+<text x="342" y="334" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">performCommand()</text>
 <polyline points="560,379 333,379" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="339" y="359" width="139" height="16" fill="#f8fafc"/>
-<text x="342" y="372" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">PerformALUCommand()</text>
+<text x="342" y="372" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">performALUCommand()</text>
 <polyline points="330,417 787,417" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="339" y="397" width="286" height="16" fill="#f8fafc"/>
 <text x="342" y="410" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">operand → MBR → ALU MBR, A → ALU A</text>

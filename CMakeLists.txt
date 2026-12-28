@@ -36,7 +36,6 @@ add_library(pemic_core STATIC
     "Computer Logic Elements/ComputerLogicMemory.cpp"
     "Computer Logic Elements/ControlUnit.cpp"
     "Computer Logic Elements/Word.cpp"
-    Log.cpp
 )
 
 # --- the console program ---

@@ -1,26 +1,13 @@
 #include "ComputerLogicMemory.h"
-#include <cstdlib>
+#include <utility>
 
 
-
-ComputerLogicMemory::ComputerLogicMemory(const Notifier &notifier, size_t size, const char* name) : ComputerLogicElement(notifier, MEMORY, name)
+ComputerLogicMemory::ComputerLogicMemory(const Notifier &notifier, int size, std::string name) :
+  ComputerLogicElement(notifier, ElementType::MEMORY, std::move(name))
 {
-  try
-  {
-    m_Memory.reserve(size);
-    for (int i = 0; i < (int)size; i++)
-    {
-      string c_str;
-      c_str = "MemoryCell_" + to_string(i);
-      m_Memory.emplace_back(notifier, MEM_CELL, MEMORY_CELL_SIZE, c_str.c_str());
-      m_Memory.back().clearValue();
-    }
-  }
-  catch (...)
-  {
-    Log::writeToLogWithElementName(ERROR, "Failed to create the memory", name);
-    abort();
-  }
+  m_Memory.reserve(size);
+  for (int i = 0; i < size; i++)
+    m_Memory.emplace_back(notifier, ElementType::MEM_CELL, Word::SIZE, "MemoryCell_" + std::to_string(i));
 }
 
 
@@ -31,31 +18,13 @@ void ComputerLogicMemory::clearMemory()
 }
 
 
-void ComputerLogicMemory::setCellValue(size_t index, const Assembler *value)
+void ComputerLogicMemory::setCellValue(int address, const Assembler &value)
 {
-  if (index >= m_Memory.size())
-  {
-    Log::writeToLogWithElementName(ERROR, "setCellValue(): Invalid cell index", getElementName());
-    abort();
-  }
-
-  m_Memory[index].setValue(value);
+  m_Memory.at(address).setValue(value);
 }
 
 
-const ComputerLogicBuffer& ComputerLogicMemory::getCell(size_t index) const
+const ComputerLogicBuffer& ComputerLogicMemory::getCell(int address) const
 {
-  if (index >= m_Memory.size())
-  {
-    Log::writeToLogWithElementName(ERROR, "getCell(): Invalid cell index", getElementName());
-    abort();
-  }
-
-  return m_Memory[index];
-}
-
-
-Assembler* ComputerLogicMemory::getCellValue(size_t index)
-{
-  return getCell(index).getValue();
+  return m_Memory.at(address);
 }

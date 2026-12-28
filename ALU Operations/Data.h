@@ -1,28 +1,28 @@
 #pragma once
 #include <cstdint>
 #include <vector>
-using namespace std;
 
-typedef unsigned short ushort;
 
+// A signed number as an array of bits in two's complement, the lowest bit first
 class Data
 {
-	vector<uint8_t> bits;		// array of 1,0 
-	uint8_t LengthReg;			// number of bits in register
-	int number;             // value of register (number)
-	int sign_bit;           // index of sign bit - last bit
-	int MinVal, MaxVal;     // minimal and maximal values
+  std::vector<uint8_t> bits;   // every element is 0 or 1
+  int number = 0;
+
+  int minNumber() const { return -(1 << getSignBit()); }
+  int maxNumber() const { return (1 << getSignBit()) - 1; }
 
 public:
-	void ClearBits(ushort start, ushort end);
-	void SetNumber(int num);
-	vector<uint8_t>& GetBits();
-	int GetNumber();
-	void InvertNumber();
-	void ClearBits();
-	void GetBitsFromNumber();
-	void GetNumberFromBits();
-	int getSignBit() { return sign_bit; }
 
-	Data(uint8_t length);
+  explicit Data(int length) : bits(length, 0) {}
+
+  int getNumber() const { return number; }
+  void setNumber(int value);            // ignored if the value does not fit
+
+  const std::vector<uint8_t>& getBits() const { return bits; }
+  std::vector<uint8_t>& getBits() { return bits; }
+  int getSignBit() const { return static_cast<int>(bits.size()) - 1; }
+
+  void clearBits(int first, int last);
+  void updateNumber();                  // call it after changing the bits
 };

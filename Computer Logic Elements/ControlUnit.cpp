@@ -1,365 +1,343 @@
 #include "ControlUnit.h"
 #include "Computer.h"
 #include "../ALU Operations/DataOperation.h"
-#include <cmath>
 
 
-ControlUnit::ControlUnit(Computer &_computer) : computer(_computer)
+ControlUnit::ControlUnit(Computer &usedComputer) : computer(usedComputer)
 {
 }
 
 
-AssemblerCommand* ControlUnit::getCurrentCommand() const
+const AssemblerCommand& ControlUnit::getCurrentCommand() const
 {
-  return dynamic_cast<AssemblerCommand*>(computer.m_RegIR.getValue());
+  const AssemblerCommand *command = computer.m_RegIR.getCommand();
+  if (command == nullptr)
+    throw std::logic_error("There is no command in IR");
+  return *command;
 }
 
 
-void ControlUnit::SetCurrentOperString(string spaces, string main_string)
+void ControlUnit::setCurrentOperString(const std::string &spaces, const std::string &text)
 {
-  computer.getNotifier().step(spaces + main_string);
+  computer.getNotifier().step(spaces + text);
 }
 
 
 // The observers learn about a transfer in this order: the text, where the
 // value comes from and goes to, and then, from the element itself, the change
-void ControlUnit::AnnounceTransfer(const string &text, const Elements &from, const ComputerLogicElement &to)
+void ControlUnit::announceTransfer(const std::string &text, const Elements &from, const ComputerLogicElement &to)
 {
-  SetCurrentOperString("        ", text);
+  setCurrentOperString("        ", text);
   computer.getNotifier().transfer(from, to);
 }
 
 
 // copy the content of one element to another
-void ControlUnit::CopyValue(const string &text, const ComputerLogicBuffer &from, ComputerLogicBuffer &to)
+void ControlUnit::copyValue(const std::string &text, const ComputerLogicBuffer &from, ComputerLogicBuffer &to)
 {
-  AnnounceTransfer(text, { &from }, to);
+  announceTransfer(text, { &from }, to);
   to.setValue(from.getValue());
 }
 
 
 // set a number that is calculated from other elements, or from none
-void ControlUnit::SetNumber(const string &text, const Elements &from, ComputerLogicBuffer &to, int number)
+void ControlUnit::setNumber(const std::string &text, const Elements &from, ComputerLogicBuffer &to, int number)
 {
-  AnnounceTransfer(text, from, to);
-  AssemblerData data(number);
-  to.setValue(&data);
+  announceTransfer(text, from, to);
+  to.setValue(AssemblerData(number));
 }
 
 
-void ControlUnit::SetPC(int val, const Elements &from)
+void ControlUnit::setPC(int value, const Elements &from)
 {
-  SetNumber("Set value " + to_string(val) + " to register PC", from, computer.m_RegPC, val);
+  setNumber("Set value " + std::to_string(value) + " to register PC", from, computer.m_RegPC, value);
 }
 
 
-void ControlUnit::SetE(int val)
+void ControlUnit::setE(int value)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'E'", {}, computer.m_RegE, val);
+  setNumber("Set value " + std::to_string(value) + " in register 'E'", {}, computer.m_RegE, value);
 }
 
 
-void ControlUnit::SetF(int val)
+void ControlUnit::setF(int value)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'F'", {}, computer.m_RegF, val);
+  setNumber("Set value " + std::to_string(value) + " in register 'F'", {}, computer.m_RegF, value);
 }
 
 
-void ControlUnit::SetZ(int val)
+void ControlUnit::setZ(int value)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'Z'", {}, computer.m_RegZ, val);
+  setNumber("Set value " + std::to_string(value) + " in register 'Z'", {}, computer.m_RegZ, value);
 }
 
 
-void ControlUnit::SetS(int val)
+void ControlUnit::setS(int value)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'S'", {}, computer.m_RegS, val);
+  setNumber("Set value " + std::to_string(value) + " in register 'S'", {}, computer.m_RegS, value);
 }
 
 
-void ControlUnit::SetC(int val)
+void ControlUnit::setC(int value)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'C'", {}, computer.m_RegC, val);
+  setNumber("Set value " + std::to_string(value) + " in register 'C'", {}, computer.m_RegC, value);
 }
 
 
-void ControlUnit::SetO(int val)
+void ControlUnit::setO(int value)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'O'", {}, computer.m_RegO, val);
+  setNumber("Set value " + std::to_string(value) + " in register 'O'", {}, computer.m_RegO, value);
 }
 
 
-void ControlUnit::SetM(int val)
+void ControlUnit::setM(int value)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'M'", {}, computer.m_RegM, val);
+  setNumber("Set value " + std::to_string(value) + " in register 'M'", {}, computer.m_RegM, value);
 }
 
 
-void ControlUnit::CheckAddress(int address)
+void ControlUnit::checkAddress(int address)
 {
   if (address < 0 || address >= MEMORY_SIZE)
-    throw ProgramError("ERROR: Address " + to_string(address) + " is outside the memory (0 - " + to_string(MEMORY_SIZE - 1) + ")");
+    throw ProgramError("ERROR: Address " + std::to_string(address) + " is outside the memory (0 - " + std::to_string(MEMORY_SIZE - 1) + ")");
 }
 
 
-void ControlUnit::SetMAR()
+void ControlUnit::setMAR()
 {
-  const AssemblerCommand *command = getCurrentCommand();
-  int address = static_cast<int>(command->getAddressParam());
+  const AssemblerCommand &command = getCurrentCommand();
+  const int address = command.getAddress();
 
-  if (command->getAddressingParam() == DIRECT_ADDRESSING)
+  if (command.getAddressing() == Addressing::DIRECT)
   {
-    SetNumber("Direct addressing mode: Set value IR[AD] = " + to_string(address) + " in register 'MAR'",
+    setNumber("Direct addressing mode: Set value IR[AD] = " + std::to_string(address) + " in register 'MAR'",
       { &computer.m_RegIR }, computer.m_RegMAR, address);
   }
   else
   {
-    int x = ((AssemblerData *)computer.m_RegX.getValue())->getNumber();
-    int mar_address = address + x;
-    CheckAddress(mar_address);
+    const int x = computer.m_RegX.getNumber();
+    const int marAddress = address + x;
+    checkAddress(marAddress);
 
-    SetNumber("Indirect addressing mode: 'X' = " + to_string(x) + ", IR[AD] = " + to_string(address) +
-      ", Set value " + to_string(x) + " + " + to_string(address) + " = " + to_string(mar_address) + " in register 'MAR'",
-      { &computer.m_RegX, &computer.m_RegIR }, computer.m_RegMAR, mar_address);
+    setNumber("Indirect addressing mode: 'X' = " + std::to_string(x) + ", IR[AD] = " + std::to_string(address) +
+      ", Set value " + std::to_string(x) + " + " + std::to_string(address) + " = " + std::to_string(marAddress) + " in register 'MAR'",
+      { &computer.m_RegX, &computer.m_RegIR }, computer.m_RegMAR, marAddress);
   }
 }
 
 
-// set address (from MAR) in address  bus and read(1)/write(0) 
+// set address (from MAR) in address  bus and read(1)/write(0)
 // flag in read/write bus
-void ControlUnit::SetRWandAddressBus(int value)
+void ControlUnit::setRWandAddressBus(int value)
 {
-  CopyValue("Copy value " + computer.m_RegMAR.getValueText() + " from register 'MAR' to memory address bus",
+  copyValue("Copy value " + computer.m_RegMAR.getValueText() + " from register 'MAR' to memory address bus",
     computer.m_RegMAR, computer.m_BusMEM_Add);
 
   // set read '1' ('0' write) flag to read/write bus
-  SetNumber(value == 1 ? "Set '1' (read) to memory read/write bus" : "Set '0' (write) to memory read/write bus",
+  setNumber(value == 1 ? "Set '1' (read) to memory read/write bus" : "Set '0' (write) to memory read/write bus",
     {}, computer.m_BusMEM_RW, value);
 }
 
 
-void ControlUnit::MoveCommandFromMemToIR()
+void ControlUnit::moveCommandFromMemToIR()
 {
-  SetCurrentOperString("    ", "Copy assembly command from memory to register 'IR'");
+  setCurrentOperString("    ", "Copy assembly command from memory to register 'IR'");
 
-  CopyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MAR'",
+  copyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MAR'",
     computer.m_RegPC, computer.m_RegMAR);
 
-  SetRWandAddressBus(1);
+  setRWandAddressBus(1);
 
   // set command from memory to data bus
-  int addr = ((AssemblerData *)computer.m_BusMEM_Add.getValue())->getNumber();
-  const ComputerLogicBuffer &cell = computer.m_Memory.getCell(addr);
-  CopyValue("Copy command '" + cell.getValueText() + "' from memory to memory data bus",
+  const int address = computer.m_BusMEM_Add.getNumber();
+  const ComputerLogicBuffer &cell = computer.m_Memory.getCell(address);
+  copyValue("Copy command '" + cell.getValueText() + "' from memory to memory data bus",
     cell, computer.m_BusMEM_Data);
 
   // set command from memory data bus to MBR
-  CopyValue("Copy command '" + computer.m_BusMEM_Data.getValueText() + "' from memory data bus to register 'MBR'",
+  copyValue("Copy command '" + computer.m_BusMEM_Data.getValueText() + "' from memory data bus to register 'MBR'",
     computer.m_BusMEM_Data, computer.m_RegMBR);
 
   // increment PC value
-  int pc_val = ((AssemblerData *)computer.m_RegPC.getValue())->getNumber();
-  SetCurrentOperString("        ", "Increment value of register 'PC'");
-  SetPC(++pc_val);
+  setCurrentOperString("        ", "Increment value of register 'PC'");
+  setPC(computer.m_RegPC.getNumber() + 1);
 
   // set command to IR
-  CopyValue("Copy command '" + computer.m_RegMBR.getValueText() + "' from register 'MBR' to register 'IR'",
+  copyValue("Copy command '" + computer.m_RegMBR.getValueText() + "' from register 'MBR' to register 'IR'",
     computer.m_RegMBR, computer.m_RegIR);
 
-  SetE(1);
-  SetF(0);
+  setE(1);
+  setF(0);
 
-  SetCurrentOperString("    ", "End of assembly command copy from memory to register 'IR'");
+  setCurrentOperString("    ", "End of assembly command copy from memory to register 'IR'");
 }
 
 
-void ControlUnit::ExecuteAssemblyLine()
+void ControlUnit::executeAssemblyLine()
 {
-  AssemblerCommand *command = getCurrentCommand();
-  command->PerformCommand(*this);
+  const AssemblerCommand &command = getCurrentCommand();
+  command.performCommand(*this);
 
-  SetE(0);
-  if (((AssemblerData *)computer.m_RegM.getValue())->getNumber() == 1 ||
-      computer.m_RegINT.isAllElementsFalse())   
-    SetF(1);
-  SetCurrentOperString("    ", "End of command execution");
+  setE(0);
+  if (computer.m_RegM.getNumber() == 1 ||
+      computer.m_RegINT.isAllElementsFalse())
+    setF(1);
+  setCurrentOperString("    ", "End of command execution");
 
-  if (command->getAssemblerCommand() == IRET)
-    SetCurrentOperString("", "End of interrupt");
+  if (command.getOpcode() == Opcode::IRET)
+    setCurrentOperString("", "End of interrupt");
 }
 
 
-void ControlUnit::Set256ToMAR()
+void ControlUnit::set256ToMAR()
 {
-  SetNumber("Set value 256 to register MAR", {}, computer.m_RegMAR, 256);
+  setNumber("Set value 256 to register MAR", {}, computer.m_RegMAR, 256);
 }
 
 
-void ControlUnit::MoveDataFromMBRToMem()
+void ControlUnit::moveDataFromMBRToMem()
 {
-  SetRWandAddressBus(0);
+  setRWandAddressBus(0);
 
-  CopyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to memory data bus",
+  copyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to memory data bus",
     computer.m_RegMBR, computer.m_BusMEM_Data);
 
-  int addr = ((AssemblerData *)computer.m_BusMEM_Add.getValue())->getNumber();
-  AnnounceTransfer("Copy value " + computer.m_BusMEM_Data.getValueText() + " from memory data bus to memory",
-    { &computer.m_BusMEM_Data }, computer.m_Memory.getCell(addr));
+  const int address = computer.m_BusMEM_Add.getNumber();
+  announceTransfer("Copy value " + computer.m_BusMEM_Data.getValueText() + " from memory data bus to memory",
+    { &computer.m_BusMEM_Data }, computer.m_Memory.getCell(address));
 
-  AssemblerData data(((AssemblerData *)computer.m_BusMEM_Data.getValue())->getNumber());
-  computer.m_Memory.setCellValue(addr, &data);
+  computer.m_Memory.setCellValue(address, computer.m_BusMEM_Data.getValue());
 }
 
 
-void ControlUnit::MoveDataFromMemToMBR()
+void ControlUnit::moveDataFromMemToMBR()
 {
-  SetRWandAddressBus(1);
+  setRWandAddressBus(1);
 
   // set command from memory to data bus
-  int addr = ((AssemblerData *)computer.m_BusMEM_Add.getValue())->getNumber();
-  const ComputerLogicBuffer &cell = computer.m_Memory.getCell(addr);
+  const int address = computer.m_BusMEM_Add.getNumber();
+  const ComputerLogicBuffer &cell = computer.m_Memory.getCell(address);
 
-  if (cell.getValue()->getType() == ASSEMBER_COMMAND)
+  if (cell.getCommand() != nullptr)
     throw ProgramError("ERROR: This line is command line and contains no data");
 
-  CopyValue("Copy value " + cell.getValueText() + " from memory to memory data bus",
+  copyValue("Copy value " + cell.getValueText() + " from memory to memory data bus",
     cell, computer.m_BusMEM_Data);
 
   // set data from memory data bus to MBR
-  CopyValue("Copy value " + computer.m_BusMEM_Data.getValueText() + " from memory data bus to register 'MBR'",
+  copyValue("Copy value " + computer.m_BusMEM_Data.getValueText() + " from memory data bus to register 'MBR'",
     computer.m_BusMEM_Data, computer.m_RegMBR);
 }
 
 
-void ControlUnit::PerformInt()
+void ControlUnit::performInt()
 {
   // ICODE holds the lowest of the waiting interrupts
   computer.getNotifier().transfer({ &computer.m_RegINT }, computer.m_RegICODE);
-  AssemblerData index(computer.m_RegINT.GetMinOneBit());
-  computer.m_RegICODE.setValue(&index);
+  computer.m_RegICODE.setValue(AssemblerData(computer.m_RegINT.getMinOneBit()));
 
-  SetCurrentOperString("    ", "Copy PC value in address 256 of main memory - saving next assembly line address");
+  setCurrentOperString("    ", "Copy PC value in address 256 of main memory - saving next assembly line address");
 
-  Set256ToMAR();
+  set256ToMAR();
 
-  CopyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MBR'",
+  copyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MBR'",
     computer.m_RegPC, computer.m_RegMBR);
 
-  MoveDataFromMBRToMem();
+  moveDataFromMBRToMem();
 
-  SetM(1);
+  setM(1);
 
-  computer.m_RegINT.setValue(((AssemblerData *)computer.m_RegICODE.getValue())->getNumber(), false);
-  
+  computer.m_RegINT.setValue(computer.m_RegICODE.getNumber(), false);
+
   // Go to interrupt procedure
-  SetCurrentOperString("    ", "Go to interrupt procedure");
+  setCurrentOperString("    ", "Go to interrupt procedure");
 
-  // Set value of ICODE (index of interrupt) in MAR 
-  CopyValue("Copy value " + computer.m_RegICODE.getValueText() + " from register 'ICODE' to register 'MAR'",
+  // Set value of ICODE (index of interrupt) in MAR
+  copyValue("Copy value " + computer.m_RegICODE.getValueText() + " from register 'ICODE' to register 'MAR'",
     computer.m_RegICODE, computer.m_RegMAR);
 
-  // move address of interrupt procedure 
-  MoveDataFromMemToMBR();
+  // move address of interrupt procedure
+  moveDataFromMemToMBR();
 
   // move interrupt address from MBR to PC
-  CopyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to register 'PC'",
+  copyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to register 'PC'",
     computer.m_RegMBR, computer.m_RegPC);
 
-  SetF(1);
+  setF(1);
 
-  SetCurrentOperString("    ", "Performing of interrupt procedure");
+  setCurrentOperString("    ", "Performing of interrupt procedure");
 }
 
 
-void ControlUnit::MoveDataFromMBRToAluMBR()
+void ControlUnit::moveDataFromMBRToAluMBR()
 {
-  CopyValue("Copy value " + computer.m_RegMBR.getValueText() + " from 'MBR' to register 'ALU MBR' in ALU",
+  copyValue("Copy value " + computer.m_RegMBR.getValueText() + " from 'MBR' to register 'ALU MBR' in ALU",
     computer.m_RegMBR, computer.m_ALURegMBR);
 }
 
 
-void ControlUnit::MoveDataFromAToAluA()
+void ControlUnit::moveDataFromAToAluA()
 {
-  CopyValue("Copy value " + computer.m_RegA.getValueText() + " from 'A' to register 'ALU A' in ALU",
+  copyValue("Copy value " + computer.m_RegA.getValueText() + " from 'A' to register 'ALU A' in ALU",
     computer.m_RegA, computer.m_ALURegA);
 }
 
 
-void ControlUnit::MoveDataFromAluResToA()
+void ControlUnit::moveDataFromAluResToA()
 {
-  CopyValue("Copy value " + computer.m_ALURegRes.getValueText() + " from register 'ALU RES' to register 'A'",
+  copyValue("Copy value " + computer.m_ALURegRes.getValueText() + " from register 'ALU RES' to register 'A'",
     computer.m_ALURegRes, computer.m_RegA);
 }
 
 
-void ControlUnit::PerformALUCommand(AssemblerCommand &command, string mes)
+void ControlUnit::performALUCommand(const AssemblerCommand &command, const std::string &message)
 {
-	SetCurrentOperString("    ", mes);
+  setCurrentOperString("    ", message);
 
-	if (command.getAssemblerCommand() != SHL)
-	{
-		SetMAR();
-		MoveDataFromMemToMBR();
-		MoveDataFromMBRToAluMBR();
-	}
+  if (command.getOpcode() != Opcode::SHL)
+  {
+    setMAR();
+    moveDataFromMemToMBR();
+    moveDataFromMBRToAluMBR();
+  }
 
-	MoveDataFromAToAluA();
+  moveDataFromAToAluA();
 
-	PerformALUOperation(command);
+  performALUOperation(command);
 
-	if (command.getAssemblerCommand() != CMP)
-		MoveDataFromAluResToA();
-	
+  if (command.getOpcode() != Opcode::CMP)
+    moveDataFromAluResToA();
 }
 
 
-void ControlUnit::PerformALUOperation(AssemblerCommand &command)
+void ControlUnit::performALUOperation(const AssemblerCommand &command)
 {
-	// SHL has no operand in memory: MBR still holds the command itself
-	int mbr = 0;
-	if (command.getAssemblerCommand() != SHL)
-		mbr = ((AssemblerData *)computer.m_RegMBR.getValue())->getNumber();
+  // SHL has no operand in memory: MBR still holds the command itself
+  const bool hasOperand = command.getOpcode() != Opcode::SHL;
+  const int mbr = hasOperand ? computer.m_RegMBR.getNumber() : 0;
 
-	DataOperation data_oper(mbr,
-		((AssemblerData *)computer.m_RegA.getValue())->getNumber(),
-		-(int)(pow(2, DATA_REG_SIZE) / 2), (int)(pow(2, DATA_REG_SIZE) / 2) - 1);
+  DataOperation operation(mbr, computer.m_RegA.getNumber());
 
-	if (command.getAssemblerCommand() == ADD)
-	{
-		data_oper.operationADD();
-	}
-	else if (command.getAssemblerCommand() == SUB)
-	{
-		data_oper.operationSUB();
-	}
-	else if (command.getAssemblerCommand() == AND)
-	{
-		data_oper.operationAND();
-	}
-	else if (command.getAssemblerCommand() == OR)
-	{
-		data_oper.operationOR();
-	}
-	else if (command.getAssemblerCommand() == CMP)
-	{
-		data_oper.operationCMP();
-	}
-	else if (command.getAssemblerCommand() == SHL)
-	{
-		data_oper.operationSHL();
-	}
+  switch (command.getOpcode())
+  {
+    case Opcode::ADD: operation.operationADD(); break;
+    case Opcode::SUB: operation.operationSUB(); break;
+    case Opcode::AND: operation.operationAND(); break;
+    case Opcode::OR:  operation.operationOR();  break;
+    case Opcode::CMP: operation.operationCMP(); break;
+    case Opcode::SHL: operation.operationSHL(); break;
+    default: throw std::logic_error("'" + command.toString() + "' is not an ALU command");
+  }
 
-	data_oper.getResult().GetNumberFromBits();
+  Elements operands = { &computer.m_ALURegA };
+  if (hasOperand)
+    operands.push_back(&computer.m_ALURegMBR);
 
-	Elements operands = { &computer.m_ALURegA };
-	if (command.getAssemblerCommand() != SHL)
-		operands.push_back(&computer.m_ALURegMBR);
+  setNumber("Performing of '" + command.toString() + "' command",
+    operands, computer.m_ALURegRes, operation.getResult());
 
-	SetNumber("Performing of '" + command.getCommandString() + "' command",
-		operands, computer.m_ALURegRes, data_oper.getResult().GetNumber());
-
-	SetS((int)data_oper.S);
-	SetC((int)data_oper.C);
-	SetZ((int)data_oper.Z);
-	SetO((int)data_oper.O);
+  setS(operation.S);
+  setC(operation.C);
+  setZ(operation.Z);
+  setO(operation.O);
 }
