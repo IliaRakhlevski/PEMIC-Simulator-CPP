@@ -1,7 +1,7 @@
 #include "DataOperation.h"
 
 
-DataOperation::DataOperation(int _mbr, int _a, int _min, int _max) : Result(24, false)
+DataOperation::DataOperation(int _mbr, int _a, int _min, int _max) : Result(24)
 {
 	mbr = _mbr;
 	a = _a;
@@ -13,7 +13,7 @@ DataOperation::DataOperation(int _mbr, int _a, int _min, int _max) : Result(24, 
 // SHL operation
 void DataOperation::operationSHL()
 {
-	Data d_a(24, false);
+	Data d_a(24);
 	d_a.SetNumber(a);
 	vector<uint8_t> &res_bits = Result.GetBits();
 	Z = 1;
@@ -42,8 +42,8 @@ void DataOperation::operationSHL()
 // AND operation
 void DataOperation::operationAND()
 {
-	Data d_a(24, false);
-	Data d_mbr(24, false);
+	Data d_a(24);
+	Data d_mbr(24);
 
 	d_a.SetNumber(a);
 	d_mbr.SetNumber(mbr);
@@ -70,8 +70,8 @@ void DataOperation::operationAND()
 // OR operation
 void DataOperation::operationOR()
 {
-	Data d_a(24, false);
-	Data d_mbr(24, false);
+	Data d_a(24);
+	Data d_mbr(24);
 
 	d_a.SetNumber(a);
 	d_mbr.SetNumber(mbr);
@@ -105,8 +105,8 @@ void DataOperation::operationCMP()
 void DataOperation::operationADD()
 {
 	uint8_t carry = 0;
-	Data d_a(24, false);
-	Data d_mbr(24, false);
+	Data d_a(24);
+	Data d_mbr(24);
 
 	d_a.SetNumber(a);
 	d_mbr.SetNumber(mbr);
@@ -154,8 +154,8 @@ void DataOperation::operationADD()
 void DataOperation::operationSUB()
 {
 	uint8_t carry = 0;
-	Data d_a(24, false);
-	Data d_mbr(24, false);
+	Data d_a(24);
+	Data d_mbr(24);
 
 	d_a.SetNumber(a);
 	d_mbr.SetNumber(mbr);

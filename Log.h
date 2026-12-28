@@ -1,6 +1,4 @@
 #pragma once
-#include <iostream>
-#include <fstream>
 #include <string>
 using namespace std;
 
@@ -25,8 +23,5 @@ public:
 
   static void writeToLog(int type, string strValue);
   static void writeToLogWithElementName(int type, string strValue, string name);
-
-  Log();
-  ~Log();
 };
 

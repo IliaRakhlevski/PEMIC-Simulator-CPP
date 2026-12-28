@@ -1,41 +1,19 @@
 #include "StringUtils.h"
+#include <algorithm>
 #include <cctype>
 #include <charconv>
 
 
 
 
-void StringUtils::split(vector<string> &strings, string text, string delim, bool full)
+void StringUtils::split(vector<string> &strings, string text, string delim)
 {
-  // 'full' indicates if delimiter charakters must be included into result vector
-
-  if (text.length() == 0 || delim.length() == 0) 
-    return;
-
-  int start = 0;
-  int end = 0;
-  string str;
-
-  while (true)
+  size_t start = text.find_first_not_of(delim);
+  while (start != string::npos)
   {
-    start = text.find_first_not_of(delim, start);
-    if (start == string::npos) 
-      break;
-    if (full)
-    {
-      str = text.substr(end, start - end);
-      strings.push_back(str);
-    }
-    end = text.find_first_of(delim, start);
-    str = text.substr(start, end - start);
-    strings.push_back(str);
-    start = end;
-  }
-
-  if (full && end != string::npos)
-  {
-    str = text.substr(end, start - end);
-    strings.push_back(str);
+    const size_t end = text.find_first_of(delim, start);
+    strings.push_back(text.substr(start, end - start));
+    start = text.find_first_not_of(delim, end);
   }
 }
 
@@ -89,14 +67,3 @@ string StringUtils::trim(const std::string &s)
   auto wsback = find_if_not(s.rbegin(), s.rend(), [](int c) {return isspace(c);}).base();
   return (wsback <= wsfront ? std::string() : std::string(wsfront, wsback));
 }
-
-
-StringUtils::StringUtils()
-{
-}
-
-
-StringUtils::~StringUtils()
-{
-}
-

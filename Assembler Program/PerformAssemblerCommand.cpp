@@ -151,7 +151,7 @@ void PerformAssemblerCommandLDX::PerformCommand(ControlUnit &cpu, AssemblerComma
 	cpu.MoveDataFromMemToMBR();
 
 	// copy value (15 bits) from MBR to X	
-	Data data(DATA_REG_SIZE, false);
+	Data data(DATA_REG_SIZE);
 	data.SetNumber((int)((AssemblerData *)cpu.getComputer().m_RegMBR.getValue())->getNumber());
 	data.ClearBits(15, 23);
 	data.GetNumberFromBits();

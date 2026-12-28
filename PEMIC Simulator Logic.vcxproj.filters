@@ -45,9 +45,6 @@
     <ClCompile Include="Source.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Utils.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Computer Logic Elements\Computer.cpp">
       <Filter>Source Files\Computer Logic Elements</Filter>
     </ClCompile>
@@ -55,9 +52,6 @@
       <Filter>Source Files\Computer Logic Elements</Filter>
     </ClCompile>
     <ClCompile Include="Computer Logic Elements\ComputerLogicElement.cpp">
-      <Filter>Source Files\Computer Logic Elements</Filter>
-    </ClCompile>
-    <ClCompile Include="Computer Logic Elements\ComputerLogicElementType.cpp">
       <Filter>Source Files\Computer Logic Elements</Filter>
     </ClCompile>
     <ClCompile Include="Computer Logic Elements\ComputerLogicINTReg.cpp">
@@ -99,9 +93,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Log.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Utils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Observer\ISimulatorObserver.h">

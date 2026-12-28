@@ -207,7 +207,7 @@ void ControlUnit::MoveDataFromMBRToMem()
     { &computer.m_BusMEM_Data }, computer.m_Memory.getCell(addr));
 
   AssemblerData data(((AssemblerData *)computer.m_BusMEM_Data.getValue())->getNumber());
-  computer.m_Memory.setCellValue(addr, &data, ASSEMBER_DATA);
+  computer.m_Memory.setCellValue(addr, &data);
 }
 
 

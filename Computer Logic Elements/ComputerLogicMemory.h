@@ -12,8 +12,8 @@ class ComputerLogicMemory : public ComputerLogicElement
   vector<ComputerLogicBuffer> m_Memory;
 
 public:
-  ComputerLogicMemory(const Notifier &notifier, size_t size, const char* name, int id);
-  bool setCellValue(size_t index, const Assembler *value, int valueType);
+  ComputerLogicMemory(const Notifier &notifier, size_t size, const char* name);
+  void setCellValue(size_t index, const Assembler *value);
   Assembler* getCellValue(size_t index);
   const ComputerLogicBuffer& getCell(size_t index) const;
   void clearMemory();

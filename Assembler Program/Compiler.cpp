@@ -54,7 +54,7 @@ vector<unique_ptr<AssemblerLine>> Compiler::CompileProgram(string program)
   // devide program into lines
   string delimiterChars = "\r\n";
   vector<string> lines;
-  StringUtils::split(lines, program, delimiterChars, false);
+  StringUtils::split(lines, program, delimiterChars);
   vector<string> as_lines;
   
   for (string s : lines)
@@ -76,7 +76,7 @@ vector<unique_ptr<AssemblerLine>> Compiler::CompileProgram(string program)
     }
 
     // not empty line, spaces or comment
-    if (s != "" && s != "\r" && s != "\n" && !spaces)
+    if (!spaces)
     {
       // the line can be assembly line, add it to 
       // assembly lines list
@@ -112,7 +112,7 @@ vector<unique_ptr<AssemblerLine>> Compiler::CompileProgram(string program)
     {
       unique_ptr<AssemblerLine> al = compileAssemblerLineWithLocation(as_lines[i]);
 
-      if (al == nullptr || al->getLineType() == ASSEMBER_UNKNOWN) // compilation error
+      if (al == nullptr) // compilation error
       {
         string c_er;
         if (numErrors == 0)
@@ -145,18 +145,6 @@ vector<unique_ptr<AssemblerLine>> Compiler::CompileProgram(string program)
   return compiled_program;
 }
 
-string trim(const std::string& str, const std::string& whitespace)
-{
-  const auto strBegin = str.find_first_not_of(whitespace);
-  if (strBegin == std::string::npos)
-    return ""; // no content
-
-  const auto strEnd = str.find_last_not_of(whitespace);
-  const auto strRange = strEnd - strBegin + 1;
-
-  return str.substr(strBegin, strRange);
-}
-
 
 unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithLocation(string line)
 {
@@ -167,7 +155,7 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithLocation(string line
 
   string delimiterChars = " ";
   vector<string> parameters;
-  StringUtils::split(parameters, line, delimiterChars, false);
+  StringUtils::split(parameters, line, delimiterChars);
 
   bool f_found = false;
   for (int i = 0; i < static_cast<int>(parameters.size()); i++)
@@ -216,7 +204,7 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithoutLocation(string l
 
   string delimiterChars = " ";
   vector<string> parameters;
-  StringUtils::split(parameters, line, delimiterChars, false);
+  StringUtils::split(parameters, line, delimiterChars);
 
   // find operands and their types
   for (int i = 0; i < static_cast<int>(parameters.size()); i++)
@@ -250,7 +238,6 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithoutLocation(string l
         op.opType = OP_TYPE_UNKNOWN;
 
       op.opString = parameters[i];
-    //  opers.insert(opers.end(), op);
       opers.push_back(op);
     }
   } // end for
@@ -292,7 +279,6 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithThreeOpers(vector<Op
             auto com_line = make_unique<AssemblerCommand>(command,
               addressing, static_cast<size_t>(atoi(opers[2].opString.c_str())),
               getCommandPerformFunc(command));
-            com_line->setCommandType(command);
             compiled_line = make_unique<AssemblerLine>(0, std::move(com_line));
           }
           else
@@ -329,7 +315,6 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithTwoOpers(vector<Oper
         auto com_line = make_unique<AssemblerCommand>(command,
           DIRECT_ADDRESSING, static_cast<size_t>(atoi(opers[1].opString.c_str())),
           getCommandPerformFunc(command));
-        com_line->setCommandType(command);
         compiled_line = make_unique<AssemblerLine>(0, std::move(com_line));
       }
       else
@@ -368,7 +353,6 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithOneOper(vector<Opera
     {
       int command = getCommand(opers[0].opString);
       auto com_line = make_unique<AssemblerCommand>(command, DIRECT_ADDRESSING, 0, getCommandPerformFunc(command));
-      com_line->setCommandType(command);
       compiled_line = make_unique<AssemblerLine>(0, std::move(com_line));
     }
     else

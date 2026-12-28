@@ -11,7 +11,7 @@ public:
 
   bool isAllElementsFalse() const;
   int GetMinOneBit() const;   // the lowest waiting interrupt, -1 if there is none
-  ComputerLogicINTReg(const Notifier &notifier, int type, size_t size, const char* name, int id);
+  ComputerLogicINTReg(const Notifier &notifier, int type, size_t size, const char* name);
   void clearValue();
   void setValue(int ind, bool val);
   bool getValue(int ind) const;

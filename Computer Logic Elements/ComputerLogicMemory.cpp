@@ -1,10 +1,9 @@
 #include "ComputerLogicMemory.h"
-#include "Computer.h"
 #include <cstdlib>
 
 
 
-ComputerLogicMemory::ComputerLogicMemory(const Notifier &notifier, size_t size, const char* name, int id) : ComputerLogicElement(notifier, MEMORY, name, id)
+ComputerLogicMemory::ComputerLogicMemory(const Notifier &notifier, size_t size, const char* name) : ComputerLogicElement(notifier, MEMORY, name)
 {
   try
   {
@@ -13,7 +12,7 @@ ComputerLogicMemory::ComputerLogicMemory(const Notifier &notifier, size_t size, 
     {
       string c_str;
       c_str = "MemoryCell_" + to_string(i);
-      m_Memory.emplace_back(notifier, MEM_CELL, MEMORY_CELL_SIZE, c_str.c_str(), MEMORY_CELL_ID + i);
+      m_Memory.emplace_back(notifier, MEM_CELL, MEMORY_CELL_SIZE, c_str.c_str());
       m_Memory.back().clearValue();
     }
   }
@@ -32,7 +31,7 @@ void ComputerLogicMemory::clearMemory()
 }
 
 
-bool ComputerLogicMemory::setCellValue(size_t index, const Assembler *value, int valueType)
+void ComputerLogicMemory::setCellValue(size_t index, const Assembler *value)
 {
   if (index >= m_Memory.size())
   {
@@ -41,9 +40,6 @@ bool ComputerLogicMemory::setCellValue(size_t index, const Assembler *value, int
   }
 
   m_Memory[index].setValue(value);
-  m_Memory[index].getValue()->setCommandType(valueType);
-
-  return true;
 }
 
 

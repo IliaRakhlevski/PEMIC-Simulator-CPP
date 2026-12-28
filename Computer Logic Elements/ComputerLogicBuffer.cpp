@@ -2,8 +2,8 @@
 
 
 
-ComputerLogicBuffer::ComputerLogicBuffer(const Notifier &notifier, int type, size_t size, const char* name, int id) :
-  ComputerLogicElement(notifier, type, name, id), bufferSize(size)
+ComputerLogicBuffer::ComputerLogicBuffer(const Notifier &notifier, int type, size_t size, const char* name) :
+  ComputerLogicElement(notifier, type, name), bufferSize(size)
 {
 }
 
@@ -50,19 +50,4 @@ void ComputerLogicBuffer::clearValue()
 size_t ComputerLogicBuffer::getBufferSize() const
 {
   return bufferSize;
-}
-
-
-int ComputerLogicBuffer::getValueType()
-{
-  return ComputerLogicElement::getElementType();
-}
-
-
-void ComputerLogicBuffer::printElement() const
-{
-  ComputerLogicElement::printElement();
-
-  cout << "Buffer: ";
-  cout << endl << endl;
 }

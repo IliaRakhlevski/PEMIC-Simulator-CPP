@@ -3,8 +3,8 @@
 
 
 
-ComputerLogicINTReg::ComputerLogicINTReg(const Notifier &notifier, int type, size_t size, const char* name, int id) :
-  ComputerLogicElement(notifier, type, name, id), bits(size, false)
+ComputerLogicINTReg::ComputerLogicINTReg(const Notifier &notifier, int type, size_t size, const char* name) :
+  ComputerLogicElement(notifier, type, name), bits(size, false)
 {
 }
 

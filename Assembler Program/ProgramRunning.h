@@ -10,8 +10,6 @@ class ProgramRunning
 {
   Computer &computer;
   ControlUnit cpu;
-  int EndAddress;
-  bool progRunning;
   CompiledProgram compiledProgram;
   std::vector<ISimulatorObserver*> observers;   // not owned, removed at the end
 
@@ -31,8 +29,5 @@ public:
 
   void LoadProgToMemory();
   void Run();
-  void setProgRunning(bool value) { progRunning = value; }
   ~ProgramRunning();
-
 };
-

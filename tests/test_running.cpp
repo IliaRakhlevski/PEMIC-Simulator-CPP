@@ -36,6 +36,16 @@ namespace {
         CHECK(computer.m_RegIR.getValueText() == "STA 101");
     }
 
+    /** @brief Address 0 is an address like any other: a jump to it does not end the run. */
+    void test_jump_to_zero()
+    {
+        Computer computer;
+        run(computer, "100\n4\n99 5\n0 LDA 99\n1 SHL\n100 JMP 0");
+
+        CHECK(computer.m_RegA.getValueText() == "10");
+        CHECK(computer.m_RegPC.getValueText() == "2");
+    }
+
     /** @brief Runs a program on another computer while its own one is in the middle of a command. */
     class Interloper : public ISimulatorObserver
     {
@@ -84,5 +94,6 @@ namespace {
 void test_running()
 {
     test_command_overwrites_itself();
+    test_jump_to_zero();
     test_two_computers();
 }

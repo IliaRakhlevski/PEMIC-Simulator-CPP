@@ -11,10 +11,8 @@ class ComputerLogicBuffer : public ComputerLogicElement
   unique_ptr<Assembler> value;
 
 public:
-  ComputerLogicBuffer(const Notifier &notifier, int type, size_t size, const char* name, int id);
+  ComputerLogicBuffer(const Notifier &notifier, int type, size_t size, const char* name);
   size_t getBufferSize() const;
-  int getValueType();
-  void printElement() const;
   void clearValue();
   void setValue(const Assembler *new_value);   // keeps a copy
   Assembler* getValue() const;                 // the buffer remains the owner

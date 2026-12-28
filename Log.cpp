@@ -1,4 +1,5 @@
 #include "Log.h"
+#include <fstream>
 
 
 const char* Log::m_LogMessageTypeNameArray[] =
@@ -34,14 +35,4 @@ void Log::writeToLogWithElementName(int type, string strValue, string name)
   string c_str;
   c_str = strValue + ". Element ID: " + name;
   Log::writeToLog(type, c_str);
-}
-
-
-Log::Log()
-{
-}
-
-
-Log::~Log()
-{
 }

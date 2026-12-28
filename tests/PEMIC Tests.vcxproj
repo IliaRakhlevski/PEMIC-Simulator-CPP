@@ -88,7 +88,6 @@
     <ClCompile Include="..\Computer Logic Elements\Computer.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicBuffer.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicElement.cpp" />
-    <ClCompile Include="..\Computer Logic Elements\ComputerLogicElementType.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicINTReg.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicMemory.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ControlUnit.cpp" />
@@ -99,7 +98,6 @@
     <ClCompile Include="test_errors.cpp" />
     <ClCompile Include="test_running.cpp" />
     <ClCompile Include="test_word.cpp" />
-    <ClCompile Include="..\Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="check.hpp" />
@@ -124,7 +122,6 @@
     <ClInclude Include="..\Log.h" />
     <ClInclude Include="..\Observer\ISimulatorObserver.h" />
     <ClInclude Include="..\Observer\Notifier.h" />
-    <ClInclude Include="..\Utils.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

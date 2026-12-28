@@ -8,7 +8,6 @@ using namespace std;
 
 enum _TypeOfAssemblerLine_
 {
-  ASSEMBER_UNKNOWN,   // unknown line
   ASSEMBER_COMMAND,   // command line
   ASSEMBER_DATA       // data line (some number)  
 };
@@ -52,7 +51,6 @@ class Assembler
 {
   int type;                             // type of the assembler line
   string commandString;                 // command string
-  int commandType = 0;                  // command type
 
 public:
 
@@ -63,8 +61,6 @@ public:
   virtual ~Assembler() = default;
   void setCommandString(string command) { commandString = command; }
   string getCommandString() { return commandString; }
-  void setCommandType(int _commandType) { commandType = _commandType; }
-  int getCommandType() { return commandType; }
 };
 
 
@@ -109,7 +105,6 @@ public:
   AssemblerLine(size_t location, unique_ptr<Assembler> assembler);
   size_t getLineLocation() const;
   void setLineLocation(size_t location);
-  int getLineType() { return assemblerParam->getType(); }
   Assembler* getAssembler() { return assemblerParam.get(); }
 };
 

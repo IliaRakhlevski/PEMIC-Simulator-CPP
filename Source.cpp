@@ -1,14 +1,10 @@
+#include "Assembler Program/Compiler.h"
+#include "Assembler Program/ProgramRunning.h"
 #include "Computer Logic Elements/Computer.h"
 #include "Output/ConsoleView.h"
 #include "Output/FileLog.h"
-#include "Utils.h"
-#include "Assembler Program/StringUtils.h"
-#include "Computer Logic Elements/Computer.h"
-#include "Assembler Program/ProgramRunning.h"
 #include <cstdio>
 #include <iostream>
-#include "Computer Logic Elements/ComputerLogicElement.h"
-#include "Computer Logic Elements/ComputerLogicBuffer.h"
 using namespace std;
 
 int main()
@@ -43,7 +39,7 @@ int main()
   /*********************************************************/
 
 	/*end of run*/
-	char c = getchar();
+	getchar();
 	return 0;
 }
 
