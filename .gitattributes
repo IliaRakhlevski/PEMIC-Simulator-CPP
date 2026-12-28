@@ -1,0 +1,2 @@
+# Git stores LF and checks files out with the native line endings.
+* text=auto

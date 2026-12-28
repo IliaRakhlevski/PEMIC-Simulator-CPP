@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Header Files\Observer">
+      <UniqueIdentifier>{ad1122b5-9658-4b5f-8c02-9a2a6ab0105a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Observer">
+      <UniqueIdentifier>{3d6bfd12-9cf8-483b-b193-c6a34a40d366}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Computer Logic Elements">
+      <UniqueIdentifier>{89c20f3b-234e-49a5-af86-e88984035504}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Computer Logic Elements">
+      <UniqueIdentifier>{30a3d8f5-8faa-4260-ba9e-095990b7d0f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Assembler Program">
+      <UniqueIdentifier>{b942046f-5476-4028-bf51-c6e2571f83e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Assembler Program">
+      <UniqueIdentifier>{49c8d28b-6e84-4bfb-86c6-9b96523b99b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\ALU Operations">
+      <UniqueIdentifier>{bc1a0228-a579-4dd2-9455-7b82ffc3bbea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\ALU Operations">
+      <UniqueIdentifier>{904e3f6d-a265-4961-b327-b55f29030df0}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Log.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Source.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Observer\NotificationsDispatcher.cpp">
+      <Filter>Source Files\Observer</Filter>
+    </ClCompile>
+    <ClCompile Include="Observer\ObserverParams.cpp">
+      <Filter>Source Files\Observer</Filter>
+    </ClCompile>
+    <ClCompile Include="Computer Logic Elements\Computer.cpp">
+      <Filter>Source Files\Computer Logic Elements</Filter>
+    </ClCompile>
+    <ClCompile Include="Computer Logic Elements\ComputerLogicBuffer.cpp">
+      <Filter>Source Files\Computer Logic Elements</Filter>
+    </ClCompile>
+    <ClCompile Include="Computer Logic Elements\ComputerLogicElement.cpp">
+      <Filter>Source Files\Computer Logic Elements</Filter>
+    </ClCompile>
+    <ClCompile Include="Computer Logic Elements\ComputerLogicElementType.cpp">
+      <Filter>Source Files\Computer Logic Elements</Filter>
+    </ClCompile>
+    <ClCompile Include="Computer Logic Elements\ComputerLogicINTReg.cpp">
+      <Filter>Source Files\Computer Logic Elements</Filter>
+    </ClCompile>
+    <ClCompile Include="Computer Logic Elements\ComputerLogicMemory.cpp">
+      <Filter>Source Files\Computer Logic Elements</Filter>
+    </ClCompile>
+    <ClCompile Include="Assembler Program\AssemblerLine.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
+    <ClCompile Include="Assembler Program\CompiledProgram.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
+    <ClCompile Include="Assembler Program\Compiler.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
+    <ClCompile Include="Assembler Program\CurrentOperationString.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
+    <ClCompile Include="Assembler Program\PerformAssemblerCommand.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
+    <ClCompile Include="Assembler Program\ProgramRunning.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
+    <ClCompile Include="Assembler Program\StringUtils.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
+    <ClCompile Include="ALU Operations\Data.cpp">
+      <Filter>Source Files\ALU Operations</Filter>
+    </ClCompile>
+    <ClCompile Include="ALU Operations\DataOperation.cpp">
+      <Filter>Source Files\ALU Operations</Filter>
+    </ClCompile>
+    <ClCompile Include="Application.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CommandDispatcher.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Log.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Observer\NotificationsDispatcher.h">
+      <Filter>Header Files\Observer</Filter>
+    </ClInclude>
+    <ClInclude Include="Observer\Observer.h">
+      <Filter>Header Files\Observer</Filter>
+    </ClInclude>
+    <ClInclude Include="Observer\ObserverParams.h">
+      <Filter>Header Files\Observer</Filter>
+    </ClInclude>
+    <ClInclude Include="Computer Logic Elements\Computer.h">
+      <Filter>Header Files\Computer Logic Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="Computer Logic Elements\ComputerLogicBuffer.h">
+      <Filter>Header Files\Computer Logic Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="Computer Logic Elements\ComputerLogicElement.h">
+      <Filter>Header Files\Computer Logic Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="Computer Logic Elements\ComputerLogicElementType.h">
+      <Filter>Header Files\Computer Logic Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="Computer Logic Elements\ComputerLogicINTReg.h">
+      <Filter>Header Files\Computer Logic Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="Computer Logic Elements\ComputerLogicMemory.h">
+      <Filter>Header Files\Computer Logic Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\AssemblerLine.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\CompiledProgram.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\Compiler.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\CurrentOperationString.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\PerformAssemblerCommand.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\ProgramRunning.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\StringUtils.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="ALU Operations\Data.h">
+      <Filter>Header Files\ALU Operations</Filter>
+    </ClInclude>
+    <ClInclude Include="ALU Operations\DataOperation.h">
+      <Filter>Header Files\ALU Operations</Filter>
+    </ClInclude>
+    <ClInclude Include="Application.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CommandDispatcher.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CommandInfo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ICommand.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
