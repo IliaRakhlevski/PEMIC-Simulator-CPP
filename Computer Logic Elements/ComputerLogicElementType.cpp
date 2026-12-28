@@ -1,6 +1,6 @@
 #include "ComputerLogicElementType.h"
 
-char* ComputerLogicElementType::m_ComputerLogicElementTypeName[] =
+const char* ComputerLogicElementType::m_ComputerLogicElementTypeName[] =
 {
   "Unknown",
   "Register",
@@ -14,7 +14,7 @@ int ComputerLogicElementType::m_ComputerLogicElementTypeNameArrayLen = sizeof(Co
 sizeof(ComputerLogicElementType::m_ComputerLogicElementTypeName[0]);
 
 
-char* ComputerLogicElementType::getComputerLogicElementTypeName(int index)
+const char* ComputerLogicElementType::getComputerLogicElementTypeName(int index)
 {
   if (index < 0 || index > m_ComputerLogicElementTypeNameArrayLen - 1)
     return m_ComputerLogicElementTypeName[0];

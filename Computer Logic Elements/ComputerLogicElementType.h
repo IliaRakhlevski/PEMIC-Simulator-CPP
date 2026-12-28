@@ -13,11 +13,11 @@ enum _ComputerLogicElementType_
 
 class ComputerLogicElementType
 {
-  static char* m_ComputerLogicElementTypeName[];
+  static const char* m_ComputerLogicElementTypeName[];
   static int m_ComputerLogicElementTypeNameArrayLen;
 
 public:
-  static char* getComputerLogicElementTypeName(int index);
+  static const char* getComputerLogicElementTypeName(int index);
 
 };
 

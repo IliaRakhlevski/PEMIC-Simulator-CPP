@@ -1,6 +1,6 @@
 #pragma once
 #include "PerformAssemblerCommand.h"
-#include "..\Log.h"
+#include "../Log.h"
 
 
 enum _TypeOfAssemblerLine_

@@ -2,7 +2,7 @@
 
 
 
-ComputerLogicElement::ComputerLogicElement(int type, char* name, int id) : m_ElementType(type), m_ElementName(name), m_ElementId(id)
+ComputerLogicElement::ComputerLogicElement(int type, const char* name, int id) : m_ElementType(type), m_ElementName(name), m_ElementId(id)
 {
 }
 

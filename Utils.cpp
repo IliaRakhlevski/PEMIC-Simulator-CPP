@@ -13,7 +13,7 @@ unsigned long Utils::getNextExternalID()
 
 void Utils::printVector(vector<string> vec)
 {
-  for each (string var in vec)
+  for (string var : vec)
     cout << var.c_str() << " ";
   cout << endl;
 }

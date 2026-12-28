@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="550" viewBox="0 0 1120 550" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1120" height="550" fill="#f8fafc"/>
+<rect x="20" y="20" width="620" height="470" rx="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="40" y="50" font-size="22" fill="#0f172a" font-weight="700">CPU</text>
+<text x="95" y="50" font-size="15" fill="#475569">registers, flags and the ALU</text>
+<rect x="180" y="315" width="440" height="100" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+<text x="192" y="408" font-size="15" fill="#164e63" font-weight="700">ALU</text>
+<rect x="330" y="70" width="120" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="390" y="90" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">PC</text>
+<text x="390" y="108" font-size="13" fill="#475569" text-anchor="middle">15 bits</text>
+<rect x="490" y="70" width="130" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="555" y="90" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">MAR</text>
+<text x="555" y="108" font-size="13" fill="#475569" text-anchor="middle">15 bits</text>
+<rect x="190" y="140" width="120" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="250" y="160" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">X</text>
+<text x="250" y="178" font-size="13" fill="#475569" text-anchor="middle">15 bits</text>
+<rect x="330" y="210" width="120" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="390" y="230" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">IR</text>
+<text x="390" y="248" font-size="13" fill="#475569" text-anchor="middle">24 bits</text>
+<rect x="490" y="210" width="130" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="555" y="230" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">MBR</text>
+<text x="555" y="248" font-size="13" fill="#475569" text-anchor="middle">24 bits</text>
+<rect x="40" y="340" width="110" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="95" y="360" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">A</text>
+<text x="95" y="378" font-size="13" fill="#475569" text-anchor="middle">24 bits</text>
+<rect x="200" y="340" width="110" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="255" y="360" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">ALU A</text>
+<text x="255" y="378" font-size="13" fill="#475569" text-anchor="middle">24 bits</text>
+<rect x="345" y="340" width="110" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="400" y="360" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">ALU RES</text>
+<text x="400" y="378" font-size="13" fill="#475569" text-anchor="middle">24 bits</text>
+<rect x="490" y="340" width="110" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="545" y="360" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">ALU MBR</text>
+<text x="545" y="378" font-size="13" fill="#475569" text-anchor="middle">24 bits</text>
+<rect x="440" y="430" width="180" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="530" y="450" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">S  C  Z  O</text>
+<text x="530" y="468" font-size="13" fill="#475569" text-anchor="middle">flags, 1 bit each</text>
+<rect x="40" y="140" width="110" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="95" y="160" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">E  F</text>
+<text x="95" y="178" font-size="13" fill="#475569" text-anchor="middle">cycle flags</text>
+<rect x="880" y="60" width="220" height="215" rx="14" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+<text x="990" y="88" font-size="18" fill="#14532d" font-weight="700" text-anchor="middle">Main memory</text>
+<text x="990" y="108" font-size="13" fill="#475569" text-anchor="middle">32768 cells × 24 bits</text>
+<rect x="900" y="122" width="180" height="27" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="912" y="140" font-size="13" fill="#64748b" font-family="Consolas, 'DejaVu Sans Mono', monospace">0…255</text>
+<text x="955" y="140" font-size="13" fill="#0f172a" font-family="Consolas, 'DejaVu Sans Mono', monospace">vectors*</text>
+<rect x="900" y="152" width="180" height="27" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="912" y="170" font-size="13" fill="#64748b" font-family="Consolas, 'DejaVu Sans Mono', monospace">256</text>
+<text x="955" y="170" font-size="13" fill="#0f172a" font-family="Consolas, 'DejaVu Sans Mono', monospace">saved PC*</text>
+<rect x="900" y="182" width="180" height="27" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="912" y="200" font-size="13" fill="#64748b" font-family="Consolas, 'DejaVu Sans Mono', monospace">…</text>
+<text x="955" y="200" font-size="13" fill="#0f172a" font-family="Consolas, 'DejaVu Sans Mono', monospace">program and data</text>
+<rect x="900" y="212" width="180" height="27" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="912" y="230" font-size="13" fill="#64748b" font-family="Consolas, 'DejaVu Sans Mono', monospace">32767</text>
+<text x="955" y="230" font-size="13" fill="#0f172a" font-family="Consolas, 'DejaVu Sans Mono', monospace"></text>
+<rect x="190" y="70" width="110" height="50" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="245" y="90" font-size="16" fill="#64748b" font-weight="700" text-anchor="middle">ICODE</text>
+<text x="245" y="108" font-size="13" fill="#475569" text-anchor="middle">8 bits*</text>
+<rect x="40" y="70" width="110" height="50" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="95" y="90" font-size="16" fill="#64748b" font-weight="700" text-anchor="middle">INT</text>
+<text x="95" y="108" font-size="13" fill="#475569" text-anchor="middle">256 bits*</text>
+<rect x="40" y="210" width="110" height="50" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="95" y="230" font-size="16" fill="#64748b" font-weight="700" text-anchor="middle">M</text>
+<text x="95" y="248" font-size="13" fill="#475569" text-anchor="middle">1 bit*</text>
+<polyline points="620,95 877,95" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="760" y="85" font-size="14" fill="#334155" font-weight="700" text-anchor="middle">Address bus · 15 bits</text>
+<polyline points="640,165 877,165" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="760" y="155" font-size="14" fill="#334155" font-weight="700" text-anchor="middle">R/W bus · 1 bit</text>
+<polyline points="620,235 877,235" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)" marker-start="url(#d)"/>
+<text x="760" y="225" font-size="14" fill="#334155" font-weight="700" text-anchor="middle">Data bus · 24 bits</text>
+<polyline points="450,95 487,95" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="490,235 453,235" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="420,210 420,165 540,165 540,122" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="310,165 418,165" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="505,260 505,275 250,275 250,193" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="570,260 570,337" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="150,365 197,365" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="310,365 342,365" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="490,365 458,365" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="380,390 380,455 95,455 95,393" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="420,390 420,455 437,455" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="95,340 95,288 520,288 520,263" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)" marker-start="url(#d)"/>
+<rect x="880" y="300" width="220" height="190" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="990" y="328" font-size="18" fill="#475569" font-weight="700" text-anchor="middle">I/O device*</text>
+<rect x="900" y="345" width="180" height="28" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="990" y="364" font-size="13" fill="#64748b" text-anchor="middle">Port 0 · 8 bits</text>
+<rect x="900" y="379" width="180" height="28" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="990" y="398" font-size="13" fill="#64748b" text-anchor="middle">Port 1 · 8 bits</text>
+<rect x="900" y="413" width="180" height="28" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="990" y="432" font-size="13" fill="#64748b" text-anchor="middle">Port 2 · 8 bits</text>
+<rect x="900" y="447" width="180" height="28" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="990" y="466" font-size="13" fill="#64748b" text-anchor="middle">Port 3 · 8 bits</text>
+<polyline points="640,345 877,345" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)" stroke-dasharray="6 5"/>
+<text x="760" y="336" font-size="14" fill="#64748b" text-anchor="middle">I/O address bus*</text>
+<polyline points="640,400 877,400" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)" stroke-dasharray="6 5"/>
+<text x="760" y="391" font-size="14" fill="#64748b" text-anchor="middle">I/O R/W bus*</text>
+<polyline points="640,455 877,455" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)" marker-start="url(#g)" stroke-dasharray="6 5"/>
+<text x="760" y="446" font-size="14" fill="#64748b" text-anchor="middle">I/O data bus*</text>
+<text x="20" y="528" font-size="14" fill="#64748b">* the element exists in the model, but no working instruction uses it yet (IN, OUT, IRET, LDSW, STSW and interrupts are not finished)</text>
+</svg>

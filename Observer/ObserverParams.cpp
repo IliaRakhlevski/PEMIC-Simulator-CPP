@@ -1,6 +1,6 @@
 #include "ObserverParams.h"
 
-char* ObserverParams::m_ActionTypeName[] =
+const char* ObserverParams::m_ActionTypeName[] =
 {
   { "SET_VALUE" },
   { "GET_VALUE" },
@@ -12,7 +12,7 @@ int ObserverParams::m_ActionTypeNameLen = sizeof(ObserverParams::m_ActionTypeNam
 sizeof(ObserverParams::m_ActionTypeName[0]);
 
 
-char* ObserverParams::getActionTypeName(int index)
+const char* ObserverParams::getActionTypeName(int index)
 {
   if (index < 0 || index > m_ActionTypeNameLen - 1)
     return m_ActionTypeName[0];

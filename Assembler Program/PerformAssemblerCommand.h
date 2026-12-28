@@ -1,6 +1,6 @@
 #pragma once
 #include "CurrentOperationString.h"
-#include "..\ALU Operations\DataOperation.h"
+#include "../ALU Operations/DataOperation.h"
 
 
 class AssemblerCommand;

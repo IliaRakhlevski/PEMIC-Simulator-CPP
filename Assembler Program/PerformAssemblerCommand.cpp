@@ -1,6 +1,7 @@
 #include "PerformAssemblerCommand.h"
-#include "..\Computer Logic Elements\Computer.h"
-#include "..\Log.h"
+#include "../Computer Logic Elements/Computer.h"
+#include "../Log.h"
+#include <cmath>
 
 
 CurrentOperationString PerformAssemblerCommand::currentOperString;
@@ -16,8 +17,8 @@ void PerformAssemblerCommand::SetCurrentOperString(string spaces, string main_st
 
 void PerformAssemblerCommand::SetPC(int val)
 {
-  char c[100];
-  sprintf_s(c, "Set value %d to register PC", val);
+  string c;
+  c = "Set value " + to_string(val) + " to register PC";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegPC->setValue(new AssemblerData(val));
 }
@@ -25,8 +26,8 @@ void PerformAssemblerCommand::SetPC(int val)
 
 void PerformAssemblerCommand::SetE(int val)
 {
-  char c[100];
-  sprintf_s(c, "Set value %d in register 'E'", val);
+  string c;
+  c = "Set value " + to_string(val) + " in register 'E'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegE->setValue(new AssemblerData(val));
 }
@@ -34,8 +35,8 @@ void PerformAssemblerCommand::SetE(int val)
 
 void PerformAssemblerCommand::SetF(int val)
 {
-  char c[100];
-  sprintf_s(c, "Set value %d in register 'F'", val);
+  string c;
+  c = "Set value " + to_string(val) + " in register 'F'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegF->setValue(new AssemblerData(val));
 }
@@ -43,8 +44,8 @@ void PerformAssemblerCommand::SetF(int val)
 
 void PerformAssemblerCommand::SetZ(int val)
 {
-  char c[100];
-  sprintf_s(c, "Set value %d in register 'Z'", val);
+  string c;
+  c = "Set value " + to_string(val) + " in register 'Z'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegZ->setValue(new AssemblerData(val));
 }
@@ -52,8 +53,8 @@ void PerformAssemblerCommand::SetZ(int val)
 
 void PerformAssemblerCommand::SetS(int val)
 {
-  char c[100];
-  sprintf_s(c, "Set value %d in register 'S'", val);
+  string c;
+  c = "Set value " + to_string(val) + " in register 'S'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegS->setValue(new AssemblerData(val));
 }
@@ -61,8 +62,8 @@ void PerformAssemblerCommand::SetS(int val)
 
 void PerformAssemblerCommand::SetC(int val)
 {
-  char c[100];
-  sprintf_s(c, "Set value %d in register 'C'", val);
+  string c;
+  c = "Set value " + to_string(val) + " in register 'C'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegC->setValue(new AssemblerData(val));
 }
@@ -70,8 +71,8 @@ void PerformAssemblerCommand::SetC(int val)
 
 void PerformAssemblerCommand::SetO(int val)
 {
-  char c[100];
-  sprintf_s(c, "Set value %d in register 'O'", val);
+  string c;
+  c = "Set value " + to_string(val) + " in register 'O'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegO->setValue(new AssemblerData(val));
 }
@@ -79,8 +80,8 @@ void PerformAssemblerCommand::SetO(int val)
 
 void PerformAssemblerCommand::SetM(int val)
 {
-  char c[100];
-  sprintf_s(c, "Set value %d in register 'M'", val);
+  string c;
+  c = "Set value " + to_string(val) + " in register 'M'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegM->setValue(new AssemblerData(val));
 }
@@ -93,8 +94,8 @@ void PerformAssemblerCommand::SetMAR()
   if (((AssemblerCommand*)currentCommand)->getAddressingParam() == DIRECT_ADDRESSING)
   {
     mar_address = ((AssemblerCommand*)currentCommand)->getAddressParam();
-    char c[100];
-    sprintf_s(c, "Direct addressing mode: Set value IR[AD] = %d in register 'MAR'", mar_address);
+    string c;
+    c = "Direct addressing mode: Set value IR[AD] = " + to_string(mar_address) + " in register 'MAR'";
     SetCurrentOperString("        ", c);
   }
   else
@@ -102,11 +103,8 @@ void PerformAssemblerCommand::SetMAR()
 	AssemblerData *data = (AssemblerData *)(Computer::instance()->m_RegX->getValue(false));
     mar_address = ((AssemblerCommand*)currentCommand)->getAddressParam() + (size_t)data->getNumber();
 
-    char c[100];
-    sprintf_s(c, "Indirect addressing mode: 'X' = %d, IR[AD] = %d, Set value %d + %d = %d in register 'MAR'", 
-      (size_t)data->getNumber(), ((AssemblerCommand*)currentCommand)->getAddressParam(), 
-      (size_t)data->getNumber(), ((AssemblerCommand*)currentCommand)->getAddressParam(),
-      mar_address);
+    string c;
+    c = "Indirect addressing mode: 'X' = " + to_string(data->getNumber()) + ", IR[AD] = " + to_string(((AssemblerCommand*)currentCommand)->getAddressParam()) + ", Set value " + to_string(data->getNumber()) + " + " + to_string(((AssemblerCommand*)currentCommand)->getAddressParam()) + " = " + to_string(mar_address) + " in register 'MAR'";
 
     SetCurrentOperString("        ", c);
   }
@@ -120,9 +118,8 @@ void PerformAssemblerCommand::SetMAR()
 void PerformAssemblerCommand::SetRWandAddressBus(int value)
 {
   // set address to address bus
-  char c[100];
-  sprintf_s(c,"Copy value %d from register 'MAR' to memory address bus", 
-    ((AssemblerData *)Computer::instance()->m_RegMAR->getValue(false))->getNumber());
+  string c;
+  c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegMAR->getValue(false))->getNumber()) + " from register 'MAR' to memory address bus";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_BusMEM_Add->setValue(Computer::instance()->m_RegMAR->getValue());
 
@@ -143,9 +140,8 @@ void PerformAssemblerCommand::MoveCommandFromMemToIR()
   SetCurrentOperString("    ", "Copy assembly command from memory to register 'IR'");
 
   // copy value from PC to MAR
-  char c[100];
-  sprintf_s(c, "Copy value %d from register 'PC' to register 'MAR'", 
-    ((AssemblerData *)Computer::instance()->m_RegPC->getValue(false))->getNumber());
+  string c;
+  c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegPC->getValue(false))->getNumber()) + " from register 'PC' to register 'MAR'";
   SetCurrentOperString("        ", c);
 
   Computer::instance()->m_RegMAR->setValue(Computer::instance()->m_RegPC->getValue());
@@ -155,15 +151,14 @@ void PerformAssemblerCommand::MoveCommandFromMemToIR()
   // set command from memory to data bus
   int addr = (int)((AssemblerData *)Computer::instance()->m_BusMEM_Add->getValue(false))->getNumber();
   AssemblerCommand* ass_com =  (AssemblerCommand*)(Computer::instance()->m_Memory->getCellValue(addr));
-  sprintf_s(c, "Copy command '%s' from memory to memory data bus", ass_com->getCommandString().c_str());
+  c = "Copy command '" + ass_com->getCommandString() + "' from memory to memory data bus";
   SetCurrentOperString("        ", c);
 
   Computer::instance()->m_BusMEM_Data->setValue(ass_com);
 
 
   // set command from memory data bus to MBR
-  sprintf_s(c, "Copy command '%s' from memory data bus to register 'MBR'", 
-    Computer::instance()->m_BusMEM_Data->getValue(false)->getCommandString().c_str());
+  c = "Copy command '" + Computer::instance()->m_BusMEM_Data->getValue(false)->getCommandString() + "' from memory data bus to register 'MBR'";
   SetCurrentOperString("        ", c);
 
   Computer::instance()->m_RegMBR->setValue(Computer::instance()->m_BusMEM_Data->getValue());
@@ -174,8 +169,7 @@ void PerformAssemblerCommand::MoveCommandFromMemToIR()
   SetPC(++pc_val);
 
   // set command to IR
-  sprintf_s(c, "Copy command '%s' from register 'MBR' to register 'IR'", 
-    Computer::instance()->m_RegMBR->getValue(false)->getCommandString().c_str());
+  c = "Copy command '" + Computer::instance()->m_RegMBR->getValue(false)->getCommandString() + "' from register 'MBR' to register 'IR'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegIR->setValue(Computer::instance()->m_RegMBR->getValue());
 
@@ -214,18 +208,18 @@ void PerformAssemblerCommand::MoveDataFromMBRToMem()
 
   // set command from MBR to data bus
   int addr = (int)((AssemblerData *)Computer::instance()->m_BusMEM_Add->getValue(false))->getNumber();
-  char c[100];
-  sprintf_s(c, "Copy value %d from register 'MBR' to memory data bus", ((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber());
+  string c;
+  c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber()) + " from register 'MBR' to memory data bus";
   SetCurrentOperString("        ", c);
 
   Computer::instance()->m_BusMEM_Data->setValue(Computer::instance()->m_RegMBR->getValue());
 
-  sprintf_s(c, "Copy value %d from memory data bus to memory", ((AssemblerData *)Computer::instance()->m_BusMEM_Data->getValue(false))->getNumber());
+  c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_BusMEM_Data->getValue(false))->getNumber()) + " from memory data bus to memory";
   SetCurrentOperString("        ", c);
 
   Computer::instance()->m_Memory->setCellValue(addr, (Assembler*)new AssemblerData(((AssemblerData *)Computer::instance()->m_BusMEM_Data->getValue())->getNumber()), ASSEMBER_DATA);
 
-  //sprintf_s(c, "%d", ((AssemblerData *)Computer::instance()->m_BusMEM_Data->getValue(false))->getNumber()); 
+  //c = to_string(((AssemblerData *)Computer::instance()->m_BusMEM_Data->getValue(false))->getNumber()); 
   //Computer::instance()->m_Memory->getCellValue(addr, false)->setCommandString(c);
 
 }
@@ -253,14 +247,13 @@ void PerformAssemblerCommand::MoveDataFromMemToMBR()
 		// STOP RUNNING
 	}
 
-	char c[100];
-	sprintf_s(c, "Copy value %d from memory to memory data bus", ((AssemblerData*)ass_line)->getNumber());
+	string c;
+	c = "Copy value " + to_string(((AssemblerData*)ass_line)->getNumber()) + " from memory to memory data bus";
 	SetCurrentOperString("        ", c);
 	Computer::instance()->m_BusMEM_Data->setValue(ass_line->getValue());
 
 	// set data from memory data bus to MBR
-	sprintf_s(c, "Copy value %d from memory data bus to register 'MBR'",
-		((AssemblerData *)Computer::instance()->m_BusMEM_Data->getValue(false))->getNumber());
+	c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_BusMEM_Data->getValue(false))->getNumber()) + " from memory data bus to register 'MBR'";
 	SetCurrentOperString("        ", c);
 	
 	Computer::instance()->m_RegMBR->setValue(Computer::instance()->m_BusMEM_Data->getValue());
@@ -273,9 +266,8 @@ void PerformAssemblerCommand::PerformInt()
 
   Set256ToMAR();
 
-  char c[100];
-  sprintf_s(c, "Copy value %d from register 'PC' to register 'MBR'", 
-    ((AssemblerData *)Computer::instance()->m_RegPC->getValue(false))->getNumber());
+  string c;
+  c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegPC->getValue(false))->getNumber()) + " from register 'PC' to register 'MBR'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegMBR->setValue(Computer::instance()->m_RegPC->getValue());
 
@@ -289,8 +281,7 @@ void PerformAssemblerCommand::PerformInt()
   SetCurrentOperString("    ", "Go to interrupt procedure");
 
   // Set value of ICODE (index of interrupt) in MAR 
-  sprintf_s(c, "Copy value %d from register 'ICODE' to register 'MAR'",
-	  ((AssemblerData *)Computer::instance()->m_RegICODE->getValue(false))->getNumber());
+  c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegICODE->getValue(false))->getNumber()) + " from register 'ICODE' to register 'MAR'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegMAR->setValue(Computer::instance()->m_RegICODE->getValue());
 
@@ -298,7 +289,7 @@ void PerformAssemblerCommand::PerformInt()
   MoveDataFromMemToMBR();
 
   // move interrupt address from MBR to PC
-  sprintf_s(c, "Copy value %d from register 'MBR' to register 'PC'", ((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber());
+  c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber()) + " from register 'MBR' to register 'PC'";
   SetCurrentOperString("        ", c);
   Computer::instance()->m_RegPC->setValue(Computer::instance()->m_RegMBR->getValue());
 
@@ -310,9 +301,8 @@ void PerformAssemblerCommand::PerformInt()
 
 void PerformAssemblerCommand::MoveDataFromMBRToAluMBR()
 {
-	char c[100];
-	sprintf_s(c, "Copy value %d from 'MBR' to register 'ALU MBR' in ALU",
-		((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber());
+	string c;
+	c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber()) + " from 'MBR' to register 'ALU MBR' in ALU";
 	SetCurrentOperString("        ", c);
 
 	Computer::instance()->m_ALURegMBR->setValue(Computer::instance()->m_RegMBR->getValue());
@@ -322,9 +312,8 @@ void PerformAssemblerCommand::MoveDataFromMBRToAluMBR()
 
 void PerformAssemblerCommand::MoveDataFromAToAluA()
 {
-	char c[100];
-	sprintf_s(c, "Copy value %d from 'A' to register 'ALU A' in ALU",
-		((AssemblerData *)Computer::instance()->m_RegA->getValue(false))->getNumber());
+	string c;
+	c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegA->getValue(false))->getNumber()) + " from 'A' to register 'ALU A' in ALU";
 	SetCurrentOperString("        ", c);
 
 	Computer::instance()->m_ALURegA->setValue(Computer::instance()->m_RegA->getValue());
@@ -333,9 +322,8 @@ void PerformAssemblerCommand::MoveDataFromAToAluA()
 
 void PerformAssemblerCommand::MoveDataFromAluResToA()
 {
-	char c[100];
-	sprintf_s(c, "Copy value %d from register 'ALU RES' to register 'A'",
-		((AssemblerData *)Computer::instance()->m_ALURegRes->getValue(false))->getNumber());
+	string c;
+	c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_ALURegRes->getValue(false))->getNumber()) + " from register 'ALU RES' to register 'A'";
 	SetCurrentOperString("        ", c);
 
 	Computer::instance()->m_RegA->setValue(Computer::instance()->m_ALURegRes->getValue());
@@ -354,8 +342,8 @@ void PerformAssemblerCommand::PerformALUCommand(AssemblerCommand *command, strin
 	}
 
 	MoveDataFromAToAluA();
-	char c[100];
-	sprintf_s(c, "Performing of '%s' command", command->getCommandString().c_str());
+	string c;
+	c = "Performing of '" + command->getCommandString() + "' command";
 	SetCurrentOperString("        ", c);
 
 	PerformALUOperation(command);
@@ -454,8 +442,8 @@ void PerformAssemblerCommandJE::PerformCommand(AssemblerCommand *command)
 
 	if (((AssemblerData *)Computer::instance()->m_RegZ->getValue(false))->getNumber() == 1)
 	{
-		char c[100];
-		sprintf_s(c, "Z = 1: Perform jump to address %d", currentCommand->getAddressParam());
+		string c;
+		c = "Z = 1: Perform jump to address " + to_string(currentCommand->getAddressParam());
 		SetCurrentOperString("        ", c);
 		SetPC(currentCommand->getAddressParam());
 	}
@@ -470,13 +458,13 @@ void PerformAssemblerCommandJG::PerformCommand(AssemblerCommand *command)
 {
 	SetCurrentOperString("    ", "Execute JG command");
 
-	char c[100];
+	string c;
 
 	if (((AssemblerData *)Computer::instance()->m_RegO->getValue(false))->getNumber() == ((AssemblerData *)Computer::instance()->m_RegS->getValue(false))->getNumber()
 		&&
 		((AssemblerData *)Computer::instance()->m_RegZ->getValue(false))->getNumber() == 0)
 	{
-		sprintf_s(c, "O = S and Z = 0: Perform jump to address %d", currentCommand->getAddressParam());
+		c = "O = S and Z = 0: Perform jump to address " + to_string(currentCommand->getAddressParam());
 		SetCurrentOperString("        ", c);
 		SetPC(currentCommand->getAddressParam());
 	}
@@ -505,13 +493,13 @@ void PerformAssemblerCommandJL::PerformCommand(AssemblerCommand *command)
 {
 	SetCurrentOperString("    ", "Execute JL command");	
 
-	char c[100];
+	string c;
 
 	if (((AssemblerData *)Computer::instance()->m_RegO->getValue(false))->getNumber() != ((AssemblerData *)Computer::instance()->m_RegS->getValue(false))->getNumber()
 		&&
 		((AssemblerData *)Computer::instance()->m_RegZ->getValue(false))->getNumber() == 0)
 	{		
-		sprintf_s(c, "O is not equal S and Z = 0: Perform jump to address %d", currentCommand->getAddressParam());
+		c = "O is not equal S and Z = 0: Perform jump to address " + to_string(currentCommand->getAddressParam());
 		SetCurrentOperString("        ", c);
 		SetPC(currentCommand->getAddressParam());
 	}
@@ -551,8 +539,8 @@ void PerformAssemblerCommandLDA::PerformCommand(AssemblerCommand *command)
 	MoveDataFromMemToMBR();
 
 	// copy value from MBR to A
-	char c[100];
-	sprintf_s(c, "Copy value %d from register 'MBR' to register 'A'", ((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber());
+	string c;
+	c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber()) + " from register 'MBR' to register 'A'";
 	SetCurrentOperString("        ", c);
 	Computer::instance()->m_RegA->setValue(Computer::instance()->m_RegMBR->getValue());
 }
@@ -570,8 +558,8 @@ void PerformAssemblerCommandLDX::PerformCommand(AssemblerCommand *command)
 	data->GetNumberFromBits();
 	int val = data->GetNumber();
 
-	char c[100];
-	sprintf_s(c, "Copy value %d from register 'MBR' (first 15 bits) to register 'X'", val);
+	string c;
+	c = "Copy value " + to_string(val) + " from register 'MBR' (first 15 bits) to register 'X'";
 	SetCurrentOperString("        ", c);
 	Computer::instance()->m_RegX->setValue(new AssemblerData(val));
 }
@@ -594,8 +582,8 @@ void PerformAssemblerCommandSTA::PerformCommand(AssemblerCommand *command)
 
 	SetMAR();
 
-	char c[100];
-	sprintf_s(c, "Copy value %d from register 'A' to register 'MBR'", ((AssemblerData *)Computer::instance()->m_RegA->getValue(false))->getNumber());
+	string c;
+	c = "Copy value " + to_string(((AssemblerData *)Computer::instance()->m_RegA->getValue(false))->getNumber()) + " from register 'A' to register 'MBR'";
 	SetCurrentOperString("        ", c);
 	Computer::instance()->m_RegMBR->setValue(Computer::instance()->m_RegA->getValue());
 

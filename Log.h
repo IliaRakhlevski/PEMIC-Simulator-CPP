@@ -16,10 +16,10 @@ enum
 class Log
 {
 
-  static char* m_LogMessageTypeNameArray[];
+  static const char* m_LogMessageTypeNameArray[];
   static int m_LogMessageTypeNameArrayLen;
 
-  static char* getLogMessageTypeNameArray(int index);
+  static const char* getLogMessageTypeNameArray(int index);
 
 public:
 

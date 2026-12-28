@@ -1,18 +1,19 @@
 #include "ComputerLogicMemory.h"
 #include "Computer.h"
+#include <cstdlib>
 
 
 
-ComputerLogicMemory::ComputerLogicMemory(size_t size, char* name, int id) : ComputerLogicElement(MEMORY, name, id)
+ComputerLogicMemory::ComputerLogicMemory(size_t size, const char* name, int id) : ComputerLogicElement(MEMORY, name, id)
 {
   try
   {
     m_Memory.resize(size);
     for (int i = 0; i < (int)size; i++)
     {
-      char c_str[20];
-      sprintf_s(c_str, "MemoryCell_%d", i);
-      m_Memory[i] = new ComputerLogicBuffer(MEM_CELL, MEMORY_CELL_SIZE, c_str, MEMORY_CELL_ID + i);
+      string c_str;
+      c_str = "MemoryCell_" + to_string(i);
+      m_Memory[i] = new ComputerLogicBuffer(MEM_CELL, MEMORY_CELL_SIZE, c_str.c_str(), MEMORY_CELL_ID + i);
       m_Memory[i]->clearValue();
       m_Memory[i]->registerObserver(NotificationsDispatcher::instance());
     }

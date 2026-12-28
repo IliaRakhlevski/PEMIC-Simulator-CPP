@@ -2,7 +2,7 @@
 
 
 
-ProgramRunning::ProgramRunning(CompiledProgram *_compiledProgram = nullptr) : compiledProgram(_compiledProgram)
+ProgramRunning::ProgramRunning(CompiledProgram *_compiledProgram) : compiledProgram(_compiledProgram)
 {
   PerformAssemblerCommand::currentOperString.registerObserver(NotificationsDispatcher::instance());
   PerformAssemblerCommand::currentCommand = nullptr;
@@ -30,7 +30,7 @@ void ProgramRunning::LoadProgToMemory()
 
   comp->resetAll();
 
-  for each(auto line in compiledProgram->compiledProgram)
+  for (auto line : compiledProgram->compiledProgram)
   {
     int location = line->getLineLocation();
     int lineType = line->getLineType();
@@ -86,8 +86,8 @@ void ProgramRunning::ContinueProgramRunning()
 
   while (progRunning)
   {
-    char c[100];
-	  sprintf_s(c, "Executing of assembly line at address %d", ((AssemblerData *)Computer::instance()->m_RegPC->getValue(false))->getNumber());
+    string c;
+	  c = "Executing of assembly line at address " + to_string(((AssemblerData *)Computer::instance()->m_RegPC->getValue(false))->getNumber());
     PerformAssemblerCommand::SetCurrentOperString("", c);
 
    /* if (!progRunning)

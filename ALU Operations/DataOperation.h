@@ -10,7 +10,7 @@ class DataOperation
 
 public:
 
-	byte Z, O, C, S;					 // flags
+	uint8_t Z, O, C, S;					 // flags
 
 	DataOperation(int _mbr, int _a, int _min, int _max);
 	void operationSHL();

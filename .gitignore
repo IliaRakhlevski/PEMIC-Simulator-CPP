@@ -1,0 +1,18 @@
+# Visual Studio and build output
+.vs/
+Debug/
+Release/
+PEMIC Simulator/
+build/
+out/
+x64/
+*.user
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.lib
+*.exp
+
+# written by the simulator at run time
+Log.txt

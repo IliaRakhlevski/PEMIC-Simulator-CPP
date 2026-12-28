@@ -16,12 +16,12 @@ void DataOperation::operationSHL()
 {
 	d_a = new Data(24, false);
 	d_a->SetNumber(a);
-	vector<byte> &res_bits = Result->GetBits();
+	vector<uint8_t> &res_bits = Result->GetBits();
 	Z = 1;
 
 	for (ushort i = 23; i > 0; i--)
 	{
-		res_bits[i] = (byte)((byte)d_a->GetBits()[i - 1]);
+		res_bits[i] = (uint8_t)((uint8_t)d_a->GetBits()[i - 1]);
 		if (res_bits[i] == 1) Z = 0;
 	}
 	res_bits[0] = 0;
@@ -50,12 +50,12 @@ void DataOperation::operationAND()
 
 	d_a->SetNumber(a);
 	d_mbr->SetNumber(mbr);
-	vector<byte> &res_bits = Result->GetBits();
+	vector<uint8_t> &res_bits = Result->GetBits();
 	Z = 1;
 
 	for (ushort i = 0; i < 24; i++)
 	{
-		res_bits[i] = (byte)((byte)d_a->GetBits()[i] & (byte)d_mbr->GetBits()[i]);
+		res_bits[i] = (uint8_t)((uint8_t)d_a->GetBits()[i] & (uint8_t)d_mbr->GetBits()[i]);
 		if (res_bits[i] == 1) Z = 0;
 	}
 
@@ -81,12 +81,12 @@ void DataOperation::operationOR()
 
 	d_a->SetNumber(a);
 	d_mbr->SetNumber(mbr);
-	vector<byte> &res_bits = Result->GetBits();
+	vector<uint8_t> &res_bits = Result->GetBits();
 	Z = 1;
 
 	for (ushort i = 0; i < 24; i++)
 	{
-		res_bits[i] = (byte)((byte)d_a->GetBits()[i] | (byte)d_mbr->GetBits()[i]);
+		res_bits[i] = (uint8_t)((uint8_t)d_a->GetBits()[i] | (uint8_t)d_mbr->GetBits()[i]);
 		if (res_bits[i] == 1) Z = 0;
 	}
 
@@ -113,18 +113,18 @@ void DataOperation::operationCMP()
 // ADD adding operation
 void DataOperation::operationADD()
 {
-	byte carry = 0;
+	uint8_t carry = 0;
 	d_a = new Data(24, false);
 	d_mbr = new Data(24, false);
 
 	d_a->SetNumber(a);
 	d_mbr->SetNumber(mbr);
-	vector<byte> &res_bits = Result->GetBits();
+	vector<uint8_t> &res_bits = Result->GetBits();
 	Z = 1;
 
 	for (ushort i = 0; i < 24; i++)
 	{
-		byte r = (byte)((byte)d_a->GetBits()[i] + (byte)d_mbr->GetBits()[i] + carry);
+		uint8_t r = (uint8_t)((uint8_t)d_a->GetBits()[i] + (uint8_t)d_mbr->GetBits()[i] + carry);
 		if (r == 0 || r == 1)
 		{
 			res_bits[i] = r;
@@ -165,18 +165,18 @@ void DataOperation::operationADD()
 // SUB subtract operation
 void DataOperation::operationSUB()
 {
-	byte carry = 0;
+	uint8_t carry = 0;
 	d_a = new Data(24, false);
 	d_mbr = new Data(24, false);
 
 	d_a->SetNumber(a);
 	d_mbr->SetNumber(mbr);
-	vector<byte> &res_bits = Result->GetBits();
+	vector<uint8_t> &res_bits = Result->GetBits();
 	Z = 1;
 
 	for (ushort i = 0; i < 24; i++)
 	{
-		byte r = (byte)((byte)d_a->GetBits()[i] - (byte)d_mbr->GetBits()[i]);
+		uint8_t r = (uint8_t)((uint8_t)d_a->GetBits()[i] - (uint8_t)d_mbr->GetBits()[i]);
 		if (r == 1 || r == 0)
 		{
 			res_bits[i] = r;

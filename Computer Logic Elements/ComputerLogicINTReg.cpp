@@ -2,7 +2,7 @@
 
 
 
-ComputerLogicINTReg::ComputerLogicINTReg(int type, size_t size, char* name, int id) :
+ComputerLogicINTReg::ComputerLogicINTReg(int type, size_t size, const char* name, int id) :
   ComputerLogicElement(type, name, id)
 {
  // bits.reserve(size);
@@ -39,7 +39,7 @@ bool ComputerLogicINTReg::getValue(int ind, bool notif)
 
 void ComputerLogicINTReg::clearValue()
 {
-  for each (bool var in bits)
+  for (bool var : bits)
   {
     var = false;
   }
@@ -59,7 +59,7 @@ int ComputerLogicINTReg::GetMinOneBit()
 
 bool ComputerLogicINTReg::isAllElementsFalse()
 {
-  for each (bool var in bits)
+  for (bool var : bits)
   {
     if (var == false)
       return true;

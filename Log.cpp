@@ -1,7 +1,7 @@
 #include "Log.h"
 
 
-char* Log::m_LogMessageTypeNameArray[] =
+const char* Log::m_LogMessageTypeNameArray[] =
 {
   "MESSAGE",
   "WARNING",
@@ -13,7 +13,7 @@ int Log::m_LogMessageTypeNameArrayLen = sizeof(Log::m_LogMessageTypeNameArray) /
 sizeof(Log::m_LogMessageTypeNameArray[0]);
 
 
-char* Log::getLogMessageTypeNameArray(int index)
+const char* Log::getLogMessageTypeNameArray(int index)
 {
   if (index < 0 || index > m_LogMessageTypeNameArrayLen - 1)
     return m_LogMessageTypeNameArray[m_LogMessageTypeNameArrayLen - 1];
@@ -37,9 +37,9 @@ void Log::writeToLog(string strValue)
 
 void Log::writeToLogWithElementName(int type, string strValue, string name)
 {
-  char c_str[200];
-  sprintf_s(c_str, "%s. Element ID: %s", strValue.c_str(), name.c_str());
-  Log::writeToLog(type, string(c_str));
+  string c_str;
+  c_str = strValue + ". Element ID: " + name;
+  Log::writeToLog(type, c_str);
 }
 
 

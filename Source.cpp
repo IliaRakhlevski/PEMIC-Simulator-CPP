@@ -1,40 +1,13 @@
-//#define _DLL_MODE_
-
-
-
-#ifdef _DLL_MODE_
-
-#include "windows.h"
-
-BOOL APIENTRY DllMain(HMODULE hModule,
-	DWORD  ul_reason_for_call,
-	LPVOID lpReserved
-	)
-{
-	switch (ul_reason_for_call)
-	{
-	case DLL_PROCESS_ATTACH:
-	case DLL_THREAD_ATTACH:
-	case DLL_THREAD_DETACH:
-	case DLL_PROCESS_DETACH:
-		break;
-	}
-	return TRUE;
-}
-
-
-
-#else
-
-#include "Computer Logic Elements\Computer.h"
+#include "Computer Logic Elements/Computer.h"
 #include "Log.h"
 #include "Utils.h"
-#include "Assembler Program\StringUtils.h"
-#include "Computer Logic Elements\Computer.h"
-#include "Assembler Program\ProgramRunning.h"
+#include "Assembler Program/StringUtils.h"
+#include "Computer Logic Elements/Computer.h"
+#include "Assembler Program/ProgramRunning.h"
+#include <cstdio>
 #include <iostream>
-#include "Computer Logic Elements\ComputerLogicElement.h"
-#include "Computer Logic Elements\ComputerLogicBuffer.h"
+#include "Computer Logic Elements/ComputerLogicElement.h"
+#include "Computer Logic Elements/ComputerLogicBuffer.h"
 using namespace std;
 
 int main()
@@ -63,8 +36,7 @@ int main()
 
   pr->Run();
 
-  delete pr;
-  delete cp;
+  delete pr;  // also deletes cp
   /*********************************************************/
 
 	/*end of run*/
@@ -72,4 +44,3 @@ int main()
 	return 0;
 }
 
-#endif

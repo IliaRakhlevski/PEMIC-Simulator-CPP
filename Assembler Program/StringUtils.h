@@ -15,7 +15,7 @@ public:
   static bool isNumber(string line);
   static bool isAddress(string line);
   static bool isAddressing(string line);
-  static string StringUtils::trim(const std::string &s);
+  static string trim(const std::string &s);
 
   StringUtils();
   ~StringUtils();

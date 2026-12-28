@@ -1,0 +1,309 @@
+# PEMIC Computer Simulator (C++17)
+
+A simulator of **PEMIC** (Pedagogical Model of Instruction Computer), a teaching model of a
+von Neumann computer. It compiles a program written in PEMIC assembly language, loads it into the
+simulated memory and executes it one micro-operation at a time. Every transfer between registers,
+buses, memory and the ALU is written to the console in plain words.
+
+The simulator core is standard C++17 and uses no operating system API and no third-party library.
+There is no graphical interface yet.
+
+**Source of the model.** PEMIC is not my design. The machine, its instruction set and its assembly
+language are described in the textbook by Dr. Arie Pikaz, *Computer Organization and Programming*
+(ארגון המחשב ותכנותו, in Hebrew), The Open University of Israel, 1999.
+
+> **Status: work in progress.** 11 of the 20 instructions work. See [Current state](#current-state).
+
+---
+
+## Structure of the computer
+
+![The CPU with registers PC, MAR, MBR, IR, X, A, the cycle flags, the result flags and the ALU; three buses connect it to the main memory; the I/O device, INT, ICODE and M are not used yet](docs/images/structure.svg)
+
+The computer has three parts: the **CPU**, the **main memory** and the **I/O device**. They exchange
+information only through buses.
+
+### Registers
+
+| Register | Size | Role |
+|---|---|---|
+| PC | 15 bits | address of the next instruction |
+| MAR | 15 bits | address of the memory cell being accessed |
+| MBR | 24 bits, signed | everything read from or written to memory passes through it |
+| IR | 24 bits | the instruction being executed |
+| A | 24 bits, signed | accumulator: first ALU operand, receives the result |
+| X | 15 bits | index register, used to calculate addresses |
+| E, F | 1 bit each | current cycle: fetch (E = 0, F = 1) or execute (E = 1, F = 0) |
+| S, C, Z, O | 1 bit each | sign, carry, zero and overflow of the last ALU operation |
+| M | 1 bit | an interrupt is being served * |
+| INT | 256 bits | interrupt requests * |
+| ICODE | 8 bits | number of the interrupt being served * |
+
+\* Exists in the model, but is not used by a working instruction yet.
+
+### ALU
+
+The ALU has three 24-bit registers of its own: **ALU A** and **ALU MBR** hold the operands and
+**ALU RES** receives the result. It works on arrays of bits in two's complement, as the hardware
+would, and does not use the arithmetic of the host computer. After every operation it sets S, C, Z and O.
+
+### Main memory
+
+32768 cells of 24 bits, addresses 0–32767. A cell holds either a number (−8388608 … 8388607) or an
+instruction. Program and data share the same memory.
+
+### Buses
+
+| Bus | Size | Direction | Carries |
+|---|---|---|---|
+| Address | 15 bits | CPU → memory | the cell number, from MAR |
+| Read/Write | 1 bit | CPU → memory | 1 = read, 0 = write |
+| Data | 24 bits | both | the value or the instruction, to or from MBR |
+
+A second set of three buses leads to the four 8-bit ports of the I/O device. It is not used yet.
+
+---
+
+## How information moves
+
+The CPU repeats two cycles: **fetch** an instruction from memory, then **execute** it. The diagrams
+follow this program, which adds two numbers:
+
+    101
+    5
+    98  2000
+    99  1000
+    101 LDA 98
+    102 ADD 99
+    103 STA 100
+
+### Fetch
+
+The fetch cycle is the same for every instruction. Here it brings `LDA 98` from address 101:
+
+![Fetch cycle: the address goes from PC to MAR and to the address bus, the instruction returns over the data bus to MBR and IR](docs/images/fetch.svg)
+
+1. PC (101) is copied to MAR.
+2. MAR is copied to the address bus.
+3. The read/write bus is set to 1 (read).
+4. Memory puts the content of cell 101 on the data bus.
+5. The data bus is copied to MBR.
+6. PC is incremented and now points to the next instruction, 102.
+7. MBR is copied to IR.
+8. The flags switch to the execute cycle: E = 1, F = 0.
+
+### Execute: reading memory and using the ALU
+
+`ADD 99` adds the number at address 99 to A:
+
+![Execution of ADD 99: the operand travels from memory to MBR and to the ALU, the result returns to A](docs/images/execute-add.svg)
+
+1. The address from IR (99) is copied to MAR.
+2. MAR is copied to the address bus.
+3. The read/write bus is set to 1 (read).
+4. Memory puts 1000 on the data bus.
+5. The data bus is copied to MBR.
+6. MBR is copied to ALU MBR.
+7. A (2000) is copied to ALU A.
+8. The ALU adds the operands; ALU RES = 3000.
+9. The flags S, C, Z and O are set.
+10. ALU RES is copied to A.
+
+At the end the flags return to the fetch cycle: E = 0, F = 1.
+
+The other instructions that read memory use parts of the same path. `LDA` stops at MBR and copies it
+to A, `LDX` copies it to X, and `CMP` subtracts and sets the flags but leaves A unchanged. `SHL` shifts
+A inside the ALU and does not access memory.
+
+### Execute: writing memory
+
+`STA 100` stores A at address 100:
+
+![Execution of STA 100: A goes to MBR, over the data bus and into memory cell 100](docs/images/execute-sta.svg)
+
+1. The address from IR (100) is copied to MAR.
+2. A (3000) is copied to MBR.
+3. MAR is copied to the address bus.
+4. The read/write bus is set to 0 (write).
+5. MBR is copied to the data bus.
+6. The data bus is copied to memory cell 100.
+
+### Addressing modes
+
+| Mode | Example | Address in MAR |
+|---|---|---|
+| Direct | `LDA 98` or `LDA 0 98` | 98 |
+| Indexed | `LDA 1 98` | 98 + X |
+
+### Jumps
+
+A jump does not access memory. It writes its own address to PC, so the next fetch continues from there.
+
+| Instruction | Jumps when |
+|---|---|
+| `JMP` | always |
+| `JE` | Z = 1 |
+| `JG` | Z = 0 and O = S |
+| `JL` | Z = 0 and O ≠ S |
+
+### The same thing in the log
+
+This is what the simulator prints while executing `ADD 99` (without the prefix
+`Notification, current operation:` that starts every line):
+
+    Execute ADD command
+        Direct addressing mode: Set value IR[AD] = 99 in register 'MAR'
+        Copy value 99 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy value 1000 from memory to memory data bus
+        Copy value 1000 from memory data bus to register 'MBR'
+        Copy value 1000 from 'MBR' to register 'ALU MBR' in ALU
+        Copy value 2000 from 'A' to register 'ALU A' in ALU
+        Performing of 'ADD 99' command
+        Set value 0 in register 'S'
+        Set value 0 in register 'C'
+        Set value 0 in register 'Z'
+        Set value 0 in register 'O'
+        Copy value 3000 from register 'ALU RES' to register 'A'
+        Set value 0 in register 'E'
+        Set value 1 in register 'F'
+    End of command execution
+
+---
+
+## Program format
+
+The first line is the address of the first instruction, the second is the number of lines that
+follow. Every other line starts with its memory address and holds a number or an instruction.
+The program stops when it reaches a cell that holds no instruction.
+
+---
+
+## Structure of the code
+
+![main passes the program text to the Compiler; ProgramRunning executes the CompiledProgram through PerformAssemblerCommand, which works with Computer and DataOperation; messages go to NotificationsDispatcher and Log](docs/images/software.svg)
+
+### Modules
+
+| Directory | Main classes | Responsibility |
+|---|---|---|
+| `Assembler Program` | `Compiler`, `StringUtils` | check the program text and turn it into objects |
+| | `CompiledProgram`, `AssemblerLine` | the compiled program: address and content of every line |
+| | `AssemblerCommand`, `AssemblerData` | what a line, a memory cell or a register can hold: an instruction or a number |
+| | `ProgramRunning` | loads the program into memory and runs it |
+| | `PerformAssemblerCommand` and 20 derived classes | what each instruction does |
+| | `CurrentOperationString` | the text of the current step, sent to the observers |
+| `Computer Logic Elements` | `Computer` | owns all parts of the machine |
+| | `ComputerLogicBuffer` | one register, flag, bus, port or memory cell |
+| | `ComputerLogicMemory` | the main memory, 32768 buffers |
+| | `ComputerLogicINTReg` | the interrupt register |
+| `ALU Operations` | `Data`, `DataOperation` | a number as an array of bits, and the ALU operations on it |
+| `Observer` | `Notifier`, `Observer`, `ObserverParams` | the notification mechanism |
+| | `NotificationsDispatcher` | the only observer now, prints to the console |
+| root | `Source.cpp` | `main()` with a sample program |
+| | `Log` | writes the messages to `Log.txt` |
+| `tests` | `test_reference.cpp` | comparison with the C# version |
+
+### Classes
+
+![Class diagram: AssemblerLine owns an Assembler, which is AssemblerData or AssemblerCommand; AssemblerCommand owns a PerformAssemblerCommand; machine elements derive from Notifier and are watched by an Observer](docs/images/classes.svg)
+
+A triangle means inheritance, a diamond means ownership.
+
+- Registers (except INT), buses and memory cells are `ComputerLogicBuffer` objects and hold the same type,
+  `Assembler`. This is why an instruction can travel over the data bus in the same way as a number.
+- `setValue()` stores a copy, so a register never shares its value with the memory cell it came from.
+- An instruction is kept as an object and is not encoded into 24 bits.
+
+### From text to result
+
+1. `main()` passes the program text to `Compiler::getCompiledProgram()`. The compiler checks every
+   line. For an instruction it creates an `AssemblerCommand` with the matching
+   `PerformAssemblerCommand…` object inside, for a number an `AssemblerData`.
+2. `main()` creates `ProgramRunning` with the compiled program and calls `LoadProgToMemory()`. The
+   machine is reset and every line is copied to its memory cell.
+3. `Run()` writes the start address to PC and repeats fetch and execute until PC points to a cell
+   without an instruction.
+
+`main()` does not check `CompiledProgram::Errors` yet.
+
+### One instruction in the code
+
+This is what happens during `ADD 99`:
+
+![Call sequence: ProgramRunning looks at the next cell, calls MoveCommandFromMemToIR, then ExecuteAssemblyLine, which calls PerformCommand of the ADD class; the shared micro-operations change the Computer and use DataOperation](docs/images/calls.svg)
+
+`ProgramRunning` does not know which instruction it executes. It calls the virtual `PerformCommand()`,
+and the class of the instruction decides what to do. That class is short, because the
+micro-operations are shared static functions of `PerformAssemblerCommand`: for example `SetMAR()`,
+`MoveDataFromMemToMBR()` and `MoveDataFromAluResToA()`.
+
+### Notifications
+
+The observer learns about a micro-operation in two ways:
+
+- `SetCurrentOperString()` sends its description to the observer and writes it to `Log.txt`;
+- `setValue()` and `getValue()` of a machine element tell it which element was used (internal reads can switch this off).
+
+`NotificationsDispatcher` receives both. It prints the descriptions and ignores the changes of the
+elements, which are meant for a future graphical interface.
+
+### Design patterns
+
+| Pattern | Where |
+|---|---|
+| Command | `PerformAssemblerCommand` and its 20 derived classes |
+| Factory | `Compiler::getCommandPerformFunc()` creates the object for an instruction |
+| Observer | `Notifier` and `Observer` |
+| Singleton | `Computer` and `NotificationsDispatcher`, to be removed |
+
+### What will change
+
+The code still has the design of 2015–2016: raw pointers, singletons and static functions. The planned
+steps are smart pointers and containers instead of manual memory management, and an observer that is
+created in `main()` and passed to the core. The output, console or graphical, will then be replaceable
+without changing the core.
+
+---
+
+## Current state
+
+| | Instructions |
+|---|---|
+| Work | `LDA` `LDX` `STA` `ADD` `SUB` `CMP` `SHL` `JMP` `JE` `JG` `JL` |
+| Accepted by the compiler, but do nothing yet | `HLT` `IRET` `AND` `OR` `IN` `OUT` `LDSW` `STSW` `STX` |
+
+Known problems, to be fixed after the code is modernized:
+
+- S is taken from bit 22 instead of the sign bit 23, so `JG` and `JL` can be wrong for large values;
+- `LDX` keeps 16 bits instead of 15;
+- the sizes of the registers are not enforced, and the compiler accepts numbers that do not fit into 24 bits;
+- an address above 32767 ends the simulator abnormally;
+- reading an instruction as data reports an error but does not stop the program;
+- interrupts never start.
+
+## Tests
+
+`tests/test_reference.cpp` runs five programs and compares the log, the registers, the flags and all
+32768 memory cells with results recorded from my [C# version](https://github.com/IliaRakhlevski/PEMIC-Simulator).
+The accepted differences in wording are listed in the test. The programs do not cover the known
+problems above.
+
+## Building
+
+Open `PEMIC Simulator Logic.sln` in Visual Studio 2026 and build the `x86` configuration.
+
+- `PEMIC Simulator Logic` runs the sample program written in `Source.cpp`;
+- `PEMIC Tests` runs the tests.
+
+So far the code has been built and tested only on Windows with MSVC. A build for Linux is planned.
+
+---
+
+## History
+
+- **2008–2009** – the first version, in C# with Windows Forms, was my B.Sc. final project:
+  [PEMIC-Simulator](https://github.com/IliaRakhlevski/PEMIC-Simulator).
+- **2015–2016** – I started this C++ core and did not finish it.
+- **2026** – the core is being modernized to C++17 with the help of AI tools. The C# version serves
+  as the reference for its behaviour.

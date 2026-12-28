@@ -12,14 +12,14 @@ class ComputerLogicINTReg;
 
 class ObserverParams
 {
-  static char* m_ActionTypeName[];
+  static const char* m_ActionTypeName[];
 
 public:
 
   int type;
   ObserverParams(int _type) : type(_type) {}
-  static char* getActionTypeName(int index);
-  static int ObserverParams::m_ActionTypeNameLen;
+  static const char* getActionTypeName(int index);
+  static int m_ActionTypeNameLen;
   virtual ~ObserverParams() {}
 };
 

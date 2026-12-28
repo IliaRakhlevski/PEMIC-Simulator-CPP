@@ -19,17 +19,15 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>MultiByte</CharacterSet>
-    <UseOfMfc>Static</UseOfMfc>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
-    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
-    <UseOfMfc>Static</UseOfMfc>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -46,13 +44,15 @@
     <OutDir>$(SolutionDir)PEMIC Simulator</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <TargetExt>.dll</TargetExt>
+    <TargetExt>.exe</TargetExt>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -65,6 +65,8 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
@@ -77,7 +79,6 @@
   <ItemGroup>
     <ClCompile Include="ALU Operations\Data.cpp" />
     <ClCompile Include="ALU Operations\DataOperation.cpp" />
-    <ClCompile Include="Application.cpp" />
     <ClCompile Include="Assembler Program\AssemblerLine.cpp" />
     <ClCompile Include="Assembler Program\CompiledProgram.cpp" />
     <ClCompile Include="Assembler Program\Compiler.cpp" />
@@ -85,7 +86,6 @@
     <ClCompile Include="Assembler Program\PerformAssemblerCommand.cpp" />
     <ClCompile Include="Assembler Program\ProgramRunning.cpp" />
     <ClCompile Include="Assembler Program\StringUtils.cpp" />
-    <ClCompile Include="CommandDispatcher.cpp" />
     <ClCompile Include="Computer Logic Elements\Computer.cpp" />
     <ClCompile Include="Computer Logic Elements\ComputerLogicBuffer.cpp" />
     <ClCompile Include="Computer Logic Elements\ComputerLogicElement.cpp" />
@@ -101,7 +101,6 @@
   <ItemGroup>
     <ClInclude Include="ALU Operations\Data.h" />
     <ClInclude Include="ALU Operations\DataOperation.h" />
-    <ClInclude Include="Application.h" />
     <ClInclude Include="Assembler Program\AssemblerLine.h" />
     <ClInclude Include="Assembler Program\CompiledProgram.h" />
     <ClInclude Include="Assembler Program\Compiler.h" />
@@ -109,15 +108,12 @@
     <ClInclude Include="Assembler Program\PerformAssemblerCommand.h" />
     <ClInclude Include="Assembler Program\ProgramRunning.h" />
     <ClInclude Include="Assembler Program\StringUtils.h" />
-    <ClInclude Include="CommandDispatcher.h" />
-    <ClInclude Include="CommandInfo.h" />
     <ClInclude Include="Computer Logic Elements\Computer.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicBuffer.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicElement.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicElementType.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicINTReg.h" />
     <ClInclude Include="Computer Logic Elements\ComputerLogicMemory.h" />
-    <ClInclude Include="ICommand.h" />
     <ClInclude Include="Log.h" />
     <ClInclude Include="Observer\NotificationsDispatcher.h" />
     <ClInclude Include="Observer\Observer.h" />

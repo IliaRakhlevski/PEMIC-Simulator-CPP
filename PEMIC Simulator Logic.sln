@@ -5,6 +5,8 @@ VisualStudioVersion = 14.0.23107.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PEMIC Simulator Logic", "PEMIC Simulator Logic.vcxproj", "{C09154B4-7D5F-4F0E-81F2-F77E3358AE28}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PEMIC Tests", "tests\PEMIC Tests.vcxproj", "{5B0E6E0C-3D0B-4C57-9A1E-6C1E2A7F4D31}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x86 = Debug|x86
@@ -15,6 +17,10 @@ Global
 		{C09154B4-7D5F-4F0E-81F2-F77E3358AE28}.Debug|x86.Build.0 = Debug|Win32
 		{C09154B4-7D5F-4F0E-81F2-F77E3358AE28}.Release|x86.ActiveCfg = Release|Win32
 		{C09154B4-7D5F-4F0E-81F2-F77E3358AE28}.Release|x86.Build.0 = Release|Win32
+		{5B0E6E0C-3D0B-4C57-9A1E-6C1E2A7F4D31}.Debug|x86.ActiveCfg = Debug|Win32
+		{5B0E6E0C-3D0B-4C57-9A1E-6C1E2A7F4D31}.Debug|x86.Build.0 = Debug|Win32
+		{5B0E6E0C-3D0B-4C57-9A1E-6C1E2A7F4D31}.Release|x86.ActiveCfg = Release|Win32
+		{5B0E6E0C-3D0B-4C57-9A1E-6C1E2A7F4D31}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

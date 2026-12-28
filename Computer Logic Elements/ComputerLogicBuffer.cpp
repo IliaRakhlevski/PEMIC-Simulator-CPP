@@ -2,7 +2,7 @@
 
 
 
-ComputerLogicBuffer::ComputerLogicBuffer(int type, size_t size, char* name, int id) :
+ComputerLogicBuffer::ComputerLogicBuffer(int type, size_t size, const char* name, int id) :
   ComputerLogicElement(type, name, id), bufferSize(size), value(nullptr)
 {
 }

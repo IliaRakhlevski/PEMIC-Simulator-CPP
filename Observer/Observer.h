@@ -2,6 +2,7 @@
 #include "ObserverParams.h"
 #include <string>
 #include <iostream>
+#include <algorithm>
 #include <list>
 using namespace std;
 
@@ -43,7 +44,7 @@ public:
 
   void notifyObservers(ObserverParams *params)
   {
-    for each(Observer *obs in observers)
+    for (Observer *obs : observers)
       obs->update(params);
   }
 

@@ -2,8 +2,8 @@
 #include "ComputerLogicMemory.h"
 #include "ComputerLogicBuffer.h"
 #include "ComputerLogicINTReg.h"
-#include "..\Utils.h"
-#include "..\Observer\NotificationsDispatcher.h"
+#include "../Utils.h"
+#include "../Observer/NotificationsDispatcher.h"
 
 
 #define MEMORY_SIZE       32768

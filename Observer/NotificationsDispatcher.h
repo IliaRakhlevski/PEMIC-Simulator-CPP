@@ -1,7 +1,6 @@
 #pragma once
 #include <iostream>
-#include "..\CommandInfo.h"
-#include "..\Computer Logic Elements\ComputerLogicBuffer.h"
+#include "../Computer Logic Elements/ComputerLogicBuffer.h"
 #include "ObserverParams.h"
 
 

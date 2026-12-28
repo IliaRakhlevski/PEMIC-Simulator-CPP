@@ -4,7 +4,7 @@
 
 void CompiledProgram::Clear()
 {
-  for each(auto line in compiledProgram)
+  for (auto line : compiledProgram)
     delete line;
 
   compiledProgram.clear();

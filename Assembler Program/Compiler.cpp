@@ -1,4 +1,5 @@
 #include "Compiler.h"
+#include <cstdlib>
 
 
 PerformAssemblerCommand* Compiler::getCommandPerformFunc(int comm)
@@ -135,7 +136,7 @@ vector<AssemblerLine*> Compiler::CompileProgram(string program)
   StringUtils::split(lines, program, delimiterChars, false);
   vector<string> as_lines;
   
-  for each (string s in lines)
+  for (string s : lines)
   {
     // check if all the charackters in string are spaces or 
     // this line is comment (comments start with ';')
@@ -192,11 +193,11 @@ vector<AssemblerLine*> Compiler::CompileProgram(string program)
 
       if (al == NULL || al->getLineType() == ASSEMBER_UNKNOWN) // compilation error
       {
-        char c_er[100];
+        string c_er;
         if (numErrors == 0)
           compiled_program.clear();
        
-        sprintf_s(c_er,"Error, line '%s': %s \n", as_lines[i].c_str(), error.c_str());
+        c_er = "Error, line '" + as_lines[i] + "': " + error + " \n";
         allErrors.push_back(c_er);
         numErrors++;
       }

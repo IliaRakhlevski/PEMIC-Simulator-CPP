@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include "..\Observer\Observer.h"
+#include "../Observer/Observer.h"
 
 class CurrentOperationString : public Notifier
 {

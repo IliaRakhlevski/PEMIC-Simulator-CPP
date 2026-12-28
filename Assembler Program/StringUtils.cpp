@@ -1,4 +1,6 @@
 #include "StringUtils.h"
+#include <cctype>
+#include <cstdlib>
 
 
 

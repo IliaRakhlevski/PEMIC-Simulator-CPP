@@ -1,8 +1,7 @@
 #pragma once
 #include "CurrentOperationString.h"
 #include "CompiledProgram.h"
-#include "..\Computer Logic Elements\Computer.h"
-#include <Windows.h>
+#include "../Computer Logic Elements/Computer.h"
 
 
 class ProgramRunning

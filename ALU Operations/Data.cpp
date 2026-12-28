@@ -2,7 +2,7 @@
 #include <math.h>
 
 
-Data::Data(byte length, bool _unsigned)
+Data::Data(uint8_t length, bool _unsigned)
 {
 	IfUnsigned = _unsigned;	
 	bits.resize(length);
@@ -42,7 +42,7 @@ void Data::SetNumber(int num)
 }
 
 // return bits - binary presentation of number 
-vector<byte>& Data::GetBits()
+vector<uint8_t>& Data::GetBits()
 {
 	return bits;
 }
@@ -133,7 +133,7 @@ void Data::GetBitsFromNumber()
 	int i = 0;
 	while (true)
 	{
-		bits[i] = (byte)(num % 2);
+		bits[i] = (uint8_t)(num % 2);
 		num = num / 2;
 		i++;
 		if (num == 0) break;

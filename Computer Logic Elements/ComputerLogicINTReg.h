@@ -10,8 +10,8 @@ class ComputerLogicINTReg : public ComputerLogicElement
 public:
 
   bool isAllElementsFalse();
-  int ComputerLogicINTReg::GetMinOneBit(); 
-  ComputerLogicINTReg(int type, size_t size, char* name, int id);
+  int GetMinOneBit(); 
+  ComputerLogicINTReg(int type, size_t size, const char* name, int id);
   virtual ~ComputerLogicINTReg();
   void clearValue();
   void setValue(int ind, bool val, bool notif = true);

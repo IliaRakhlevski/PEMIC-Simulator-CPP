@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="590" viewBox="0 0 1120 590" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1120" height="590" fill="#f8fafc"/>
+<rect x="20" y="20" width="300" height="95" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+<text x="36" y="50" font-size="17" fill="#7c2d12" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">main()</text>
+<text x="36" y="74" font-size="14" fill="#475569">holds the program text, connects</text>
+<text x="36" y="94" font-size="14" fill="#475569">the parts and starts the run</text>
+<rect x="410" y="20" width="300" height="95" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="426" y="50" font-size="17" fill="#4c1d95" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">Compiler</text>
+<text x="426" y="74" font-size="14" fill="#475569">checks the text, creates</text>
+<text x="426" y="94" font-size="14" fill="#475569">commands and data</text>
+<rect x="800" y="20" width="300" height="95" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="816" y="50" font-size="17" fill="#4c1d95" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">CompiledProgram</text>
+<text x="816" y="74" font-size="14" fill="#475569">start address, program lines</text>
+<text x="816" y="94" font-size="14" fill="#475569">and the list of errors</text>
+<rect x="20" y="190" width="300" height="95" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
+<text x="36" y="220" font-size="17" fill="#164e63" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">ProgramRunning</text>
+<text x="36" y="244" font-size="14" fill="#475569">loads the program into memory,</text>
+<text x="36" y="264" font-size="14" fill="#475569">repeats fetch and execute</text>
+<rect x="410" y="190" width="300" height="95" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
+<text x="426" y="220" font-size="17" fill="#164e63" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">PerformAssemblerCommand</text>
+<text x="426" y="244" font-size="14" fill="#475569">the instructions and the</text>
+<text x="426" y="264" font-size="14" fill="#475569">micro-operations they are made of</text>
+<rect x="800" y="190" width="300" height="95" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="816" y="220" font-size="17" fill="#1e3a8a" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">DataOperation</text>
+<text x="816" y="244" font-size="14" fill="#475569">ALU: calculates the result bit</text>
+<text x="816" y="264" font-size="14" fill="#475569">by bit, and the flags</text>
+<rect x="410" y="360" width="300" height="95" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="426" y="390" font-size="17" fill="#1e3a8a" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">Computer</text>
+<text x="426" y="414" font-size="14" fill="#475569">registers, flags, buses, ports</text>
+<text x="426" y="434" font-size="14" fill="#475569">and memory</text>
+<rect x="20" y="360" width="300" height="95" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+<text x="36" y="390" font-size="17" fill="#14532d" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">NotificationsDispatcher</text>
+<text x="36" y="414" font-size="14" fill="#475569">the Observer: receives messages</text>
+<text x="36" y="434" font-size="14" fill="#475569">and changes of elements</text>
+<rect x="800" y="360" width="300" height="95" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
+<text x="816" y="390" font-size="17" fill="#1e293b" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">Log</text>
+<text x="816" y="414" font-size="14" fill="#475569">writes the same messages</text>
+<text x="816" y="434" font-size="14" fill="#475569">to Log.txt</text>
+<rect x="20" y="505" width="300" height="65" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
+<text x="36" y="535" font-size="17" fill="#1e293b" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">console</text>
+<text x="36" y="559" font-size="14" fill="#475569">one line per micro-operation</text>
+<polyline points="320,55 407,55" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="363" y="46" font-size="13" fill="#475569" text-anchor="middle">text</text>
+<polyline points="710,67 797,67" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="753" y="58" font-size="13" fill="#475569" text-anchor="middle">creates</text>
+<polyline points="170,115 170,187" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="180" y="155" font-size="13" fill="#475569">Run()</text>
+<polyline points="950,115 950,152 260,152 260,187" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="600" y="145" font-size="13" fill="#475569" text-anchor="middle">program lines</text>
+<polyline points="320,237 407,237" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="363" y="228" font-size="13" fill="#475569" text-anchor="middle">each step</text>
+<polyline points="710,237 797,237" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="753" y="228" font-size="13" fill="#475569" text-anchor="middle">A, MBR</text>
+<polyline points="797,262 713,262" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="753" y="280" font-size="13" fill="#475569" text-anchor="middle">result, flags</text>
+<polyline points="560,285 560,357" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)" marker-start="url(#d)"/>
+<text x="570" y="326" font-size="13" fill="#475569">getValue / setValue</text>
+<polyline points="440,285 440,325 250,325 250,357" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="345" y="318" font-size="13" fill="#475569" text-anchor="middle">messages</text>
+<polyline points="410,407 323,407" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="365" y="398" font-size="13" fill="#475569" text-anchor="middle">changes</text>
+<polyline points="690,285 690,325 950,325 950,357" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="820" y="318" font-size="13" fill="#475569" text-anchor="middle">messages</text>
+<polyline points="170,455 170,502" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+</svg>
