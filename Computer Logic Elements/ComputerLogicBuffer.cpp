@@ -3,17 +3,15 @@
 
 
 ComputerLogicBuffer::ComputerLogicBuffer(const Notifier &notifier, int type, size_t size, const char* name, int id) :
-  ComputerLogicElement(notifier, type, name, id), bufferSize(size), value(nullptr)
+  ComputerLogicElement(notifier, type, name, id), bufferSize(size)
 {
 }
 
 
 Assembler* ComputerLogicBuffer::getValue() const
 {
-  return value->getValue();
+  return value.get();
 }
-
-
 
 
 string ComputerLogicBuffer::getValueText() const
@@ -22,12 +20,11 @@ string ComputerLogicBuffer::getValueText() const
 }
 
 
-void ComputerLogicBuffer::setValue(Assembler *new_value)
+void ComputerLogicBuffer::setValue(const Assembler *new_value)
 {
-  if (new_value == NULL)
+  if (new_value == nullptr)
     return;
 
-  delete value;
   value = new_value->copyValue();
 
   notifyChanged();
@@ -38,15 +35,14 @@ void ComputerLogicBuffer::clearValue()
 {
 	if (value == nullptr)
 	{
-		value = new AssemblerData(0); // first value of a new element, not a change
+		value = make_unique<AssemblerData>(0); // first value of a new element, not a change
 		return;
 	}
 
-	if (value->getType() == ASSEMBER_DATA && ((AssemblerData *)value)->getNumber() == 0) // already clear
+	if (value->getType() == ASSEMBER_DATA && ((AssemblerData *)value.get())->getNumber() == 0) // already clear
 		return;
 
-	delete value;
-	value = new AssemblerData(0);
+	value = make_unique<AssemblerData>(0);
 	notifyChanged();
 }
 
@@ -70,10 +66,3 @@ void ComputerLogicBuffer::printElement() const
   cout << "Buffer: ";
   cout << endl << endl;
 }
-
-
-ComputerLogicBuffer::~ComputerLogicBuffer()
-{
-  delete value;
-}
-

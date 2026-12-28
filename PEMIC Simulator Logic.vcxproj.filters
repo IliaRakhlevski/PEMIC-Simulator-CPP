@@ -72,9 +72,6 @@
     <ClCompile Include="Assembler Program\AssemblerLine.cpp">
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>
-    <ClCompile Include="Assembler Program\CompiledProgram.cpp">
-      <Filter>Source Files\Assembler Program</Filter>
-    </ClCompile>
     <ClCompile Include="Assembler Program\Compiler.cpp">
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>

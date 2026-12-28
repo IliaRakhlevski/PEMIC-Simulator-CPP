@@ -80,7 +80,6 @@
     <ClCompile Include="ALU Operations\Data.cpp" />
     <ClCompile Include="ALU Operations\DataOperation.cpp" />
     <ClCompile Include="Assembler Program\AssemblerLine.cpp" />
-    <ClCompile Include="Assembler Program\CompiledProgram.cpp" />
     <ClCompile Include="Assembler Program\Compiler.cpp" />
     <ClCompile Include="Assembler Program\InstructionTable.cpp" />
     <ClCompile Include="Assembler Program\PerformAssemblerCommand.cpp" />

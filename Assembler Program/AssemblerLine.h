@@ -1,6 +1,7 @@
 #pragma once
 #include "PerformAssemblerCommand.h"
 #include "../Log.h"
+#include <memory>
 
 
 enum _TypeOfAssemblerLine_
@@ -49,17 +50,15 @@ class Assembler
 {
   int type;                             // type of the assembler line
   string commandString;                 // command string
-  int commandType;                      // command type
+  int commandType = 0;                  // command type
 
 public:
 
   Assembler(int _type) : type(_type) {}
-  Assembler(const Assembler& obj) : type(obj.type), commandString(obj.commandString), commandType(obj.commandType) {};
   int getType() const;
-  virtual Assembler* getValue() { return nullptr; }
-  virtual Assembler* copyValue() { return nullptr; }
+  virtual unique_ptr<Assembler> copyValue() const = 0;
   virtual string toString() const { return commandString; }   // the text of a command, the digits of a number
-  virtual ~Assembler() {}
+  virtual ~Assembler() = default;
   void setCommandString(string command) { commandString = command; }
   string getCommandString() { return commandString; }
   void setCommandType(int _commandType) { commandType = _commandType; }
@@ -72,21 +71,16 @@ class AssemblerCommand : public Assembler
   int assemblerCommand;                           // type of assembler command
   int addressingParam;                            // first (optional) parameter
   size_t addressParam;                            // second parameter - address
-  PerformAssemblerCommand *performCommand;        // object that executes the command
-  
+  shared_ptr<PerformAssemblerCommand> performCommand;   // executes the command, common to all LDA, all ADD...
 
 public:
 
-  AssemblerCommand(int command, int addressing, size_t address, PerformAssemblerCommand *perform);
-  AssemblerCommand(const AssemblerCommand& obj);
-  AssemblerCommand& operator=(const AssemblerCommand& obj);
+  AssemblerCommand(int command, int addressing, size_t address, shared_ptr<PerformAssemblerCommand> perform);
   int getAssemblerCommand() const;
   int getAddressingParam() const;
   size_t getAddressParam() const;
-  Assembler* getValue();
-  Assembler* copyValue();
+  unique_ptr<Assembler> copyValue() const override;
   void PerformCommand();
-  virtual ~AssemblerCommand();
 };
 
 
@@ -97,30 +91,23 @@ class AssemblerData : public Assembler
 public:
 
   AssemblerData(int number);
-  AssemblerData(const AssemblerData& obj);
-  AssemblerData& operator=(const AssemblerData& obj);
   int getNumber() const;
   string toString() const override { return to_string(numberData); }
-  Assembler* getValue();
-  Assembler* copyValue();
-  virtual ~AssemblerData() {}
+  unique_ptr<Assembler> copyValue() const override;
 };
 
 
 class AssemblerLine
 {
   size_t lineLocation;            // location (address) of the command (data) in memory, if it is found there
-  Assembler* assemblerParam;
+  unique_ptr<Assembler> assemblerParam;
 
 public:
 
-  AssemblerLine(size_t location, Assembler* assembler);
-  AssemblerLine(const AssemblerLine& obj);
-  AssemblerLine& operator=(const AssemblerLine& obj);
+  AssemblerLine(size_t location, unique_ptr<Assembler> assembler);
   size_t getLineLocation() const;
   void setLineLocation(size_t location);
   int getLineType() { return assemblerParam->getType(); }
-  Assembler* getAssembler() { return assemblerParam; }
-  virtual ~AssemblerLine();
+  Assembler* getAssembler() { return assemblerParam.get(); }
 };
 

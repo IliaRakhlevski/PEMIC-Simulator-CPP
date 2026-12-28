@@ -29,45 +29,65 @@ enum { REG_A, REG_MBR, REG_RES, REG_PC, REG_X, REG_MAR, REG_ICODE, REG_SW, REG_I
 
 class Computer
 {
-  static Computer *m_Instance;
-
   Notifier m_Notifier;   // the observers of the whole machine
 
-  Computer();
-  Computer(Computer&);
-  ~Computer();
+  Computer() = default;
 
 public:
 
+  Computer(const Computer&) = delete;
+  Computer& operator=(const Computer&) = delete;
+
   /* computer logic element */
   // memory
-  ComputerLogicMemory *m_Memory;
+  ComputerLogicMemory m_Memory{ m_Notifier, MEMORY_SIZE, "Memory", MEMORY_ID };
 
   // registers
-  ComputerLogicBuffer *m_RegA, *m_RegMBR, *m_RegPC, *m_RegX, *m_RegMAR, *m_RegICODE, *m_RegIR,
-    *m_RegE, *m_RegF, *m_RegM, *m_RegZ, *m_RegO, *m_RegS, *m_RegC,
-    *m_RegRES, *m_RegSW;
+  ComputerLogicBuffer m_RegA{ m_Notifier, REGISTER, DATA_REG_SIZE, "Register A", REG_A };
+  ComputerLogicBuffer m_RegMBR{ m_Notifier, REGISTER, DATA_REG_SIZE, "Register MBR", REG_MBR };
+  ComputerLogicBuffer m_RegPC{ m_Notifier, REGISTER, ADDRESS_REG_SIZE, "Register PC", REG_PC };
+  ComputerLogicBuffer m_RegX{ m_Notifier, REGISTER, ADDRESS_REG_SIZE, "Register X", REG_X };
+  ComputerLogicBuffer m_RegMAR{ m_Notifier, REGISTER, ADDRESS_REG_SIZE, "Register MAR", REG_MAR };
+  ComputerLogicBuffer m_RegICODE{ m_Notifier, REGISTER, ICODE_REG_SIZE, "Register ICODE", REG_ICODE };
+  ComputerLogicBuffer m_RegIR{ m_Notifier, REGISTER, DATA_REG_SIZE, "Register IR", REG_IR };
+  ComputerLogicBuffer m_RegE{ m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag E", REG_E };
+  ComputerLogicBuffer m_RegF{ m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag F", REG_F };
+  ComputerLogicBuffer m_RegM{ m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag M", REG_M };
+  ComputerLogicBuffer m_RegZ{ m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag Z", REG_Z };
+  ComputerLogicBuffer m_RegO{ m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag O", REG_O };
+  ComputerLogicBuffer m_RegS{ m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag S", REG_S };
+  ComputerLogicBuffer m_RegC{ m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag C", REG_C };
+  ComputerLogicBuffer m_RegRES{ m_Notifier, REGISTER, DATA_REG_SIZE, "Register RES", REG_RES };
+  ComputerLogicBuffer m_RegSW{ m_Notifier, REGISTER, SW_REG_SIZE, "Register SW", REG_SW };
 
   // INT register
-  ComputerLogicINTReg *m_RegINT;
+  ComputerLogicINTReg m_RegINT{ m_Notifier, REGISTER, INT_REG_SIZE, "Register INT", REG_INT };
 
   // Busses to memory 
-  ComputerLogicBuffer *m_BusMEM_RW, *m_BusMEM_Data, *m_BusMEM_Add;
+  ComputerLogicBuffer m_BusMEM_RW{ m_Notifier, BUS, FLAG_REG_SIZE, "Memory Bus RW", BUS_MEM_RW };
+  ComputerLogicBuffer m_BusMEM_Data{ m_Notifier, BUS, DATA_REG_SIZE, "Memory Bus Data", BUS_MEM_DATA };
+  ComputerLogicBuffer m_BusMEM_Add{ m_Notifier, BUS, ADDRESS_REG_SIZE, "Memory Bus Add", BUS_MEM_ADD };
 
   // Busses to I/O 
-  ComputerLogicBuffer *m_BusIO_RW, *m_BusIO_Data, *m_BusIO_Add;
+  ComputerLogicBuffer m_BusIO_RW{ m_Notifier, BUS, FLAG_REG_SIZE, "IO Bus RW", BUS_IO_RW };
+  ComputerLogicBuffer m_BusIO_Data{ m_Notifier, BUS, DATA_REG_SIZE, "IO Bus Data", BUS_IO_DATA };
+  ComputerLogicBuffer m_BusIO_Add{ m_Notifier, BUS, ADDRESS_REG_SIZE, "IO Bus Add", BUS_IO_ADD };
 
   // I/O ports
-  ComputerLogicBuffer *m_Port0, *m_Port1, *m_Port2, *m_Port3;
+  ComputerLogicBuffer m_Port0{ m_Notifier, PORT, PORT_VALUE_SIZE, "Port 0", PORT0 };
+  ComputerLogicBuffer m_Port1{ m_Notifier, PORT, PORT_VALUE_SIZE, "Port 1", PORT1 };
+  ComputerLogicBuffer m_Port2{ m_Notifier, PORT, PORT_VALUE_SIZE, "Port 2", PORT2 };
+  ComputerLogicBuffer m_Port3{ m_Notifier, PORT, PORT_VALUE_SIZE, "Port 3", PORT3 };
 
   // ALU registers
-  ComputerLogicBuffer *m_ALURegA, *m_ALURegMBR, *m_ALURegRes;
+  ComputerLogicBuffer m_ALURegA{ m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register A", ALU_REG_A };
+  ComputerLogicBuffer m_ALURegMBR{ m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register MBR", ALU_REG_MBR };
+  ComputerLogicBuffer m_ALURegRes{ m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register Result", ALU_REG_RES };
 
   static Computer* instance()
   {
-    if (!m_Instance)
-      m_Instance = new Computer;
-    return m_Instance;
+    static Computer computer;
+    return &computer;
   }
 
   void resetAll();

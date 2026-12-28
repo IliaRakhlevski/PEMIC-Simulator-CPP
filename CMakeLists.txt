@@ -24,7 +24,6 @@ add_library(pemic_core STATIC
     "ALU Operations/Data.cpp"
     "ALU Operations/DataOperation.cpp"
     "Assembler Program/AssemblerLine.cpp"
-    "Assembler Program/CompiledProgram.cpp"
     "Assembler Program/Compiler.cpp"
     "Assembler Program/InstructionTable.cpp"
     "Assembler Program/PerformAssemblerCommand.cpp"
@@ -50,6 +49,7 @@ enable_testing()
 add_executable(pemic_tests
     tests/main.cpp
     tests/test_reference.cpp
+    tests/test_running.cpp
     tests/test_word.cpp
 )
 target_link_libraries(pemic_tests PRIVATE pemic_core)

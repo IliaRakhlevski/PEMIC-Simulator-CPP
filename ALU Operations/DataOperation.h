@@ -5,8 +5,7 @@
 class DataOperation
 {
 	int mbr, a, min, max;			 // values in MBR and A registers
-	Data *Result, *d_mbr, *d_a;          // result of operation
-	
+	Data Result;                     // result of operation
 
 public:
 
@@ -20,7 +19,6 @@ public:
 	void operationADD();
 	void operationSUB();
 
-	Data* getResult() { return Result; }
-	virtual ~DataOperation();
+	Data& getResult() { return Result; }
 };
 

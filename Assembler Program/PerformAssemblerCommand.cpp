@@ -40,49 +40,49 @@ void PerformAssemblerCommand::SetNumber(const string &text, const Elements &from
 
 void PerformAssemblerCommand::SetPC(int val, const Elements &from)
 {
-  SetNumber("Set value " + to_string(val) + " to register PC", from, *Computer::instance()->m_RegPC, val);
+  SetNumber("Set value " + to_string(val) + " to register PC", from, Computer::instance()->m_RegPC, val);
 }
 
 
 void PerformAssemblerCommand::SetE(int val)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'E'", {}, *Computer::instance()->m_RegE, val);
+  SetNumber("Set value " + to_string(val) + " in register 'E'", {}, Computer::instance()->m_RegE, val);
 }
 
 
 void PerformAssemblerCommand::SetF(int val)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'F'", {}, *Computer::instance()->m_RegF, val);
+  SetNumber("Set value " + to_string(val) + " in register 'F'", {}, Computer::instance()->m_RegF, val);
 }
 
 
 void PerformAssemblerCommand::SetZ(int val)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'Z'", {}, *Computer::instance()->m_RegZ, val);
+  SetNumber("Set value " + to_string(val) + " in register 'Z'", {}, Computer::instance()->m_RegZ, val);
 }
 
 
 void PerformAssemblerCommand::SetS(int val)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'S'", {}, *Computer::instance()->m_RegS, val);
+  SetNumber("Set value " + to_string(val) + " in register 'S'", {}, Computer::instance()->m_RegS, val);
 }
 
 
 void PerformAssemblerCommand::SetC(int val)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'C'", {}, *Computer::instance()->m_RegC, val);
+  SetNumber("Set value " + to_string(val) + " in register 'C'", {}, Computer::instance()->m_RegC, val);
 }
 
 
 void PerformAssemblerCommand::SetO(int val)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'O'", {}, *Computer::instance()->m_RegO, val);
+  SetNumber("Set value " + to_string(val) + " in register 'O'", {}, Computer::instance()->m_RegO, val);
 }
 
 
 void PerformAssemblerCommand::SetM(int val)
 {
-  SetNumber("Set value " + to_string(val) + " in register 'M'", {}, *Computer::instance()->m_RegM, val);
+  SetNumber("Set value " + to_string(val) + " in register 'M'", {}, Computer::instance()->m_RegM, val);
 }
 
 
@@ -94,16 +94,16 @@ void PerformAssemblerCommand::SetMAR()
   if (currentCommand->getAddressingParam() == DIRECT_ADDRESSING)
   {
     SetNumber("Direct addressing mode: Set value IR[AD] = " + to_string(address) + " in register 'MAR'",
-      { computer.m_RegIR }, *computer.m_RegMAR, address);
+      { &computer.m_RegIR }, computer.m_RegMAR, address);
   }
   else
   {
-    int x = ((AssemblerData *)computer.m_RegX->getValue())->getNumber();
+    int x = ((AssemblerData *)computer.m_RegX.getValue())->getNumber();
     int mar_address = address + x;
 
     SetNumber("Indirect addressing mode: 'X' = " + to_string(x) + ", IR[AD] = " + to_string(address) +
       ", Set value " + to_string(x) + " + " + to_string(address) + " = " + to_string(mar_address) + " in register 'MAR'",
-      { computer.m_RegX, computer.m_RegIR }, *computer.m_RegMAR, mar_address);
+      { &computer.m_RegX, &computer.m_RegIR }, computer.m_RegMAR, mar_address);
   }
 }
 
@@ -114,12 +114,12 @@ void PerformAssemblerCommand::SetRWandAddressBus(int value)
 {
   Computer &computer = *Computer::instance();
 
-  CopyValue("Copy value " + computer.m_RegMAR->getValueText() + " from register 'MAR' to memory address bus",
-    *computer.m_RegMAR, *computer.m_BusMEM_Add);
+  CopyValue("Copy value " + computer.m_RegMAR.getValueText() + " from register 'MAR' to memory address bus",
+    computer.m_RegMAR, computer.m_BusMEM_Add);
 
   // set read '1' ('0' write) flag to read/write bus
   SetNumber(value == 1 ? "Set '1' (read) to memory read/write bus" : "Set '0' (write) to memory read/write bus",
-    {}, *computer.m_BusMEM_RW, value);
+    {}, computer.m_BusMEM_RW, value);
 }
 
 
@@ -129,29 +129,29 @@ void PerformAssemblerCommand::MoveCommandFromMemToIR()
 
   SetCurrentOperString("    ", "Copy assembly command from memory to register 'IR'");
 
-  CopyValue("Copy value " + computer.m_RegPC->getValueText() + " from register 'PC' to register 'MAR'",
-    *computer.m_RegPC, *computer.m_RegMAR);
+  CopyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MAR'",
+    computer.m_RegPC, computer.m_RegMAR);
 
   SetRWandAddressBus(1);
 
   // set command from memory to data bus
-  int addr = ((AssemblerData *)computer.m_BusMEM_Add->getValue())->getNumber();
-  const ComputerLogicBuffer &cell = computer.m_Memory->getCell(addr);
+  int addr = ((AssemblerData *)computer.m_BusMEM_Add.getValue())->getNumber();
+  const ComputerLogicBuffer &cell = computer.m_Memory.getCell(addr);
   CopyValue("Copy command '" + cell.getValueText() + "' from memory to memory data bus",
-    cell, *computer.m_BusMEM_Data);
+    cell, computer.m_BusMEM_Data);
 
   // set command from memory data bus to MBR
-  CopyValue("Copy command '" + computer.m_BusMEM_Data->getValueText() + "' from memory data bus to register 'MBR'",
-    *computer.m_BusMEM_Data, *computer.m_RegMBR);
+  CopyValue("Copy command '" + computer.m_BusMEM_Data.getValueText() + "' from memory data bus to register 'MBR'",
+    computer.m_BusMEM_Data, computer.m_RegMBR);
 
   // increment PC value
-  int pc_val = ((AssemblerData *)computer.m_RegPC->getValue())->getNumber();
+  int pc_val = ((AssemblerData *)computer.m_RegPC.getValue())->getNumber();
   SetCurrentOperString("        ", "Increment value of register 'PC'");
   SetPC(++pc_val);
 
   // set command to IR
-  CopyValue("Copy command '" + computer.m_RegMBR->getValueText() + "' from register 'MBR' to register 'IR'",
-    *computer.m_RegMBR, *computer.m_RegIR);
+  CopyValue("Copy command '" + computer.m_RegMBR.getValueText() + "' from register 'MBR' to register 'IR'",
+    computer.m_RegMBR, computer.m_RegIR);
 
   SetE(1);
   SetF(0);
@@ -165,8 +165,8 @@ void PerformAssemblerCommand::ExecuteAssemblyLine()
   currentCommand->PerformCommand();
 
   SetE(0);
-  if (((AssemblerData *)Computer::instance()->m_RegM->getValue())->getNumber() == 1 ||
-      Computer::instance()->m_RegINT->isAllElementsFalse())   
+  if (((AssemblerData *)Computer::instance()->m_RegM.getValue())->getNumber() == 1 ||
+      Computer::instance()->m_RegINT.isAllElementsFalse())   
   SetF(1);
   SetCurrentOperString("    ", "End of command execution");
 
@@ -177,7 +177,7 @@ void PerformAssemblerCommand::ExecuteAssemblyLine()
 
 void PerformAssemblerCommand::Set256ToMAR()
 {
-  SetNumber("Set value 256 to register MAR", {}, *Computer::instance()->m_RegMAR, 256);
+  SetNumber("Set value 256 to register MAR", {}, Computer::instance()->m_RegMAR, 256);
 }
 
 
@@ -187,15 +187,15 @@ void PerformAssemblerCommand::MoveDataFromMBRToMem()
 
   SetRWandAddressBus(0);
 
-  CopyValue("Copy value " + computer.m_RegMBR->getValueText() + " from register 'MBR' to memory data bus",
-    *computer.m_RegMBR, *computer.m_BusMEM_Data);
+  CopyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to memory data bus",
+    computer.m_RegMBR, computer.m_BusMEM_Data);
 
-  int addr = ((AssemblerData *)computer.m_BusMEM_Add->getValue())->getNumber();
-  AnnounceTransfer("Copy value " + computer.m_BusMEM_Data->getValueText() + " from memory data bus to memory",
-    { computer.m_BusMEM_Data }, computer.m_Memory->getCell(addr));
+  int addr = ((AssemblerData *)computer.m_BusMEM_Add.getValue())->getNumber();
+  AnnounceTransfer("Copy value " + computer.m_BusMEM_Data.getValueText() + " from memory data bus to memory",
+    { &computer.m_BusMEM_Data }, computer.m_Memory.getCell(addr));
 
-  AssemblerData data(((AssemblerData *)computer.m_BusMEM_Data->getValue())->getNumber());
-  computer.m_Memory->setCellValue(addr, &data, ASSEMBER_DATA);
+  AssemblerData data(((AssemblerData *)computer.m_BusMEM_Data.getValue())->getNumber());
+  computer.m_Memory.setCellValue(addr, &data, ASSEMBER_DATA);
 }
 
 
@@ -206,8 +206,8 @@ void PerformAssemblerCommand::MoveDataFromMemToMBR()
   SetRWandAddressBus(1);
 
   // set command from memory to data bus
-  int addr = ((AssemblerData *)computer.m_BusMEM_Add->getValue())->getNumber();
-  const ComputerLogicBuffer &cell = computer.m_Memory->getCell(addr);
+  int addr = ((AssemblerData *)computer.m_BusMEM_Add.getValue())->getNumber();
+  const ComputerLogicBuffer &cell = computer.m_Memory.getCell(addr);
 
   if (cell.getValue()->getType() == ASSEMBER_COMMAND)
   {
@@ -217,11 +217,11 @@ void PerformAssemblerCommand::MoveDataFromMemToMBR()
   }
 
   CopyValue("Copy value " + cell.getValueText() + " from memory to memory data bus",
-    cell, *computer.m_BusMEM_Data);
+    cell, computer.m_BusMEM_Data);
 
   // set data from memory data bus to MBR
-  CopyValue("Copy value " + computer.m_BusMEM_Data->getValueText() + " from memory data bus to register 'MBR'",
-    *computer.m_BusMEM_Data, *computer.m_RegMBR);
+  CopyValue("Copy value " + computer.m_BusMEM_Data.getValueText() + " from memory data bus to register 'MBR'",
+    computer.m_BusMEM_Data, computer.m_RegMBR);
 }
 
 
@@ -233,28 +233,28 @@ void PerformAssemblerCommand::PerformInt()
 
   Set256ToMAR();
 
-  CopyValue("Copy value " + computer.m_RegPC->getValueText() + " from register 'PC' to register 'MBR'",
-    *computer.m_RegPC, *computer.m_RegMBR);
+  CopyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MBR'",
+    computer.m_RegPC, computer.m_RegMBR);
 
   MoveDataFromMBRToMem();
 
   SetM(1);
 
-  computer.m_RegINT->setValue(((AssemblerData *)computer.m_RegICODE->getValue())->getNumber(), false);
+  computer.m_RegINT.setValue(((AssemblerData *)computer.m_RegICODE.getValue())->getNumber(), false);
   
   // Go to interrupt procedure
   SetCurrentOperString("    ", "Go to interrupt procedure");
 
   // Set value of ICODE (index of interrupt) in MAR 
-  CopyValue("Copy value " + computer.m_RegICODE->getValueText() + " from register 'ICODE' to register 'MAR'",
-    *computer.m_RegICODE, *computer.m_RegMAR);
+  CopyValue("Copy value " + computer.m_RegICODE.getValueText() + " from register 'ICODE' to register 'MAR'",
+    computer.m_RegICODE, computer.m_RegMAR);
 
   // move address of interrupt procedure 
   MoveDataFromMemToMBR();
 
   // move interrupt address from MBR to PC
-  CopyValue("Copy value " + computer.m_RegMBR->getValueText() + " from register 'MBR' to register 'PC'",
-    *computer.m_RegMBR, *computer.m_RegPC);
+  CopyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to register 'PC'",
+    computer.m_RegMBR, computer.m_RegPC);
 
   SetF(1);
 
@@ -265,24 +265,24 @@ void PerformAssemblerCommand::PerformInt()
 void PerformAssemblerCommand::MoveDataFromMBRToAluMBR()
 {
   Computer &computer = *Computer::instance();
-  CopyValue("Copy value " + computer.m_RegMBR->getValueText() + " from 'MBR' to register 'ALU MBR' in ALU",
-    *computer.m_RegMBR, *computer.m_ALURegMBR);
+  CopyValue("Copy value " + computer.m_RegMBR.getValueText() + " from 'MBR' to register 'ALU MBR' in ALU",
+    computer.m_RegMBR, computer.m_ALURegMBR);
 }
 
 
 void PerformAssemblerCommand::MoveDataFromAToAluA()
 {
   Computer &computer = *Computer::instance();
-  CopyValue("Copy value " + computer.m_RegA->getValueText() + " from 'A' to register 'ALU A' in ALU",
-    *computer.m_RegA, *computer.m_ALURegA);
+  CopyValue("Copy value " + computer.m_RegA.getValueText() + " from 'A' to register 'ALU A' in ALU",
+    computer.m_RegA, computer.m_ALURegA);
 }
 
 
 void PerformAssemblerCommand::MoveDataFromAluResToA()
 {
   Computer &computer = *Computer::instance();
-  CopyValue("Copy value " + computer.m_ALURegRes->getValueText() + " from register 'ALU RES' to register 'A'",
-    *computer.m_ALURegRes, *computer.m_RegA);
+  CopyValue("Copy value " + computer.m_ALURegRes.getValueText() + " from register 'ALU RES' to register 'A'",
+    computer.m_ALURegRes, computer.m_RegA);
 }
 
 
@@ -312,51 +312,51 @@ void PerformAssemblerCommand::PerformALUOperation(AssemblerCommand *command)
 	// SHL has no operand in memory: MBR still holds the command itself
 	int mbr = 0;
 	if (command->getAssemblerCommand() != SHL)
-		mbr = ((AssemblerData *)Computer::instance()->m_RegMBR->getValue())->getNumber();
+		mbr = ((AssemblerData *)Computer::instance()->m_RegMBR.getValue())->getNumber();
 
-	DataOperation *data_oper = new DataOperation(mbr,
-		((AssemblerData *)Computer::instance()->m_RegA->getValue())->getNumber(),
+	DataOperation data_oper(mbr,
+		((AssemblerData *)Computer::instance()->m_RegA.getValue())->getNumber(),
 		-(int)(pow(2, DATA_REG_SIZE) / 2), (int)(pow(2, DATA_REG_SIZE) / 2) - 1);
 
 	if (command->getAssemblerCommand() == ADD)
 	{
-		data_oper->operationADD();
+		data_oper.operationADD();
 	}
 	else if (command->getAssemblerCommand() == SUB)
 	{
-		data_oper->operationSUB();
+		data_oper.operationSUB();
 	}
 	else if (command->getAssemblerCommand() == AND)
 	{
-		data_oper->operationAND();
+		data_oper.operationAND();
 	}
 	else if (command->getAssemblerCommand() == OR)
 	{
-		data_oper->operationOR();
+		data_oper.operationOR();
 	}
 	else if (command->getAssemblerCommand() == CMP)
 	{
-		data_oper->operationCMP();
+		data_oper.operationCMP();
 	}
 	else if (command->getAssemblerCommand() == SHL)
 	{
-		data_oper->operationSHL();
+		data_oper.operationSHL();
 	}
 
-	data_oper->getResult()->GetNumberFromBits();
+	data_oper.getResult().GetNumberFromBits();
 
 	Computer &computer = *Computer::instance();
-	Elements operands = { computer.m_ALURegA };
+	Elements operands = { &computer.m_ALURegA };
 	if (command->getAssemblerCommand() != SHL)
-		operands.push_back(computer.m_ALURegMBR);
+		operands.push_back(&computer.m_ALURegMBR);
 
 	SetNumber("Performing of '" + command->getCommandString() + "' command",
-		operands, *computer.m_ALURegRes, data_oper->getResult()->GetNumber());
+		operands, computer.m_ALURegRes, data_oper.getResult().GetNumber());
 
-	SetS((int)data_oper->S);
-	SetC((int)data_oper->C);
-	SetZ((int)data_oper->Z);
-	SetO((int)data_oper->O);
+	SetS((int)data_oper.S);
+	SetC((int)data_oper.C);
+	SetZ((int)data_oper.Z);
+	SetO((int)data_oper.O);
 }
 
 
@@ -404,12 +404,12 @@ void PerformAssemblerCommandJE::PerformCommand(AssemblerCommand *command)
 {
 	SetCurrentOperString("    ", "Execute JE command");
 
-	if (((AssemblerData *)Computer::instance()->m_RegZ->getValue())->getNumber() == 1)
+	if (((AssemblerData *)Computer::instance()->m_RegZ.getValue())->getNumber() == 1)
 	{
 		string c;
 		c = "Z = 1: Perform jump to address " + to_string(currentCommand->getAddressParam());
 		SetCurrentOperString("        ", c);
-		SetPC(static_cast<int>(currentCommand->getAddressParam()), { Computer::instance()->m_RegIR });
+		SetPC(static_cast<int>(currentCommand->getAddressParam()), { &Computer::instance()->m_RegIR });
 	}
 	else
 	{
@@ -424,24 +424,24 @@ void PerformAssemblerCommandJG::PerformCommand(AssemblerCommand *command)
 
 	string c;
 
-	if (((AssemblerData *)Computer::instance()->m_RegO->getValue())->getNumber() == ((AssemblerData *)Computer::instance()->m_RegS->getValue())->getNumber()
+	if (((AssemblerData *)Computer::instance()->m_RegO.getValue())->getNumber() == ((AssemblerData *)Computer::instance()->m_RegS.getValue())->getNumber()
 		&&
-		((AssemblerData *)Computer::instance()->m_RegZ->getValue())->getNumber() == 0)
+		((AssemblerData *)Computer::instance()->m_RegZ.getValue())->getNumber() == 0)
 	{
 		c = "O = S and Z = 0: Perform jump to address " + to_string(currentCommand->getAddressParam());
 		SetCurrentOperString("        ", c);
-		SetPC(static_cast<int>(currentCommand->getAddressParam()), { Computer::instance()->m_RegIR });
+		SetPC(static_cast<int>(currentCommand->getAddressParam()), { &Computer::instance()->m_RegIR });
 	}
 	else
 	{
 		string cur_oper_string = "";
 		bool flag = false;
-		if (((AssemblerData *)Computer::instance()->m_RegO->getValue())->getNumber() != ((AssemblerData *)Computer::instance()->m_RegS->getValue())->getNumber())
+		if (((AssemblerData *)Computer::instance()->m_RegO.getValue())->getNumber() != ((AssemblerData *)Computer::instance()->m_RegS.getValue())->getNumber())
 		{
 			cur_oper_string = "O is not equal to Z";
 			flag = true;
 		}
-		if (((AssemblerData *)Computer::instance()->m_RegZ->getValue())->getNumber() == 1)
+		if (((AssemblerData *)Computer::instance()->m_RegZ.getValue())->getNumber() == 1)
 		{
 			if (flag)
 				cur_oper_string += ", ";
@@ -459,24 +459,24 @@ void PerformAssemblerCommandJL::PerformCommand(AssemblerCommand *command)
 
 	string c;
 
-	if (((AssemblerData *)Computer::instance()->m_RegO->getValue())->getNumber() != ((AssemblerData *)Computer::instance()->m_RegS->getValue())->getNumber()
+	if (((AssemblerData *)Computer::instance()->m_RegO.getValue())->getNumber() != ((AssemblerData *)Computer::instance()->m_RegS.getValue())->getNumber()
 		&&
-		((AssemblerData *)Computer::instance()->m_RegZ->getValue())->getNumber() == 0)
+		((AssemblerData *)Computer::instance()->m_RegZ.getValue())->getNumber() == 0)
 	{		
 		c = "O is not equal S and Z = 0: Perform jump to address " + to_string(currentCommand->getAddressParam());
 		SetCurrentOperString("        ", c);
-		SetPC(static_cast<int>(currentCommand->getAddressParam()), { Computer::instance()->m_RegIR });
+		SetPC(static_cast<int>(currentCommand->getAddressParam()), { &Computer::instance()->m_RegIR });
 	}
 	else
 	{
 		string cur_oper_string = "";
 		bool flag = false;
-		if (((AssemblerData *)Computer::instance()->m_RegO->getValue())->getNumber() == ((AssemblerData *)Computer::instance()->m_RegS->getValue())->getNumber())
+		if (((AssemblerData *)Computer::instance()->m_RegO.getValue())->getNumber() == ((AssemblerData *)Computer::instance()->m_RegS.getValue())->getNumber())
 		{			
 			cur_oper_string = "O is equal to Z";
 			flag = true;
 		}
-		if (((AssemblerData *)Computer::instance()->m_RegZ->getValue())->getNumber() == 1)
+		if (((AssemblerData *)Computer::instance()->m_RegZ.getValue())->getNumber() == 1)
 		{
 			if (flag)
 				cur_oper_string += ", ";
@@ -493,7 +493,7 @@ void PerformAssemblerCommandJMP::PerformCommand(AssemblerCommand *command)
 {
 	SetCurrentOperString("    ", "Execute JMP command");
 
-	SetPC(static_cast<int>(currentCommand->getAddressParam()), { Computer::instance()->m_RegIR });
+	SetPC(static_cast<int>(currentCommand->getAddressParam()), { &Computer::instance()->m_RegIR });
 }
 
 void PerformAssemblerCommandLDA::PerformCommand(AssemblerCommand *command)
@@ -504,8 +504,8 @@ void PerformAssemblerCommandLDA::PerformCommand(AssemblerCommand *command)
 
 	// copy value from MBR to A
 	Computer &computer = *Computer::instance();
-	CopyValue("Copy value " + computer.m_RegMBR->getValueText() + " from register 'MBR' to register 'A'",
-		*computer.m_RegMBR, *computer.m_RegA);
+	CopyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to register 'A'",
+		computer.m_RegMBR, computer.m_RegA);
 }
 
 void PerformAssemblerCommandLDX::PerformCommand(AssemblerCommand *command)
@@ -515,14 +515,14 @@ void PerformAssemblerCommandLDX::PerformCommand(AssemblerCommand *command)
 	MoveDataFromMemToMBR();
 
 	// copy value (15 bits) from MBR to X	
-	Data *data = new Data(DATA_REG_SIZE, false);
-	data->SetNumber((int)((AssemblerData *)Computer::instance()->m_RegMBR->getValue())->getNumber());
-	data->ClearBits(16, 23);
-	data->GetNumberFromBits();
-	int val = data->GetNumber();
+	Data data(DATA_REG_SIZE, false);
+	data.SetNumber((int)((AssemblerData *)Computer::instance()->m_RegMBR.getValue())->getNumber());
+	data.ClearBits(16, 23);
+	data.GetNumberFromBits();
+	int val = data.GetNumber();
 
 	SetNumber("Copy value " + to_string(val) + " from register 'MBR' (first 15 bits) to register 'X'",
-		{ Computer::instance()->m_RegMBR }, *Computer::instance()->m_RegX, val);
+		{ &Computer::instance()->m_RegMBR }, Computer::instance()->m_RegX, val);
 }
 
 void PerformAssemblerCommandLDSW::PerformCommand(AssemblerCommand *command)
@@ -544,8 +544,8 @@ void PerformAssemblerCommandSTA::PerformCommand(AssemblerCommand *command)
 	SetMAR();
 
 	Computer &computer = *Computer::instance();
-	CopyValue("Copy value " + computer.m_RegA->getValueText() + " from register 'A' to register 'MBR'",
-		*computer.m_RegA, *computer.m_RegMBR);
+	CopyValue("Copy value " + computer.m_RegA.getValueText() + " from register 'A' to register 'MBR'",
+		computer.m_RegA, computer.m_RegMBR);
 
 	MoveDataFromMBRToMem();
 }

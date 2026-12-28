@@ -1,9 +1,8 @@
 #include "DataOperation.h"
 
 
-DataOperation::DataOperation(int _mbr, int _a, int _min, int _max)
+DataOperation::DataOperation(int _mbr, int _a, int _min, int _max) : Result(24, false)
 {
-	Result = new Data(24, false);
 	mbr = _mbr;
 	a = _a;
 	min = _min;
@@ -14,14 +13,14 @@ DataOperation::DataOperation(int _mbr, int _a, int _min, int _max)
 // SHL operation
 void DataOperation::operationSHL()
 {
-	d_a = new Data(24, false);
-	d_a->SetNumber(a);
-	vector<uint8_t> &res_bits = Result->GetBits();
+	Data d_a(24, false);
+	d_a.SetNumber(a);
+	vector<uint8_t> &res_bits = Result.GetBits();
 	Z = 1;
 
 	for (ushort i = 23; i > 0; i--)
 	{
-		res_bits[i] = (uint8_t)((uint8_t)d_a->GetBits()[i - 1]);
+		res_bits[i] = (uint8_t)((uint8_t)d_a.GetBits()[i - 1]);
 		if (res_bits[i] == 1) Z = 0;
 	}
 	res_bits[0] = 0;
@@ -33,29 +32,27 @@ void DataOperation::operationSHL()
 		O = 0;
 
 	// set carry flag
-	C = d_a->GetBits()[23];
+	C = d_a.GetBits()[23];
 
 	// set sign flag
-	S = Result->GetBits()[Result->getSignBit() - 1];
-
-	delete d_a;	
+	S = Result.GetBits()[Result.getSignBit() - 1];
 }
 
 
 // AND operation
 void DataOperation::operationAND()
 {
-	d_a = new Data(24, false);
-	d_mbr = new Data(24, false);
+	Data d_a(24, false);
+	Data d_mbr(24, false);
 
-	d_a->SetNumber(a);
-	d_mbr->SetNumber(mbr);
-	vector<uint8_t> &res_bits = Result->GetBits();
+	d_a.SetNumber(a);
+	d_mbr.SetNumber(mbr);
+	vector<uint8_t> &res_bits = Result.GetBits();
 	Z = 1;
 
 	for (ushort i = 0; i < 24; i++)
 	{
-		res_bits[i] = (uint8_t)((uint8_t)d_a->GetBits()[i] & (uint8_t)d_mbr->GetBits()[i]);
+		res_bits[i] = (uint8_t)((uint8_t)d_a.GetBits()[i] & (uint8_t)d_mbr.GetBits()[i]);
 		if (res_bits[i] == 1) Z = 0;
 	}
 
@@ -66,27 +63,24 @@ void DataOperation::operationAND()
 	C = 0;
 
 	// set sign flag
-	S = Result->GetBits()[Result->getSignBit() - 1];
-
-	delete d_a;
-	delete d_mbr;
+	S = Result.GetBits()[Result.getSignBit() - 1];
 }
 
 
 // OR operation
 void DataOperation::operationOR()
 {
-	d_a = new Data(24, false);
-	d_mbr = new Data(24, false);
+	Data d_a(24, false);
+	Data d_mbr(24, false);
 
-	d_a->SetNumber(a);
-	d_mbr->SetNumber(mbr);
-	vector<uint8_t> &res_bits = Result->GetBits();
+	d_a.SetNumber(a);
+	d_mbr.SetNumber(mbr);
+	vector<uint8_t> &res_bits = Result.GetBits();
 	Z = 1;
 
 	for (ushort i = 0; i < 24; i++)
 	{
-		res_bits[i] = (uint8_t)((uint8_t)d_a->GetBits()[i] | (uint8_t)d_mbr->GetBits()[i]);
+		res_bits[i] = (uint8_t)((uint8_t)d_a.GetBits()[i] | (uint8_t)d_mbr.GetBits()[i]);
 		if (res_bits[i] == 1) Z = 0;
 	}
 
@@ -97,10 +91,7 @@ void DataOperation::operationOR()
 	C = 0;
 
 	// set sign flag
-	S = Result->GetBits()[Result->getSignBit() - 1];
-
-	delete d_a;
-	delete d_mbr;
+	S = Result.GetBits()[Result.getSignBit() - 1];
 }
 
 // CMP comparing operation
@@ -114,17 +105,17 @@ void DataOperation::operationCMP()
 void DataOperation::operationADD()
 {
 	uint8_t carry = 0;
-	d_a = new Data(24, false);
-	d_mbr = new Data(24, false);
+	Data d_a(24, false);
+	Data d_mbr(24, false);
 
-	d_a->SetNumber(a);
-	d_mbr->SetNumber(mbr);
-	vector<uint8_t> &res_bits = Result->GetBits();
+	d_a.SetNumber(a);
+	d_mbr.SetNumber(mbr);
+	vector<uint8_t> &res_bits = Result.GetBits();
 	Z = 1;
 
 	for (ushort i = 0; i < 24; i++)
 	{
-		uint8_t r = (uint8_t)((uint8_t)d_a->GetBits()[i] + (uint8_t)d_mbr->GetBits()[i] + carry);
+		uint8_t r = (uint8_t)((uint8_t)d_a.GetBits()[i] + (uint8_t)d_mbr.GetBits()[i] + carry);
 		if (r == 0 || r == 1)
 		{
 			res_bits[i] = r;
@@ -155,10 +146,7 @@ void DataOperation::operationADD()
 	C = carry;
 
 	// set sign flag
-	S = Result->GetBits()[Result->getSignBit() - 1];
-
-	delete d_a;
-	delete d_mbr;
+	S = Result.GetBits()[Result.getSignBit() - 1];
 }
 
 
@@ -166,17 +154,17 @@ void DataOperation::operationADD()
 void DataOperation::operationSUB()
 {
 	uint8_t carry = 0;
-	d_a = new Data(24, false);
-	d_mbr = new Data(24, false);
+	Data d_a(24, false);
+	Data d_mbr(24, false);
 
-	d_a->SetNumber(a);
-	d_mbr->SetNumber(mbr);
-	vector<uint8_t> &res_bits = Result->GetBits();
+	d_a.SetNumber(a);
+	d_mbr.SetNumber(mbr);
+	vector<uint8_t> &res_bits = Result.GetBits();
 	Z = 1;
 
 	for (ushort i = 0; i < 24; i++)
 	{
-		uint8_t r = (uint8_t)((uint8_t)d_a->GetBits()[i] - (uint8_t)d_mbr->GetBits()[i]);
+		uint8_t r = (uint8_t)((uint8_t)d_a.GetBits()[i] - (uint8_t)d_mbr.GetBits()[i]);
 		if (r == 1 || r == 0)
 		{
 			res_bits[i] = r;
@@ -195,14 +183,14 @@ void DataOperation::operationSUB()
 					carry = 1;
 					break;
 				}
-				if (d_a->GetBits()[j] == 1)
+				if (d_a.GetBits()[j] == 1)
 				{
-					d_a->GetBits()[j] = 0;
+					d_a.GetBits()[j] = 0;
 					break;
 				}
 				else
 				{
-					d_a->GetBits()[j++] = 1;
+					d_a.GetBits()[j++] = 1;
 				}
 
 			} // end while
@@ -222,14 +210,5 @@ void DataOperation::operationSUB()
 	C = carry;
 
 	// set sign flag
-	S = Result->GetBits()[Result->getSignBit() - 1];
-
-	delete d_a;
-	delete d_mbr;
-}
-
-
-DataOperation::~DataOperation()
-{
-	delete Result;
+	S = Result.GetBits()[Result.getSignBit() - 1];
 }

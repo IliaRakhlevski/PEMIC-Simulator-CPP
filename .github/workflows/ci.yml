@@ -31,11 +31,6 @@ jobs:
             cxx: ""
             options: ""
 
-    env:
-      # The core still leaks memory; this is a known problem. Other memory
-      # errors are reported. Remove this line when the leaks are fixed.
-      ASAN_OPTIONS: detect_leaks=0
-
     steps:
       - uses: actions/checkout@v5
 

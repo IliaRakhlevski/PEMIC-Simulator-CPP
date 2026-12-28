@@ -4,32 +4,9 @@
 
 
 
-AssemblerLine::AssemblerLine(size_t location, Assembler* assembler) : lineLocation(location), assemblerParam(assembler)
+AssemblerLine::AssemblerLine(size_t location, unique_ptr<Assembler> assembler) :
+  lineLocation(location), assemblerParam(std::move(assembler))
 {
-}
-
-
-AssemblerLine::AssemblerLine(const AssemblerLine& obj)
-{
-  lineLocation = obj.lineLocation;
-  assemblerParam = obj.assemblerParam;
-}
-
-AssemblerLine::~AssemblerLine()
-{
-  delete assemblerParam;
-}
-
-
-AssemblerLine& AssemblerLine::operator=(const AssemblerLine& obj)
-{
-  if (&obj == this)
-    return *this;
-
-  lineLocation = obj.lineLocation;
-  assemblerParam = obj.assemblerParam;
-
-  return *this;
 }
 
 
@@ -51,63 +28,22 @@ int Assembler::getType() const
 }
 
 
-AssemblerCommand::AssemblerCommand(int command, int addressing, size_t address, PerformAssemblerCommand *perform) :
+AssemblerCommand::AssemblerCommand(int command, int addressing, size_t address, shared_ptr<PerformAssemblerCommand> perform) :
               Assembler(ASSEMBER_COMMAND), assemblerCommand(command), addressingParam(addressing),
-              addressParam(address), performCommand(perform)
+              addressParam(address), performCommand(std::move(perform))
 {
-
 }
 
 
-AssemblerCommand::~AssemblerCommand() 
+unique_ptr<Assembler> AssemblerCommand::copyValue() const
 {
-  delete performCommand;
-}
-
-
-AssemblerCommand::AssemblerCommand(const AssemblerCommand& obj) : Assembler(obj)
-{
-  assemblerCommand = obj.assemblerCommand;
-  addressingParam = obj.addressingParam;
-  addressParam = obj.addressParam;
-  performCommand = obj.performCommand->getCopy();
-  
-}
-
-
-AssemblerCommand& AssemblerCommand::operator=(const AssemblerCommand& obj)
-{
-  if (&obj == this)
-    return *this;
-
-  AssemblerCommand::operator=(obj);
-
-  assemblerCommand = obj.assemblerCommand;
-  addressingParam = obj.addressingParam;
-  addressParam = obj.addressParam;
-  performCommand = obj.performCommand->getCopy();
-
-  return *this;
-}
-
-
-Assembler* AssemblerCommand::getValue()
-{  
-	return this;
-}
-
-
-Assembler* AssemblerCommand::copyValue()
-{
-	Assembler* al = new AssemblerCommand(*this);
-	al->setCommandString(this->getCommandString());
-	return al;
+  return make_unique<AssemblerCommand>(*this);
 }
 
 
 void AssemblerCommand::PerformCommand()
 {
-  if(performCommand != NULL)
+  if(performCommand != nullptr)
     performCommand->PerformCommand(this);
   else
   {
@@ -140,36 +76,9 @@ AssemblerData::AssemblerData(int number) : Assembler(ASSEMBER_DATA), numberData(
 }
 
 
-AssemblerData::AssemblerData(const AssemblerData& obj) : Assembler(obj)
+unique_ptr<Assembler> AssemblerData::copyValue() const
 {
-  numberData = obj.numberData;
-}
-
-
-AssemblerData& AssemblerData::operator=(const AssemblerData& obj)
-{
-  if(&obj == this)
-    return *this;
-
-  numberData = obj.numberData;
- 
-  AssemblerData::operator=(obj);
-
-  return *this;
-}
-
-
-Assembler* AssemblerData::getValue()
-{  
-	return this;
-}
-
-
-Assembler* AssemblerData::copyValue()
-{
-	Assembler* al = new AssemblerData(*this);
-	al->setCommandString(this->getCommandString());
-	return al;	
+  return make_unique<AssemblerData>(*this);
 }
 
 

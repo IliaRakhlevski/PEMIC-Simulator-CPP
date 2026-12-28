@@ -13,7 +13,7 @@ class PerformAssemblerCommand
 {
 public:
 
-  static AssemblerCommand *currentCommand;
+  static AssemblerCommand *currentCommand;   // the command in IR, not owned
 
   static void SetCurrentOperString(string spaces, string main_string);
 
@@ -49,151 +49,130 @@ public:
 
   PerformAssemblerCommand();
   virtual void PerformCommand(AssemblerCommand *command);
-  virtual ~PerformAssemblerCommand() {};
-  virtual PerformAssemblerCommand* getCopy() { return nullptr; }
+  virtual ~PerformAssemblerCommand() = default;
 };
 
 class PerformAssemblerCommandHLT : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandHLT; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 
 class PerformAssemblerCommandIRET : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandIRET; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 
 class PerformAssemblerCommandSHL : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandSHL; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandADD : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandADD; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 
 class PerformAssemblerCommandAND : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandAND; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 
 class PerformAssemblerCommandCMP : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandCMP; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 
 class PerformAssemblerCommandIN : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandIN; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandJE : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandJE; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandJG : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandJG; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandJL : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandJL; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandJMP : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandJMP; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandLDA : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandLDA; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandLDX : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandLDX; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandLDSW : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandLDSW; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandOR : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandOR; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandOUT : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandOUT; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandSTA : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandSTA; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandSTSW : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandSTSW; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandSTX : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandSTX; }
+  void PerformCommand(AssemblerCommand *command) override;
 };
 
 class PerformAssemblerCommandSUB : public PerformAssemblerCommand
 {
 public:
-  void PerformCommand(AssemblerCommand *command);
-  PerformAssemblerCommand* getCopy() { return new PerformAssemblerCommandSUB; }
+  void PerformCommand(AssemblerCommand *command) override;
 };

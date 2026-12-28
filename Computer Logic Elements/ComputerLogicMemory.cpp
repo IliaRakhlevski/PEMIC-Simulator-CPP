@@ -8,13 +8,13 @@ ComputerLogicMemory::ComputerLogicMemory(const Notifier &notifier, size_t size, 
 {
   try
   {
-    m_Memory.resize(size);
+    m_Memory.reserve(size);
     for (int i = 0; i < (int)size; i++)
     {
       string c_str;
       c_str = "MemoryCell_" + to_string(i);
-      m_Memory[i] = new ComputerLogicBuffer(notifier, MEM_CELL, MEMORY_CELL_SIZE, c_str.c_str(), MEMORY_CELL_ID + i);
-      m_Memory[i]->clearValue();
+      m_Memory.emplace_back(notifier, MEM_CELL, MEMORY_CELL_SIZE, c_str.c_str(), MEMORY_CELL_ID + i);
+      m_Memory.back().clearValue();
     }
   }
   catch (...)
@@ -25,18 +25,14 @@ ComputerLogicMemory::ComputerLogicMemory(const Notifier &notifier, size_t size, 
 }
 
 
-void ComputerLogicMemory::clearMemory(bool delete_mem_cell)
+void ComputerLogicMemory::clearMemory()
 {
-  for (int i = 0; i < (int)m_Memory.size(); i++)
-  {
-    m_Memory[i]->clearValue();
-    if(delete_mem_cell)
-      delete m_Memory[i];
-  }
+  for (ComputerLogicBuffer &cell : m_Memory)
+    cell.clearValue();
 }
 
 
-bool ComputerLogicMemory::setCellValue(size_t index, Assembler *value, int valueType)
+bool ComputerLogicMemory::setCellValue(size_t index, const Assembler *value, int valueType)
 {
   if (index >= m_Memory.size())
   {
@@ -44,8 +40,8 @@ bool ComputerLogicMemory::setCellValue(size_t index, Assembler *value, int value
     abort();
   }
 
-  m_Memory[index]->setValue(value);
-  m_Memory[index]->getValue()->setCommandType(valueType);
+  m_Memory[index].setValue(value);
+  m_Memory[index].getValue()->setCommandType(valueType);
 
   return true;
 }
@@ -59,18 +55,11 @@ const ComputerLogicBuffer& ComputerLogicMemory::getCell(size_t index) const
     abort();
   }
 
-  return *m_Memory[index];
+  return m_Memory[index];
 }
 
 
 Assembler* ComputerLogicMemory::getCellValue(size_t index)
 {
   return getCell(index).getValue();
-}
-
-
-ComputerLogicMemory::~ComputerLogicMemory()
-{
-  clearMemory(true);
-  m_Memory.clear();
 }

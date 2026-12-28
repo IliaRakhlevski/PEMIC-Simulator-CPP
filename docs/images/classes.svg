@@ -29,8 +29,7 @@
 <polygon points="540,125 532,138 548,138" fill="#ffffff" stroke="#334155" stroke-width="2"/>
 <polyline points="540,138 540,158" fill="none" stroke="#334155" stroke-width="2"/>
 <polyline points="415,190 415,158 685,158 685,190" fill="none" stroke="#334155" stroke-width="2"/>
-<polygon points="810,227 819,221 828,227 819,233" fill="#334155"/>
-<polyline points="828,227 838,227 838,87" fill="none" stroke="#334155" stroke-width="2"/>
+<polyline points="810,227 838,227 838,87" fill="none" stroke="#334155" stroke-width="2"/>
 <polyline points="838,87 857,87" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <polygon points="980,125 972,138 988,138" fill="#ffffff" stroke="#334155" stroke-width="2"/>
 <polyline points="980,138 980,190" fill="none" stroke="#334155" stroke-width="2"/>

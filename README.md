@@ -191,7 +191,7 @@ The program stops when it reaches a cell that holds no instruction.
 | `Assembler Program` | `Compiler`, `StringUtils` | check the program text and turn it into objects |
 | | `CompiledProgram`, `AssemblerLine` | the compiled program: address and content of every line |
 | | `AssemblerCommand`, `AssemblerData` | what a line, a memory cell or a register can hold: an instruction or a number |
-| | `InstructionTable` | all instructions: name, opcode, operands. Used only by the tests so far |
+| | `InstructionTable` | all instructions: name, opcode, operands; kept in dictionaries |
 | | `ProgramRunning` | loads the program into memory and runs it |
 | | `PerformAssemblerCommand` and 20 derived classes | what each instruction does |
 | `Computer Logic Elements` | `Computer` | owns all parts of the machine |
@@ -207,11 +207,12 @@ The program stops when it reaches a cell that holds no instruction.
 | root | `Source.cpp` | `main()`: a sample program, creates the output |
 | | `Log` | writes internal errors of the core to `Log.txt` |
 | `tests` | `test_reference.cpp` | comparison with the C# version |
+| | `test_running.cpp` | programs without a log from the C# version |
 | | `test_word.cpp` | the 24-bit word and the opcodes |
 
 ### Classes
 
-![Class diagram: AssemblerLine owns an Assembler, which is AssemblerData or AssemblerCommand; AssemblerCommand owns a PerformAssemblerCommand; machine elements tell the Notifier about changes, and it tells the observers](docs/images/classes.svg)
+![Class diagram: AssemblerLine owns an Assembler, which is AssemblerData or AssemblerCommand; AssemblerCommand has a PerformAssemblerCommand; machine elements tell the Notifier about changes, and it tells the observers](docs/images/classes.svg)
 
 A triangle means inheritance, a diamond means ownership.
 
@@ -275,14 +276,14 @@ observer of its own and also checks the sources and destinations of whole instru
 | Pattern | Where |
 |---|---|
 | Command | `PerformAssemblerCommand` and its 20 derived classes |
-| Factory | `Compiler::getCommandPerformFunc()` creates the object for an instruction |
+| Factory | `Compiler::getCommandPerformFunc()` gives the object for an instruction from a dictionary; all lines with the same instruction share it |
 | Observer | `ISimulatorObserver` and `Notifier` |
 | Dependency injection | `main()` creates the observers and passes them to `ProgramRunning` |
 | Singleton | `Computer`, to be removed |
 
 ### What will change
 
-The output is already separated from the core. The rest still has the design of 2015–2016: raw pointers,
+The output is already separated from the core. The rest still has the design of 2015–2016:
 the `Computer` singleton, static functions, and casts from `Assembler` to a number or an instruction,
 because a register can hold either. They will be replaced step by step.
 
@@ -302,8 +303,7 @@ Known problems, to be fixed after the code is modernized:
 - the sizes of the registers are not enforced, and the compiler accepts numbers that do not fit into 24 bits;
 - an address above 32767 ends the simulator abnormally;
 - reading an instruction as data reports an error but does not stop the program;
-- interrupts never start;
-- the core does not free all the memory it allocates.
+- interrupts never start.
 
 ## Tests
 
@@ -329,8 +329,8 @@ instructions and numbers are packed into a word of 24 bits.
     ctest --test-dir build --build-config Debug --output-on-failure
 
 Every push is built and tested by GitHub Actions on Linux with GCC and Clang and on Windows with MSVC.
-One more Linux build runs the tests with AddressSanitizer and UndefinedBehaviorSanitizer. Leak
-detection is switched off until the known memory leaks are fixed.
+One more Linux build runs the tests with AddressSanitizer and UndefinedBehaviorSanitizer. Memory
+leaks are errors there too.
 
 ---
 

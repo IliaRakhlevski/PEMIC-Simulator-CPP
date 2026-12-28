@@ -202,22 +202,22 @@ namespace {
         Computer& computer = *Computer::instance();
 
         std::map<std::string, std::string> state{
-            { "A", value_of(computer.m_RegA->getValue()) },
-            { "X", value_of(computer.m_RegX->getValue()) },
-            { "PC", value_of(computer.m_RegPC->getValue()) },
-            { "MAR", value_of(computer.m_RegMAR->getValue()) },
-            { "ICODE", value_of(computer.m_RegICODE->getValue()) },
-            { "E", value_of(computer.m_RegE->getValue()) },
-            { "F", value_of(computer.m_RegF->getValue()) },
-            { "M", value_of(computer.m_RegM->getValue()) },
-            { "S", value_of(computer.m_RegS->getValue()) },
-            { "C", value_of(computer.m_RegC->getValue()) },
-            { "Z", value_of(computer.m_RegZ->getValue()) },
-            { "O", value_of(computer.m_RegO->getValue()) },
+            { "A", value_of(computer.m_RegA.getValue()) },
+            { "X", value_of(computer.m_RegX.getValue()) },
+            { "PC", value_of(computer.m_RegPC.getValue()) },
+            { "MAR", value_of(computer.m_RegMAR.getValue()) },
+            { "ICODE", value_of(computer.m_RegICODE.getValue()) },
+            { "E", value_of(computer.m_RegE.getValue()) },
+            { "F", value_of(computer.m_RegF.getValue()) },
+            { "M", value_of(computer.m_RegM.getValue()) },
+            { "S", value_of(computer.m_RegS.getValue()) },
+            { "C", value_of(computer.m_RegC.getValue()) },
+            { "Z", value_of(computer.m_RegZ.getValue()) },
+            { "O", value_of(computer.m_RegO.getValue()) },
         };
 
         for (std::size_t address = 0; address < MEMORY_SIZE; ++address)
-            state[std::to_string(address)] = value_of(computer.m_Memory->getCellValue(address));
+            state[std::to_string(address)] = value_of(computer.m_Memory.getCellValue(address));
 
         return state;
     }
@@ -343,14 +343,14 @@ namespace {
         if (!files_found)
             return;
 
-        CompiledProgram* compiled = Compiler::getCompiledProgram(program);
-        CHECK(compiled->Errors.empty());
+        CompiledProgram compiled = Compiler::getCompiledProgram(program);
+        CHECK(compiled.Errors.empty());
 
         Recorder recorder;
         StepCounter counter;
         CapturedOutput console;
         {
-            ProgramRunning running(compiled);   // owns the compiled program
+            ProgramRunning running(std::move(compiled));
             running.add_observer(recorder);
             running.add_observer(counter);
             running.LoadProgToMemory();

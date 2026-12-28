@@ -1,6 +1,8 @@
 #include "InstructionTable.h"
+#include <map>
 
 
+// The dictionaries are filled from this list, so every command is written once
 static const Instruction instructions[] =
 {
   { Opcode::ADD,  "ADD",  OperandFormat::MODE_AND_ADDRESS },
@@ -28,21 +30,31 @@ static const Instruction instructions[] =
 
 const Instruction* InstructionTable::findByName(const std::string &name)
 {
-  for (const Instruction &instruction : instructions)
-    if (name == instruction.name)
-      return &instruction;
+  static const std::map<std::string, const Instruction*> dictionary = []
+  {
+    std::map<std::string, const Instruction*> result;
+    for (const Instruction &instruction : instructions)
+      result[instruction.name] = &instruction;
+    return result;
+  }();
 
-  return nullptr;
+  auto found = dictionary.find(name);
+  return found != dictionary.end() ? found->second : nullptr;
 }
 
 
 const Instruction* InstructionTable::findByOpcode(int opcode)
 {
-  for (const Instruction &instruction : instructions)
-    if (opcode == static_cast<int>(instruction.opcode))
-      return &instruction;
+  static const std::map<int, const Instruction*> dictionary = []
+  {
+    std::map<int, const Instruction*> result;
+    for (const Instruction &instruction : instructions)
+      result[static_cast<int>(instruction.opcode)] = &instruction;
+    return result;
+  }();
 
-  return nullptr;
+  auto found = dictionary.find(opcode);
+  return found != dictionary.end() ? found->second : nullptr;
 }
 
 

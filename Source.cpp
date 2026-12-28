@@ -25,21 +25,14 @@ int main()
   string str = "100 \n 15 \n 94 1 \n 95 0 \n 96 111 \n 97 10 \n 100 LDX 96 \n 101 LDA 95 \n 102 ADD 94 \n 103 CMP 97 \n 104 JG 120 \n 105 STA 1 0 \n 106 STA 95 \n 107 LDA 96 \n 108 ADD 94 \n 109 STA 96 \n 110 JMP 100";
 
 
-  CompiledProgram *cp = Compiler::getCompiledProgram(str);
+  CompiledProgram cp = Compiler::getCompiledProgram(str);
 
-  //  AssemblerCommand *ac;
-  //  AssemblerLine *al = ((AssemblerLine*)cp->compiledProgram[2]);
-  //  ac = (AssemblerCommand*)al->getAssembler()->getValue();
-  //  delete ac;
+  ProgramRunning pr(std::move(cp));
+  pr.add_observer(view);
+  pr.add_observer(log);
+  pr.LoadProgToMemory();
 
-  ProgramRunning *pr = new ProgramRunning(cp);
-  pr->add_observer(view);
-  pr->add_observer(log);
-  pr->LoadProgToMemory();
-
-  pr->Run();
-
-  delete pr;  // also deletes cp
+  pr.Run();
   /*********************************************************/
 
 	/*end of run*/

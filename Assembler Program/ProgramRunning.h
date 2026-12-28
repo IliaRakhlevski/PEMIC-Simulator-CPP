@@ -10,7 +10,7 @@ class ProgramRunning
   
   int EndAddress;
   bool progRunning;
-  CompiledProgram *compiledProgram;
+  CompiledProgram compiledProgram;
   std::vector<ISimulatorObserver*> observers;   // not owned, removed at the end
 
   void StartProgramRunning();
@@ -18,7 +18,9 @@ class ProgramRunning
 
 public:
 
-  ProgramRunning(CompiledProgram *_compiledProgram);
+  explicit ProgramRunning(CompiledProgram _compiledProgram);
+  ProgramRunning(const ProgramRunning&) = delete;
+  ProgramRunning& operator=(const ProgramRunning&) = delete;
 
   // The observer is told about everything from now on. It must live at
   // least as long as this object. Add observers before LoadProgToMemory().

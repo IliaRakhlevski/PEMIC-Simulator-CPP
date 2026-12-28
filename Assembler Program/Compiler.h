@@ -3,6 +3,7 @@
 #include "AssemblerLine.h"
 #include "StringUtils.h"
 #include "CompiledProgram.h"
+#include <memory>
 #include <string>
 #include <vector>
 using namespace std;
@@ -35,19 +36,19 @@ class Compiler
   static int numLines;              // number of lines in assembly code
   static int numErrors;             // number of compilation errors
 
-  static AssemblerLine* compileAssemblerLineWithOneOper(vector<Operand> &opers);
-  static AssemblerLine* compileAssemblerLineWithTwoOpers(vector<Operand> &opers);
-  static AssemblerLine* compileAssemblerLineWithThreeOpers(vector<Operand> &opers);
-  static vector<AssemblerLine*> CompileProgram(string program);
+  static unique_ptr<AssemblerLine> compileAssemblerLineWithOneOper(vector<Operand> &opers);
+  static unique_ptr<AssemblerLine> compileAssemblerLineWithTwoOpers(vector<Operand> &opers);
+  static unique_ptr<AssemblerLine> compileAssemblerLineWithThreeOpers(vector<Operand> &opers);
+  static vector<unique_ptr<AssemblerLine>> CompileProgram(string program);
 
 
 public:
   Compiler();
   static int getCommand(string line);
-  static PerformAssemblerCommand* getCommandPerformFunc(int comm);
-  static AssemblerLine* compileAssemblerLineWithoutLocation(string line);
-  static AssemblerLine* compileAssemblerLineWithLocation(string line); 
-  static CompiledProgram* getCompiledProgram(string program);
+  static shared_ptr<PerformAssemblerCommand> getCommandPerformFunc(int comm);
+  static unique_ptr<AssemblerLine> compileAssemblerLineWithoutLocation(string line);
+  static unique_ptr<AssemblerLine> compileAssemblerLineWithLocation(string line); 
+  static CompiledProgram getCompiledProgram(string program);
   virtual ~Compiler();
 };
 

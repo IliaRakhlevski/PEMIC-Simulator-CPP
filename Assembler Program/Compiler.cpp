@@ -1,131 +1,51 @@
 #include "Compiler.h"
+#include "InstructionTable.h"
 #include <cstdlib>
+#include <map>
 
 
-PerformAssemblerCommand* Compiler::getCommandPerformFunc(int comm)
+shared_ptr<PerformAssemblerCommand> Compiler::getCommandPerformFunc(int comm)
 {
-  PerformAssemblerCommand  *perfComm = NULL;
-
-  switch (comm)
+  // one object for every command, it is shared by all lines of the program
+  static const map<int, shared_ptr<PerformAssemblerCommand>> performers =
   {
-  case ADD:
-    perfComm = new PerformAssemblerCommandADD;
-    break;
-  case AND:
-    perfComm = new PerformAssemblerCommandAND;
-    break;
-  case CMP:
-    perfComm = new PerformAssemblerCommandCMP;
-    break;
-  case HLT:
-    perfComm = new PerformAssemblerCommandHLT;
-    break;
-  case IN:
-    perfComm = new PerformAssemblerCommandIN;
-    break;
-  case IRET:
-    perfComm = new PerformAssemblerCommandIRET;
-    break;
-  case JE:
-    perfComm = new PerformAssemblerCommandJE;
-    break;
-  case JG:
-    perfComm = new PerformAssemblerCommandJG;
-    break;
-  case JL:
-    perfComm = new PerformAssemblerCommandJL;
-    break;
-  case JMP:
-    perfComm = new PerformAssemblerCommandJMP;
-    break;
-  case LDA:
-    perfComm = new PerformAssemblerCommandLDA;
-    break;
-  case LDX:
-    perfComm = new PerformAssemblerCommandLDX;
-    break;
-  case LDSW:
-    perfComm = new PerformAssemblerCommandLDSW;
-    break;
-  case OR:
-    perfComm = new PerformAssemblerCommandOR;
-    break;
-  case OUT:
-    perfComm = new PerformAssemblerCommandOUT;
-    break;
-  case SHL:
-    perfComm = new PerformAssemblerCommandSHL;
-    break;
-  case STA:
-    perfComm = new PerformAssemblerCommandSTA;
-    break;
-  case STSW:
-    perfComm = new PerformAssemblerCommandSTSW;
-    break;
-  case STX:
-    perfComm = new PerformAssemblerCommandSTX;
-    break;
-  case SUB:
-    perfComm = new PerformAssemblerCommandSUB;
-    break;
-  }
+    { ADD,  make_shared<PerformAssemblerCommandADD>() },
+    { AND,  make_shared<PerformAssemblerCommandAND>() },
+    { CMP,  make_shared<PerformAssemblerCommandCMP>() },
+    { HLT,  make_shared<PerformAssemblerCommandHLT>() },
+    { IN,   make_shared<PerformAssemblerCommandIN>() },
+    { IRET, make_shared<PerformAssemblerCommandIRET>() },
+    { JE,   make_shared<PerformAssemblerCommandJE>() },
+    { JG,   make_shared<PerformAssemblerCommandJG>() },
+    { JL,   make_shared<PerformAssemblerCommandJL>() },
+    { JMP,  make_shared<PerformAssemblerCommandJMP>() },
+    { LDA,  make_shared<PerformAssemblerCommandLDA>() },
+    { LDX,  make_shared<PerformAssemblerCommandLDX>() },
+    { LDSW, make_shared<PerformAssemblerCommandLDSW>() },
+    { OR,   make_shared<PerformAssemblerCommandOR>() },
+    { OUT,  make_shared<PerformAssemblerCommandOUT>() },
+    { SHL,  make_shared<PerformAssemblerCommandSHL>() },
+    { STA,  make_shared<PerformAssemblerCommandSTA>() },
+    { STSW, make_shared<PerformAssemblerCommandSTSW>() },
+    { STX,  make_shared<PerformAssemblerCommandSTX>() },
+    { SUB,  make_shared<PerformAssemblerCommandSUB>() }
+  };
 
-  return perfComm;
+  auto found = performers.find(comm);
+  return found != performers.end() ? found->second : nullptr;
 }
 
 
 int Compiler::getCommand(string line)
 {
-  int result = UNK;
-
-  if (line == "ADD")
-    result = ADD;
-  else if (line == "AND")
-    result = AND;
-  else if (line == "CMP")
-    result = CMP;
-  else if (line == "HLT")
-    result = HLT;
-  else if (line == "IN")
-    result = IN;
-  else if (line == "IRET")
-    result = IRET;
-  else if (line == "JE")
-    result = JE;
-  else if (line == "JG")
-    result = JG;
-  else if (line == "JL")
-    result = JL;
-  else if (line == "JMP")
-    result = JMP;
-  else if (line == "LDA")
-    result = LDA;
-  else if (line == "LDX")
-    result = LDX;
-  else if (line == "LDSW")
-    result = LDSW;
-  else if (line == "OR")
-    result = OR;
-  else if (line == "OUT")
-    result = OUT;
-  else if (line == "SHL")
-    result = SHL;
-  else if (line == "STA")
-    result = STA;
-  else if (line == "STSW")
-    result = STSW;
-  else if (line == "STX")
-    result = STX;
-  else if (line == "SUB")
-    result = SUB;
-
-  return result;
+  const Instruction *instruction = InstructionTable::findByName(line);
+  return instruction != nullptr ? static_cast<int>(instruction->opcode) : UNK;
 }
 
 
-vector<AssemblerLine*> Compiler::CompileProgram(string program)
+vector<unique_ptr<AssemblerLine>> Compiler::CompileProgram(string program)
 {
-  vector<AssemblerLine*> compiled_program;
+  vector<unique_ptr<AssemblerLine>> compiled_program;
   numErrors = 0;
   error = "";
   allErrors.clear();
@@ -189,9 +109,9 @@ vector<AssemblerLine*> Compiler::CompileProgram(string program)
 
     for (int i = 2; i < static_cast<int>(as_lines.size()); i++)
     {
-      AssemblerLine *al = compileAssemblerLineWithLocation(as_lines[i]);
+      unique_ptr<AssemblerLine> al = compileAssemblerLineWithLocation(as_lines[i]);
 
-      if (al == NULL || al->getLineType() == ASSEMBER_UNKNOWN) // compilation error
+      if (al == nullptr || al->getLineType() == ASSEMBER_UNKNOWN) // compilation error
       {
         string c_er;
         if (numErrors == 0)
@@ -204,7 +124,7 @@ vector<AssemblerLine*> Compiler::CompileProgram(string program)
       else
       {
         if (numErrors == 0)
-          compiled_program.push_back(al);
+          compiled_program.push_back(std::move(al));
       }
     } // for
   }
@@ -237,9 +157,9 @@ string trim(const std::string& str, const std::string& whitespace)
 }
 
 
-AssemblerLine* Compiler::compileAssemblerLineWithLocation(string line)
+unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithLocation(string line)
 {
-  AssemblerLine *compiled_line = NULL;
+  unique_ptr<AssemblerLine> compiled_line;
   string location = "";
   string ass_line = "";
   error = "";
@@ -271,7 +191,7 @@ AssemblerLine* Compiler::compileAssemblerLineWithLocation(string line)
     if (StringUtils::isAddress(location) || StringUtils::isAddressing(location))
     {
       compiled_line = compileAssemblerLineWithoutLocation(ass_line);
-      if (compiled_line != NULL)
+      if (compiled_line != nullptr)
       {
         compiled_line->setLineLocation(static_cast<size_t>(atoi(location.c_str())));
         ass_line = StringUtils::trim(ass_line);
@@ -287,10 +207,10 @@ AssemblerLine* Compiler::compileAssemblerLineWithLocation(string line)
 }
 
 
-AssemblerLine* Compiler::compileAssemblerLineWithoutLocation(string line)
+unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithoutLocation(string line)
 {
   vector<Operand> opers;
-  AssemblerLine *compiled_line = NULL;
+  unique_ptr<AssemblerLine> compiled_line;
   error = "";
 
   string delimiterChars = " ";
@@ -348,9 +268,9 @@ AssemblerLine* Compiler::compileAssemblerLineWithoutLocation(string line)
 }
 
 
-AssemblerLine* Compiler::compileAssemblerLineWithThreeOpers(vector<Operand> &opers)
+unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithThreeOpers(vector<Operand> &opers)
 {
-  AssemblerLine *compiled_line = NULL;
+  unique_ptr<AssemblerLine> compiled_line;
 
   if (opers[0].opType == OP_TYPE_COMMAND)
   {
@@ -366,11 +286,11 @@ AssemblerLine* Compiler::compileAssemblerLineWithThreeOpers(vector<Operand> &ope
           {
             int addressing = opers[1].opString == "0" ? DIRECT_ADDRESSING : INDIRECT_ADDRESSING;
             int command = getCommand(opers[0].opString);
-            AssemblerCommand *com_line = new AssemblerCommand(command,
+            auto com_line = make_unique<AssemblerCommand>(command,
               addressing, static_cast<size_t>(atoi(opers[2].opString.c_str())),
               getCommandPerformFunc(command));
             com_line->setCommandType(command);
-            compiled_line = new AssemblerLine(0, com_line);
+            compiled_line = make_unique<AssemblerLine>(0, std::move(com_line));
           }
           else
             error = "Third operand must be address";
@@ -388,9 +308,9 @@ AssemblerLine* Compiler::compileAssemblerLineWithThreeOpers(vector<Operand> &ope
 }
 
 
-AssemblerLine* Compiler::compileAssemblerLineWithTwoOpers(vector<Operand> &opers)
+unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithTwoOpers(vector<Operand> &opers)
 {
-  AssemblerLine *compiled_line = NULL;
+  unique_ptr<AssemblerLine> compiled_line;
 
   if (opers[0].opType == OP_TYPE_COMMAND)
   {
@@ -400,11 +320,11 @@ AssemblerLine* Compiler::compileAssemblerLineWithTwoOpers(vector<Operand> &opers
         opers[1].opType == OP_TYPE_NUMBER_ADDRESS_ADDRESSING)
       {
         int command = getCommand(opers[0].opString);
-        AssemblerCommand *com_line = new AssemblerCommand(command,
+        auto com_line = make_unique<AssemblerCommand>(command,
           DIRECT_ADDRESSING, static_cast<size_t>(atoi(opers[1].opString.c_str())),
           getCommandPerformFunc(command));
         com_line->setCommandType(command);
-        compiled_line = new AssemblerLine(0, com_line);
+        compiled_line = make_unique<AssemblerLine>(0, std::move(com_line));
       }
       else
         error = "Second operand must be address";
@@ -419,25 +339,25 @@ AssemblerLine* Compiler::compileAssemblerLineWithTwoOpers(vector<Operand> &opers
 }
 
 
-AssemblerLine* Compiler::compileAssemblerLineWithOneOper(vector<Operand> &opers)
+unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithOneOper(vector<Operand> &opers)
 {
-  AssemblerLine *compiled_line = NULL;
+  unique_ptr<AssemblerLine> compiled_line;
 
   if (opers[0].opType == OP_TYPE_NUMBER ||
     opers[0].opType == OP_TYPE_NUMBER_ADDRESS ||
     opers[0].opType == OP_TYPE_NUMBER_ADDRESS_ADDRESSING)
   {
-    AssemblerData *data_line = new AssemblerData(atoi(opers[0].opString.c_str()));
-    compiled_line = new AssemblerLine( 0, data_line);
+    auto data_line = make_unique<AssemblerData>(atoi(opers[0].opString.c_str()));
+    compiled_line = make_unique<AssemblerLine>(0, std::move(data_line));
   }
   else if (opers[0].opType == OP_TYPE_COMMAND)
   {
     if (opers[0].opString == "HLT" || opers[0].opString == "IRET" || opers[0].opString == "SHL")
     {
       int command = getCommand(opers[0].opString);
-      AssemblerCommand *com_line = new AssemblerCommand(command, DIRECT_ADDRESSING, 0, getCommandPerformFunc(command));
+      auto com_line = make_unique<AssemblerCommand>(command, DIRECT_ADDRESSING, 0, getCommandPerformFunc(command));
       com_line->setCommandType(command);
-      compiled_line = new AssemblerLine(0, com_line);
+      compiled_line = make_unique<AssemblerLine>(0, std::move(com_line));
     }
     else
       error = "Command has parameters";
@@ -449,15 +369,15 @@ AssemblerLine* Compiler::compileAssemblerLineWithOneOper(vector<Operand> &opers)
 }
 
 
-CompiledProgram* Compiler::getCompiledProgram(string program)
+CompiledProgram Compiler::getCompiledProgram(string program)
 {
-  CompiledProgram* comp_prog = new CompiledProgram();
+  CompiledProgram comp_prog;
 
-  comp_prog->compiledProgram = CompileProgram(program);
-  comp_prog->Errors = allErrors;
-  comp_prog->numErrors = numErrors;
-  comp_prog->numLines = numLines;
-  comp_prog->startAddress = startAddress;
+  comp_prog.compiledProgram = CompileProgram(program);
+  comp_prog.Errors = allErrors;
+  comp_prog.numErrors = numErrors;
+  comp_prog.numLines = numLines;
+  comp_prog.startAddress = startAddress;
 
   return comp_prog;
 }

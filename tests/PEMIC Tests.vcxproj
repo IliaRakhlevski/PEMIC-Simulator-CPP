@@ -80,7 +80,6 @@
     <ClCompile Include="..\ALU Operations\Data.cpp" />
     <ClCompile Include="..\ALU Operations\DataOperation.cpp" />
     <ClCompile Include="..\Assembler Program\AssemblerLine.cpp" />
-    <ClCompile Include="..\Assembler Program\CompiledProgram.cpp" />
     <ClCompile Include="..\Assembler Program\Compiler.cpp" />
     <ClCompile Include="..\Assembler Program\InstructionTable.cpp" />
     <ClCompile Include="..\Assembler Program\PerformAssemblerCommand.cpp" />
@@ -96,6 +95,7 @@
     <ClCompile Include="..\Log.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="test_reference.cpp" />
+    <ClCompile Include="test_running.cpp" />
     <ClCompile Include="test_word.cpp" />
     <ClCompile Include="..\Utils.cpp" />
   </ItemGroup>

@@ -9,6 +9,7 @@
 int main(int argc, char* argv[])
 {
     test_word();
+    test_running();
     test_reference(argc > 1 ? argv[1] : "reference");
 
     return pemic::test::report("pemic_tests");
