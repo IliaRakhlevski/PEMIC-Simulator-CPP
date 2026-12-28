@@ -356,7 +356,12 @@ void PerformAssemblerCommand::PerformALUCommand(AssemblerCommand *command, strin
 
 void PerformAssemblerCommand::PerformALUOperation(AssemblerCommand *command)
 {
-	DataOperation *data_oper = new DataOperation(((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber(),
+	// SHL has no operand in memory: MBR still holds the command itself
+	int mbr = 0;
+	if (command->getAssemblerCommand() != SHL)
+		mbr = ((AssemblerData *)Computer::instance()->m_RegMBR->getValue(false))->getNumber();
+
+	DataOperation *data_oper = new DataOperation(mbr,
 		((AssemblerData *)Computer::instance()->m_RegA->getValue(false))->getNumber(),
 		-(int)(pow(2, DATA_REG_SIZE) / 2), (int)(pow(2, DATA_REG_SIZE) / 2) - 1);
 
