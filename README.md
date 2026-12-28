@@ -299,18 +299,19 @@ because a register can hold either. They will be replaced by the `Word` class, w
 | Work | `LDA` `LDX` `STA` `ADD` `SUB` `CMP` `SHL` `JMP` `JE` `JG` `JL` |
 | Accepted by the compiler, but do nothing yet | `HLT` `IRET` `AND` `OR` `IN` `OUT` `LDSW` `STSW` `STX` |
 
-Known problems, to be fixed after the code is modernized:
+An interrupt starts, but the program cannot return from it until `IRET` is written.
 
-- an address above 32767 ends the simulator abnormally;
-- reading an instruction as data reports an error but does not stop the program;
-- interrupts never start.
+The run ends with a message if a program reads an instruction as a number or uses an address outside the
+memory (0–32767).
 
 ## Tests
 
 `tests/test_reference.cpp` runs five programs and compares the log, the registers, the flags and all
 32768 memory cells with results recorded from my [C# version](https://github.com/IliaRakhlevski/PEMIC-Simulator).
-The accepted differences in wording are listed in the test. The programs do not cover the known
-problems above.
+The accepted differences in wording are listed in the test.
+
+`tests/test_errors.cpp` checks the mistakes that were found and fixed: flags of large numbers, wrong programs,
+wrong addresses, interrupts.
 
 `tests/test_word.cpp` checks the opcodes of all 20 instructions, as given in the book, and how
 instructions and numbers are packed into a word of 24 bits.

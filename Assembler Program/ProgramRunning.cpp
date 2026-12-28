@@ -81,60 +81,67 @@ void ProgramRunning::StartProgramRunning()
 
 void ProgramRunning::ContinueProgramRunning()
 {
-
-  while (progRunning)
+  try
   {
-    string c;
-	  c = "Executing of assembly line at address " + to_string(((AssemblerData *)computer.m_RegPC.getValue())->getNumber());
-    cpu.SetCurrentOperString("", c);
-
-   /* if (!progRunning)
-      break;*/
-
-    AssemblerData *pc_data = dynamic_cast<AssemblerData*>(computer.m_RegPC.getValue());
-    Assembler *ass_comm = computer.m_Memory.getCellValue(static_cast<size_t>(pc_data->getNumber()));
-
-    if (ass_comm == nullptr)
+    while (progRunning)
     {
-      cpu.SetCurrentOperString("", "Current assembly line is NULL. End of program running");
-      break;
-    }
-    else if (ass_comm->getType() == ASSEMBER_DATA)
-    {
-      cpu.SetCurrentOperString("", "Current assembly line is DATA line. End of program running");
-      break;
-    }
-
-    cpu.MoveCommandFromMemToIR();
-
-    /*if (!progRunning)
-      break;*/
-
-    cpu.ExecuteAssemblyLine();
-
-    /*if (!progRunning)
-      break;*/
-
-    // ask for interrupt
-    if (!computer.m_RegINT.isAllElementsFalse() && ((AssemblerData*)computer.m_RegM.getValue())->getNumber() == 0)
-    {
-      cpu.SetCurrentOperString("", "Perform an interrupt");
+      string c;
+  	  c = "Executing of assembly line at address " + to_string(((AssemblerData *)computer.m_RegPC.getValue())->getNumber());
+      cpu.SetCurrentOperString("", c);
 
      /* if (!progRunning)
         break;*/
 
-      cpu.PerformInt();
+      AssemblerData *pc_data = dynamic_cast<AssemblerData*>(computer.m_RegPC.getValue());
+      ControlUnit::CheckAddress(pc_data->getNumber());
+      Assembler *ass_comm = computer.m_Memory.getCellValue(static_cast<size_t>(pc_data->getNumber()));
 
-     /* if (!progRunning)
+      if (ass_comm == nullptr)
+      {
+        cpu.SetCurrentOperString("", "Current assembly line is NULL. End of program running");
+        break;
+      }
+      else if (ass_comm->getType() == ASSEMBER_DATA)
+      {
+        cpu.SetCurrentOperString("", "Current assembly line is DATA line. End of program running");
+        break;
+      }
+
+      cpu.MoveCommandFromMemToIR();
+
+      /*if (!progRunning)
         break;*/
-    }
 
-    if (EndAddress == ((AssemblerData*)computer.m_RegPC.getValue())->getNumber())
-    {
-      cpu.SetCurrentOperString("", "Current assembly line is last address of running. End of program running");
-      break;
+      cpu.ExecuteAssemblyLine();
+
+      /*if (!progRunning)
+        break;*/
+
+      // ask for interrupt
+      if (!computer.m_RegINT.isAllElementsFalse() && ((AssemblerData*)computer.m_RegM.getValue())->getNumber() == 0)
+      {
+        cpu.SetCurrentOperString("", "Perform an interrupt");
+
+       /* if (!progRunning)
+          break;*/
+
+        cpu.PerformInt();
+
+       /* if (!progRunning)
+          break;*/
+      }
+
+      if (EndAddress == ((AssemblerData*)computer.m_RegPC.getValue())->getNumber())
+      {
+        cpu.SetCurrentOperString("", "Current assembly line is last address of running. End of program running");
+        break;
+      }
+  	
     }
-	
+  }
+  catch (const ProgramError &error)
+  {
+    cpu.SetCurrentOperString("", error.what());
   }
 
   cpu.SetCurrentOperString("", "End of running");

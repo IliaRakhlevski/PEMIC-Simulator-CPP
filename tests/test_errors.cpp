@@ -178,6 +178,94 @@ namespace {
         rejected("100\n2\n100 SHL", mismatch);
         rejected("100\n1\n100 SHL\n101 SHL", mismatch);
     }
+    /** @brief Wrong indexes are ignored, clearing works, the lowest interrupt is found. */
+    void test_interrupt_register()
+    {
+        Computer computer;
+        ComputerLogicINTReg& reg = computer.m_RegINT;
+        CHECK(reg.isAllElementsFalse());
+
+        reg.setValue(255, true);
+        reg.setValue(7, true);
+        CHECK(!reg.isAllElementsFalse());
+        CHECK(reg.GetMinOneBit() == 7);
+        CHECK(reg.getValue(255));
+
+        reg.clearValue();
+        CHECK(reg.isAllElementsFalse());
+        CHECK(reg.GetMinOneBit() == -1);
+
+        reg.setValue(-1, true);
+        reg.setValue(256, true);
+        CHECK(reg.isAllElementsFalse());
+        CHECK(!reg.getValue(-1) && !reg.getValue(256));
+    }
+
+    /** @brief The address of the next command is saved in 256, the handler starts at the address in cell 5. */
+    void test_interrupt_starts()
+    {
+        Run run("100\n5\n5 200\n99 7\n100 SHL\n101 SHL\n200 LDA 99", 5);
+
+        CHECK(run.reported("Perform an interrupt"));
+        CHECK(run.computer.m_Memory.getCell(256).getValueText() == "101");
+        CHECK(run.computer.m_RegICODE.getValueText() == "5");
+        CHECK(run.computer.m_RegM.getValueText() == "1");
+        CHECK(run.computer.m_RegINT.isAllElementsFalse());
+        CHECK(run.computer.m_RegA.getValueText() == "7");
+        CHECK(run.computer.m_RegPC.getValueText() == "201");
+
+        Run quiet("100\n1\n100 SHL");
+        CHECK(!quiet.reported("Perform an interrupt"));
+
+        Run wrong_handler("100\n2\n5 -1\n100 SHL", 5);
+        CHECK(wrong_handler.reported("ERROR: Address -1 is outside the memory"));
+    }
+
+    /** @brief IRET is recognized after the program has been loaded into memory. */
+    void test_iret_message()
+    {
+        Run run("100\n1\n100 IRET");
+        CHECK(run.reported("End of interrupt"));
+
+        Run other("100\n1\n100 SHL");
+        CHECK(!other.reported("End of interrupt"));
+    }
+
+    /** @brief A new program starts with an empty IR. */
+    void test_reset_clears_ir()
+    {
+        Run run("100\n1\n100 SHL");
+        CHECK(run.computer.m_RegIR.getValueText() == "SHL");
+        run.computer.resetAll();
+        CHECK(run.computer.m_RegIR.getValueText() == "0");
+    }
+
+    /** @brief A command is not a number: the program stops. */
+    void test_command_as_data()
+    {
+        Run run("100\n3\n99 7\n100 LDA 101\n101 STA 99");
+
+        CHECK(run.reported("ERROR: This line is command line and contains no data"));
+        CHECK(run.steps.back() == "End of running");
+        CHECK(run.computer.m_RegA.getValueText() == "0");
+        CHECK(run.computer.m_RegPC.getValueText() == "101");
+        CHECK(run.computer.m_Memory.getCell(99).getValueText() == "7");
+    }
+
+    /** @brief The memory ends at 32767: the program stops instead of the simulator. */
+    void test_address_outside_memory()
+    {
+        Run index("100\n3\n99 32767\n100 LDX 99\n101 LDA 1 1");
+        CHECK(index.reported("ERROR: Address 32768 is outside the memory"));
+        CHECK(index.steps.back() == "End of running");
+
+        Run last_cell("32767\n1\n32767 SHL");
+        CHECK(last_cell.reported("ERROR: Address 32768 is outside the memory"));
+
+        Run jump_back("32767\n2\n32767 JMP 50\n50 5");    // a jump from the last cell is correct
+        CHECK(!jump_back.reported("ERROR"));
+        CHECK(jump_back.computer.m_RegPC.getValueText() == "50");
+    }
 } // namespace
 
 void test_errors()
@@ -188,4 +276,10 @@ void test_errors()
     test_compiler_errors();
     test_number_range();
     test_program_header();
+    test_interrupt_register();
+    test_interrupt_starts();
+    test_iret_message();
+    test_reset_clears_ir();
+    test_command_as_data();
+    test_address_outside_memory();
 }

@@ -95,6 +95,13 @@ void ControlUnit::SetM(int val)
 }
 
 
+void ControlUnit::CheckAddress(int address)
+{
+  if (address < 0 || address >= MEMORY_SIZE)
+    throw ProgramError("ERROR: Address " + to_string(address) + " is outside the memory (0 - " + to_string(MEMORY_SIZE - 1) + ")");
+}
+
+
 void ControlUnit::SetMAR()
 {
   const AssemblerCommand *command = getCurrentCommand();
@@ -109,6 +116,7 @@ void ControlUnit::SetMAR()
   {
     int x = ((AssemblerData *)computer.m_RegX.getValue())->getNumber();
     int mar_address = address + x;
+    CheckAddress(mar_address);
 
     SetNumber("Indirect addressing mode: 'X' = " + to_string(x) + ", IR[AD] = " + to_string(address) +
       ", Set value " + to_string(x) + " + " + to_string(address) + " = " + to_string(mar_address) + " in register 'MAR'",
@@ -176,7 +184,7 @@ void ControlUnit::ExecuteAssemblyLine()
     SetF(1);
   SetCurrentOperString("    ", "End of command execution");
 
-  if (command->getCommandType() == IRET)
+  if (command->getAssemblerCommand() == IRET)
     SetCurrentOperString("", "End of interrupt");
 }
 
@@ -212,11 +220,7 @@ void ControlUnit::MoveDataFromMemToMBR()
   const ComputerLogicBuffer &cell = computer.m_Memory.getCell(addr);
 
   if (cell.getValue()->getType() == ASSEMBER_COMMAND)
-  {
-    SetCurrentOperString("", "ERROR: This line is command line and contains no data");
-    return;
-    // STOP RUNNING
-  }
+    throw ProgramError("ERROR: This line is command line and contains no data");
 
   CopyValue("Copy value " + cell.getValueText() + " from memory to memory data bus",
     cell, computer.m_BusMEM_Data);
@@ -229,6 +233,11 @@ void ControlUnit::MoveDataFromMemToMBR()
 
 void ControlUnit::PerformInt()
 {
+  // ICODE holds the lowest of the waiting interrupts
+  computer.getNotifier().transfer({ &computer.m_RegINT }, computer.m_RegICODE);
+  AssemblerData index(computer.m_RegINT.GetMinOneBit());
+  computer.m_RegICODE.setValue(&index);
+
   SetCurrentOperString("    ", "Copy PC value in address 256 of main memory - saving next assembly line address");
 
   Set256ToMAR();

@@ -1,4 +1,5 @@
 #pragma once
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include "../Assembler Program/AssemblerLine.h"
@@ -7,6 +8,14 @@
 class Computer;
 class ComputerLogicBuffer;
 class ComputerLogicElement;
+
+
+// The program did something the computer cannot do, so its run ends
+class ProgramError : public std::runtime_error
+{
+public:
+  using std::runtime_error::runtime_error;
+};
 
 
 // The control unit of one computer: fetches the command at PC into IR and
@@ -42,6 +51,7 @@ public:
   void SetM(int val);
   void SetC(int val);
 
+  static void CheckAddress(int address);   // throws ProgramError if there is no such cell
   void SetMAR();
   void MoveCommandFromMemToIR();
   void SetRWandAddressBus(int value);

@@ -1,19 +1,17 @@
 #include "ComputerLogicINTReg.h"
+#include <algorithm>
 
 
 
 ComputerLogicINTReg::ComputerLogicINTReg(const Notifier &notifier, int type, size_t size, const char* name, int id) :
-  ComputerLogicElement(notifier, type, name, id)
+  ComputerLogicElement(notifier, type, name, id), bits(size, false)
 {
- // bits.reserve(size);
-  bits.resize(size, false);
-  clearValue();
 }
 
 
 void ComputerLogicINTReg::setValue(int ind, bool val)
 {
-  if (ind < 0 || ind > 256)
+  if (ind < 0 || ind >= static_cast<int>(bits.size()))
     return;
 
   bits[ind] = val;
@@ -24,7 +22,7 @@ void ComputerLogicINTReg::setValue(int ind, bool val)
 
 bool ComputerLogicINTReg::getValue(int ind) const
 {
-  return bits[ind];
+  return ind >= 0 && ind < static_cast<int>(bits.size()) && bits[ind];
 }
 
 
@@ -39,36 +37,22 @@ string ComputerLogicINTReg::getValueText() const
 
 void ComputerLogicINTReg::clearValue()
 {
-  for (bool var : bits)
-  {
-    var = false;
-  }
+  if (isAllElementsFalse())   // already clear
+    return;
+
+  fill(bits.begin(), bits.end(), false);
+  notifyChanged();
 }
 
 
-int ComputerLogicINTReg::GetMinOneBit()
+int ComputerLogicINTReg::GetMinOneBit() const
 {
-	for (short i = 0; i < 256; i++)
-	{
-		if (bits[i] == true)
-			return i;
-	}
-	return -1;
+  const auto found = find(bits.begin(), bits.end(), true);
+  return found != bits.end() ? static_cast<int>(found - bits.begin()) : -1;
 }
 
 
-bool ComputerLogicINTReg::isAllElementsFalse()
+bool ComputerLogicINTReg::isAllElementsFalse() const
 {
-  for (bool var : bits)
-  {
-    if (var == false)
-      return true;
-  }
-  return false;
-}
-
-
-ComputerLogicINTReg::~ComputerLogicINTReg()
-{
-  clearValue();
+  return GetMinOneBit() == -1;
 }

@@ -9,6 +9,7 @@ void Computer::resetAll()
   m_RegPC.clearValue();
   m_RegX.clearValue();
   m_RegMAR.clearValue();
+  m_RegIR.clearValue();
   m_RegICODE.clearValue();
   m_RegSW.clearValue();
   m_RegINT.clearValue();
