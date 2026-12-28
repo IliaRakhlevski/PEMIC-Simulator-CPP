@@ -15,6 +15,9 @@ void test_running();
 /** @brief The instructions one by one. */
 void test_commands();
 
+/** @brief The cycles tick by tick, pause and step. */
+void test_ticks();
+
 /** @brief Mistakes that were fixed and must not come back. */
 void test_errors();
 

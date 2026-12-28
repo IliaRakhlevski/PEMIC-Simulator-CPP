@@ -10,6 +10,42 @@ ControlUnit::ControlUnit(Computer &usedComputer) : computer(usedComputer)
 }
 
 
+void ControlUnit::reset()
+{
+  counter = 0;
+  tickCount = 0;
+  halted = false;
+  setE(0);
+  setF(1);
+}
+
+
+Cycle ControlUnit::getCycle() const
+{
+  if (computer.m_RegE.getNumber() == 1)
+    return Cycle::EXECUTE;
+  return computer.m_RegF.getNumber() == 1 ? Cycle::FETCH : Cycle::INTERRUPT;
+}
+
+
+void ControlUnit::tick()
+{
+  if (halted)
+    return;
+
+  switch (getCycle())
+  {
+    case Cycle::FETCH:     fetch(counter);     break;
+    case Cycle::EXECUTE:   execute(counter);   break;
+    case Cycle::INTERRUPT: interrupt(counter); break;
+  }
+
+  tickCount++;
+  if (!halted)
+    counter = (counter + 1) % 4;   // two bits: 0 comes after 3
+}
+
+
 const Word& ControlUnit::getCurrentCommand() const
 {
   const Word &command = computer.m_RegIR.getValue();
@@ -166,55 +202,108 @@ void ControlUnit::setRWandAddressBusIO(int value)
 }
 
 
-void ControlUnit::moveCommandFromMemToIR()
+void ControlUnit::fetch(int time)
 {
-  setCurrentOperString("    ", "Copy assembly command from memory to register 'IR'");
+  switch (time)
+  {
+    case 0:
+      setCurrentOperString("    ", "Copy assembly command from memory to register 'IR'");
+      copyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MAR'",
+        computer.m_RegPC, computer.m_RegMAR);
+      break;
 
-  copyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MAR'",
-    computer.m_RegPC, computer.m_RegMAR);
+    case 1:
+      moveCommandFromMemToMBR();
+      setCurrentOperString("        ", "Increment value of register 'PC'");
+      setPC(computer.m_RegPC.getNumber() + 1);
+      break;
 
-  setRWandAddressBus(1);
+    case 2:
+      copyValue("Copy command '" + computer.m_RegMBR.getValueText() + "' from register 'MBR' to register 'IR'",
+        computer.m_RegMBR, computer.m_RegIR);
+      break;
 
-  // set command from memory to data bus
-  const int address = computer.m_BusMEM_Add.getNumber();
-  const ComputerLogicBuffer &cell = computer.m_Memory.getCell(address);
-  copyValue("Copy command '" + cell.getValueText() + "' from memory to memory data bus",
-    cell, computer.m_BusMEM_Data);
-
-  // set command from memory data bus to MBR
-  copyValue("Copy command '" + computer.m_BusMEM_Data.getValueText() + "' from memory data bus to register 'MBR'",
-    computer.m_BusMEM_Data, computer.m_RegMBR);
-
-  // increment PC value
-  setCurrentOperString("        ", "Increment value of register 'PC'");
-  setPC(computer.m_RegPC.getNumber() + 1);
-
-  // set command to IR
-  copyValue("Copy command '" + computer.m_RegMBR.getValueText() + "' from register 'MBR' to register 'IR'",
-    computer.m_RegMBR, computer.m_RegIR);
-
-  setE(1);
-  setF(0);
-
-  setCurrentOperString("    ", "End of assembly command copy from memory to register 'IR'");
+    case 3:
+      setE(1);
+      setF(0);
+      setCurrentOperString("    ", "End of assembly command copy from memory to register 'IR'");
+      break;
+  }
 }
 
 
-void ControlUnit::executeAssemblyLine()
+void ControlUnit::execute(int time)
 {
   const Word command = getCurrentCommand();
-  PerformAssemblerCommand::get(command.getOpcode()).performCommand(*this, command);
-  if (halted)
-    return;
+  const PerformAssemblerCommand &performer = PerformAssemblerCommand::get(command.getOpcode());
 
-  setE(0);
-  if (computer.m_RegM.getNumber() == 1 ||
-      computer.m_RegINT.isAllElementsFalse())
-    setF(1);
-  setCurrentOperString("    ", "End of command execution");
+  switch (time)
+  {
+    case 0:
+      setCurrentOperString("    ", std::string("Execute ") + InstructionTable::findByOpcode(command.getOpcode())->name + " command");
+      performer.t0(*this, command);
+      break;
 
-  if (command.getOpcode() == Opcode::IRET)
-    setCurrentOperString("", "End of interrupt");
+    case 1:
+      performer.t1(*this, command);
+      break;
+
+    case 2:
+      performer.t2(*this, command);
+      break;
+
+    case 3:   // the same for all commands
+      setE(0);
+      if (computer.m_RegM.getNumber() == 1 ||
+          computer.m_RegINT.isAllElementsFalse())
+        setF(1);
+      setCurrentOperString("    ", "End of command execution");
+
+      if (command.getOpcode() == Opcode::IRET)
+        setCurrentOperString("", "End of interrupt");
+      break;
+  }
+}
+
+
+void ControlUnit::interrupt(int time)
+{
+  switch (time)
+  {
+    case 0:
+      // ICODE holds the lowest of the waiting interrupts
+      setNumber({ &computer.m_RegINT }, computer.m_RegICODE, computer.m_RegINT.getMinOneBit());
+
+      setCurrentOperString("    ", "Copy PC value in address 256 of main memory - saving next assembly line address");
+      set256ToMAR();
+      copyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MBR'",
+        computer.m_RegPC, computer.m_RegMBR);
+      break;
+
+    case 1:
+      moveDataFromMBRToMem();
+      setM(1);
+
+      // the interrupt no longer waits
+      computer.getNotifier().transfer({}, computer.m_RegINT);
+      computer.m_RegINT.setValue(computer.m_RegICODE.getNumber(), false);
+      break;
+
+    case 2:
+      // the cell with the number of the interrupt holds the address of its procedure
+      setCurrentOperString("    ", "Go to interrupt procedure");
+      copyValue("Copy value " + computer.m_RegICODE.getValueText() + " from register 'ICODE' to register 'MAR'",
+        computer.m_RegICODE, computer.m_RegMAR);
+      moveDataFromMemToMBR();
+      break;
+
+    case 3:
+      copyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to register 'PC'",
+        computer.m_RegMBR, computer.m_RegPC);
+      setF(1);
+      setCurrentOperString("    ", "Performing of interrupt procedure");
+      break;
+  }
 }
 
 
@@ -236,6 +325,20 @@ void ControlUnit::moveDataFromMBRToMem()
     { &computer.m_BusMEM_Data }, computer.m_Memory.getCell(address));
 
   computer.m_Memory.setCellValue(address, computer.m_BusMEM_Data.getValue());
+}
+
+
+void ControlUnit::moveCommandFromMemToMBR()
+{
+  setRWandAddressBus(1);
+
+  const int address = computer.m_BusMEM_Add.getNumber();
+  const ComputerLogicBuffer &cell = computer.m_Memory.getCell(address);
+  copyValue("Copy command '" + cell.getValueText() + "' from memory to memory data bus",
+    cell, computer.m_BusMEM_Data);
+
+  copyValue("Copy command '" + computer.m_BusMEM_Data.getValueText() + "' from memory data bus to register 'MBR'",
+    computer.m_BusMEM_Data, computer.m_RegMBR);
 }
 
 
@@ -290,46 +393,6 @@ void ControlUnit::moveDataFromMBRToIO()
 }
 
 
-void ControlUnit::performInt()
-{
-  // ICODE holds the lowest of the waiting interrupts
-  setNumber({ &computer.m_RegINT }, computer.m_RegICODE, computer.m_RegINT.getMinOneBit());
-
-  setCurrentOperString("    ", "Copy PC value in address 256 of main memory - saving next assembly line address");
-
-  set256ToMAR();
-
-  copyValue("Copy value " + computer.m_RegPC.getValueText() + " from register 'PC' to register 'MBR'",
-    computer.m_RegPC, computer.m_RegMBR);
-
-  moveDataFromMBRToMem();
-
-  setM(1);
-
-  // the interrupt no longer waits
-  computer.getNotifier().transfer({}, computer.m_RegINT);
-  computer.m_RegINT.setValue(computer.m_RegICODE.getNumber(), false);
-
-  // Go to interrupt procedure
-  setCurrentOperString("    ", "Go to interrupt procedure");
-
-  // Set value of ICODE (index of interrupt) in MAR
-  copyValue("Copy value " + computer.m_RegICODE.getValueText() + " from register 'ICODE' to register 'MAR'",
-    computer.m_RegICODE, computer.m_RegMAR);
-
-  // move address of interrupt procedure
-  moveDataFromMemToMBR();
-
-  // move interrupt address from MBR to PC
-  copyValue("Copy value " + computer.m_RegMBR.getValueText() + " from register 'MBR' to register 'PC'",
-    computer.m_RegMBR, computer.m_RegPC);
-
-  setF(1);
-
-  setCurrentOperString("    ", "Performing of interrupt procedure");
-}
-
-
 void ControlUnit::moveDataFromMBRToAluMBR()
 {
   copyValue("Copy value " + computer.m_RegMBR.getValueText() + " from 'MBR' to register 'ALU MBR' in ALU",
@@ -351,16 +414,11 @@ void ControlUnit::moveDataFromAluResToA()
 }
 
 
-void ControlUnit::performALUCommand(const Word &command, const std::string &message)
+// SHL has no operand in memory; for the others it is already in MBR
+void ControlUnit::performALUCommand(const Word &command)
 {
-  setCurrentOperString("    ", message);
-
   if (command.getOpcode() != Opcode::SHL)
-  {
-    setMAR();
-    moveDataFromMemToMBR();
     moveDataFromMBRToAluMBR();
-  }
 
   moveDataFromAToAluA();
 

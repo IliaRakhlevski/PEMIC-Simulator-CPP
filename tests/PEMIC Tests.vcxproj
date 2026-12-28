@@ -83,6 +83,7 @@
     <ClCompile Include="..\Assembler Program\InstructionTable.cpp" />
     <ClCompile Include="..\Assembler Program\PerformAssemblerCommand.cpp" />
     <ClCompile Include="..\Assembler Program\ProgramRunning.cpp" />
+    <ClCompile Include="..\Assembler Program\RunState.cpp" />
     <ClCompile Include="..\Assembler Program\StringUtils.cpp" />
     <ClCompile Include="..\Computer Logic Elements\Computer.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicBuffer.cpp" />
@@ -96,6 +97,7 @@
     <ClCompile Include="test_commands.cpp" />
     <ClCompile Include="test_errors.cpp" />
     <ClCompile Include="test_running.cpp" />
+    <ClCompile Include="test_ticks.cpp" />
     <ClCompile Include="test_word.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -109,6 +111,7 @@
     <ClInclude Include="..\Assembler Program\InstructionTable.h" />
     <ClInclude Include="..\Assembler Program\PerformAssemblerCommand.h" />
     <ClInclude Include="..\Assembler Program\ProgramRunning.h" />
+    <ClInclude Include="..\Assembler Program\RunState.h" />
     <ClInclude Include="..\Assembler Program\StringUtils.h" />
     <ClInclude Include="..\Computer Logic Elements\Computer.h" />
     <ClInclude Include="..\Computer Logic Elements\ComputerLogicBuffer.h" />

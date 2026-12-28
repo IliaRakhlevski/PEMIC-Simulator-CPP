@@ -1,5 +1,6 @@
 #pragma once
 #include "Word.h"
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -18,12 +19,28 @@ public:
 };
 
 
-// The control unit of one computer: fetches the command at PC into IR and
-// executes it. Its functions are the micro-operations the commands are made of.
+// What the control unit is doing; the flags F and E tell it.
+enum class Cycle
+{
+  FETCH,      // F = 1, E = 0: the command at PC goes to IR
+  EXECUTE,    // F = 0, E = 1: the command in IR is performed
+  INTERRUPT   // F = 0, E = 0: PC is saved and receives the address of the handler
+};
+
+
+// The control unit of one computer. Every cycle takes four ticks, t0 - t3, and
+// tick() performs one of them. When the ticks come is decided outside.
+// The other functions are the micro-operations the ticks are made of.
 class ControlUnit
 {
   Computer &computer;
-  bool halted = false;    // HLT has stopped the counter of the control unit
+  int counter = 0;               // CTR, two bits: the number of the next tick, 0 - 3
+  std::uint64_t tickCount = 0;   // all ticks since the start, only to be shown
+  bool halted = false;           // HLT has stopped CTR
+
+  void fetch(int time);
+  void execute(int time);
+  void interrupt(int time);
 
   void setBuses(const std::string &name, ComputerLogicBuffer &addressBus, ComputerLogicBuffer &rwBus, int value);
 
@@ -33,7 +50,14 @@ public:
 
   Computer& getComputer() { return computer; }
 
-  void setHalted(bool value) { halted = value; }
+  void reset();   // before a program starts: t0 of the fetch cycle
+  void tick();    // does nothing after HLT
+
+  Cycle getCycle() const;
+  int getCounter() const { return counter; }
+  std::uint64_t getTickCount() const { return tickCount; }
+
+  void halt() { halted = true; }
   bool isHalted() const { return halted; }
 
   // the command in IR
@@ -61,19 +85,17 @@ public:
   static void checkAddress(int address);   // throws ProgramError if there is no such cell
   static void checkPort(int number);       // the same for a port
   void setMAR();
-  void moveCommandFromMemToIR();
   void setRWandAddressBus(int value);
   void setRWandAddressBusIO(int value);
-  void executeAssemblyLine();
-  void performInt();
   void set256ToMAR();
   void moveDataFromMBRToMem();
+  void moveCommandFromMemToMBR();
   void moveDataFromMemToMBR();
   void moveDataFromIOToMBR();
   void moveDataFromMBRToIO();
   void moveDataFromMBRToAluMBR();
   void moveDataFromAToAluA();
   void moveDataFromAluResToA();
-  void performALUCommand(const Word &command, const std::string &message);
+  void performALUCommand(const Word &command);
   void performALUOperation(const Word &command);
 };

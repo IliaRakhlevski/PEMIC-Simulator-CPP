@@ -20,7 +20,7 @@
 <rect x="20" y="190" width="300" height="95" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
 <text x="36" y="220" font-size="17" fill="#164e63" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">ProgramRunning</text>
 <text x="36" y="244" font-size="14" fill="#475569">loads the program into memory,</text>
-<text x="36" y="264" font-size="14" fill="#475569">repeats fetch and execute</text>
+<text x="36" y="264" font-size="14" fill="#475569">gives ticks: run, pause, step</text>
 <rect x="410" y="190" width="300" height="95" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
 <text x="426" y="220" font-size="17" fill="#164e63" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">ControlUnit</text>
 <text x="426" y="244" font-size="14" fill="#475569">micro-operations; calls the class</text>
@@ -54,7 +54,7 @@
 <polyline points="950,115 950,152 260,152 260,187" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <text x="600" y="145" font-size="13" fill="#475569" text-anchor="middle">program lines</text>
 <polyline points="320,237 407,237" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
-<text x="363" y="228" font-size="13" fill="#475569" text-anchor="middle">each step</text>
+<text x="363" y="228" font-size="13" fill="#475569" text-anchor="middle">tick()</text>
 <polyline points="710,237 797,237" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <text x="753" y="228" font-size="13" fill="#475569" text-anchor="middle">A, MBR</text>
 <polyline points="797,262 713,262" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>

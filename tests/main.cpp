@@ -11,6 +11,7 @@ int main(int argc, char* argv[])
     test_word();
     test_running();
     test_commands();
+    test_ticks();
     test_errors();
     test_reference(argc > 1 ? argv[1] : "reference");
 

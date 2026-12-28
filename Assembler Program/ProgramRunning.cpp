@@ -25,6 +25,7 @@ void ProgramRunning::addObserver(ISimulatorObserver &observer)
 
 void ProgramRunning::loadProgToMemory()
 {
+  state = &RunState::stopped();
   computer.resetAll();
 
   for (const AssemblerLine &line : program.lines)
@@ -32,9 +33,8 @@ void ProgramRunning::loadProgToMemory()
 }
 
 
-void ProgramRunning::startProgramRunning()
+void ProgramRunning::begin()
 {
-  cpu.setHalted(false);
   cpu.setCurrentOperString("", "Start of running");
   cpu.setCurrentOperString("", "Perform some initializations");
 
@@ -42,54 +42,73 @@ void ProgramRunning::startProgramRunning()
   cpu.setPC(program.startAddress);
 
   cpu.setCurrentOperString("    ", "Set Execution and Fetch flags");
-  cpu.setE(0);
-  cpu.setF(1);
+  cpu.reset();
 }
 
 
-void ProgramRunning::continueProgramRunning()
+void ProgramRunning::end()
+{
+  state = &RunState::stopped();
+  cpu.setCurrentOperString("", "End of running");
+}
+
+
+bool ProgramRunning::beginCycle()
+{
+  if (cpu.getCycle() == Cycle::INTERRUPT)
+    cpu.setCurrentOperString("", "Perform an interrupt");
+
+  if (cpu.getCycle() != Cycle::FETCH)
+    return true;
+
+  const int address = computer.m_RegPC.getNumber();
+  cpu.setCurrentOperString("", "Executing of assembly line at address " + std::to_string(address));
+  ControlUnit::checkAddress(address);
+
+  const Word &word = computer.m_Memory.getCell(address).getValue();
+  if (word.isCommand())
+    return true;
+
+  cpu.setCurrentOperString("", word.isEmpty()
+    ? "Current assembly line is NULL. End of program running"
+    : "Current assembly line is DATA line. End of program running");
+  return false;
+}
+
+
+void ProgramRunning::performTick()
 {
   try
   {
-    while (true)
+    if (cpu.getCounter() == 0 && !beginCycle())
     {
-      const int address = computer.m_RegPC.getNumber();
-      cpu.setCurrentOperString("", "Executing of assembly line at address " + std::to_string(address));
-      ControlUnit::checkAddress(address);
-
-      const Word &word = computer.m_Memory.getCell(address).getValue();
-      if (!word.isCommand())
-      {
-        cpu.setCurrentOperString("", word.isEmpty()
-          ? "Current assembly line is NULL. End of program running"
-          : "Current assembly line is DATA line. End of program running");
-        break;
-      }
-
-      cpu.moveCommandFromMemToIR();
-      cpu.executeAssemblyLine();
-      if (cpu.isHalted())
-        break;
-
-      // ask for interrupt
-      if (!computer.m_RegINT.isAllElementsFalse() && computer.m_RegM.getNumber() == 0)
-      {
-        cpu.setCurrentOperString("", "Perform an interrupt");
-        cpu.performInt();
-      }
+      end();
+      return;
     }
+
+    cpu.tick();
+    if (cpu.isHalted())
+      end();
   }
   catch (const ProgramError &error)
   {
     cpu.setCurrentOperString("", error.what());
+    end();
   }
+}
 
-  cpu.setCurrentOperString("", "End of running");
+
+void ProgramRunning::performStep()
+{
+  do
+    performTick();
+  while (!isStopped() && (cpu.getCounter() != 0 || cpu.getCycle() == Cycle::EXECUTE));
 }
 
 
 void ProgramRunning::run()
 {
-  startProgramRunning();
-  continueProgramRunning();
+  start();
+  while (isRunning())
+    tick();
 }

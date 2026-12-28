@@ -4,7 +4,7 @@
 
 A simulator of **PEMIC** (Pedagogical Model of Instruction Computer), a teaching model of a
 von Neumann computer. It compiles a program written in PEMIC assembly language, loads it into the
-simulated memory and executes it one micro-operation at a time. Every transfer between registers,
+simulated memory and executes it tick by tick, as the clock of a real machine would. Every transfer between registers,
 buses, memory and the ALU is written to the console in plain words.
 
 The simulator core is standard C++17 and uses no operating system API and no third-party library.
@@ -83,7 +83,7 @@ A second set of three buses leads to the four 8-bit ports of the I/O device. `IN
 ## How information moves
 
 The CPU repeats two cycles: **fetch** an instruction from memory, then **execute** it. The diagrams
-follow this program, which adds two numbers:
+follow this program, which adds two numbers (how the steps are divided into ticks is shown [below](#ticks)):
 
     101
     5
@@ -178,6 +178,25 @@ After every instruction the CPU looks at INT. If a request waits and M = 0:
 
 `IRET` ends the handler: it clears M and copies the low 15 bits of cell 256 back to PC.
 
+### Ticks
+
+Each cycle takes four ticks, t0–t3, so an ordinary instruction takes eight. The counter of the ticks is
+called CTR in the book. It has two bits: after 3 comes 0, and the next cycle begins.
+
+| | Fetch (F = 1, E = 0) | Execute (F = 0, E = 1), here `ADD 99` | Interrupt (F = 0, E = 0) |
+|---|---|---|---|
+| t0 | MAR ← PC | MAR ← IR[AD] | ICODE ← INT, MAR ← 256, MBR ← PC |
+| t1 | MBR ← Mem[MAR], PC ← PC + 1 | MBR ← Mem[MAR] | Mem[MAR] ← MBR, M ← 1, clear the bit of INT |
+| t2 | IR ← MBR | A ← A + MBR, flags | MAR ← ICODE, MBR ← Mem[MAR] |
+| t3 | F ← 0, E ← 1 | E ← 0; F ← 1 unless an interrupt must start | PC ← MBR, F ← 1 |
+
+Some instructions have nothing to do on some ticks: a jump works on t0 and is idle on t1 and t2. `HLT` stops
+CTR on t0, and the program ends.
+
+The fetch and execute cycles are divided as in the book. The interrupt cycle is not: in the book cells 0–255 hold
+`JMP` instructions and PC receives ICODE itself. Here, as in the C# version, they hold the addresses of the
+handlers, so the address is read on t2 and t3.
+
 ### Copying to a wider register
 
 `IN`, `OUT`, `STX` and `STSW` copy 8, 15 or 5 bits to a register of 24 bits. The other bits become 0, as in
@@ -226,10 +245,11 @@ The program stops when it reaches a cell that holds no instruction.
 | `Assembler Program` | `Compiler`, `StringUtils` | check the program text and turn it into words |
 | | `CompiledProgram`, `AssemblerLine` | the compiled program: address and content of every line |
 | | `InstructionTable` | all instructions: name, opcode, operands; kept in dictionaries |
-| | `ProgramRunning` | loads the program into memory and runs it |
-| | `PerformAssemblerCommand` and 20 derived classes | what each instruction does; `get()` finds the object for an opcode |
+| | `ProgramRunning` | loads the program into memory and runs it: start, pause, tick, step |
+| | `RunState` and 3 derived classes | stopped, running or paused: what start, pause, tick and step do |
+| | `PerformAssemblerCommand` and 20 derived classes | what each instruction does on t0, t1 and t2; `get()` finds the object for an opcode |
 | `Computer Logic Elements` | `Computer` | owns all parts of the machine |
-| | `ControlUnit` | fetches and executes instructions on one computer; contains the shared micro-operations |
+| | `ControlUnit` | `tick()` performs one tick of a cycle on one computer; contains the shared micro-operations |
 | | `ComputerLogicBuffer` | one register, flag, bus, port or memory cell |
 | | `ComputerLogicMemory` | the main memory, 32768 buffers |
 | | `ComputerLogicINTReg` | the interrupt register |
@@ -243,6 +263,7 @@ The program stops when it reaches a cell that holds no instruction.
 | `tests` | `test_reference.cpp` | comparison with the C# version |
 | | `test_errors.cpp` | mistakes that were fixed and must not come back |
 | | `test_commands.cpp` | instructions one by one |
+| | `test_ticks.cpp` | every cycle and instruction tick by tick, pause and step |
 | | `test_running.cpp` | programs without a log from the C# version, two computers at once |
 | | `test_word.cpp` | the 24-bit word and the opcodes |
 
@@ -266,8 +287,8 @@ A triangle means inheritance, a diamond means ownership.
    `Word::fromNumber()`.
 2. `main()` creates a `Computer`, passes it with the compiled program to `ProgramRunning`, adds the
    observers and calls `loadProgToMemory()`. The machine is reset and every line is copied to its memory cell.
-3. `run()` writes the start address to PC and repeats fetch and execute until PC points to a cell
-   without an instruction.
+3. `run()` writes the start address to PC and calls `tick()` until PC points to a cell
+   without an instruction, `HLT` is executed or an error is found.
 
 If the program has errors, `main()` prints `CompiledProgram::errors` and does not start it.
 
@@ -275,13 +296,36 @@ If the program has errors, `main()` prints `CompiledProgram::errors` and does no
 
 This is what happens during `ADD 99`:
 
-![Call sequence: ProgramRunning looks at the next cell, calls moveCommandFromMemToIR, then executeAssemblyLine, which calls performCommand of the ADD class; the shared micro-operations of ControlUnit change the Computer and use DataOperation](docs/images/calls.svg)
+![Call sequence: ProgramRunning looks at the next cell, calls tick four times for the fetch cycle and four times for the execute cycle, which calls t0, t1 and t2 of the ADD class; the shared micro-operations of ControlUnit change the Computer and use DataOperation](docs/images/calls.svg)
 
 `ProgramRunning` does not know which instruction it executes. `ControlUnit` takes the opcode from IR,
-finds the object for it and calls the virtual `performCommand()`: the class of the instruction decides what to do. That class is short, because the
+finds the object for it and calls the virtual `t0()`, `t1()` or `t2()`: the class of the instruction decides what to do.
+t3 is the same for all instructions, so `ControlUnit` performs it itself. The classes are short, because the
 micro-operations are functions of `ControlUnit`, which it receives as a parameter: for example `setMAR()`,
 `moveDataFromMemToMBR()` and `moveDataFromAluResToA()`. They all use `copyValue()` or `setNumber()`, which
 report the step and the transfer and then change the element.
+
+### Run, pause and step
+
+The core knows nothing about real time: the clock is outside and calls `tick()`. In the console it is a loop
+without delays, which is what `run()` does:
+
+    pr.start();
+    while (pr.isRunning())
+      pr.tick();
+
+A graphical interface can call `tick()` from a timer, whose interval is then the speed of the computer. One
+clock can serve several computers.
+
+| | Stopped | Running | Paused |
+|---|---|---|---|
+| `start()` | begins the program | – | continues |
+| `pause()` | – | pauses, also in the middle of an instruction | – |
+| `tick()` | begins the program, one tick, pauses | one tick | one tick, still paused |
+| `step()` | begins the program, one instruction, pauses | to the end of the instruction | to the end of the instruction, still paused |
+
+The interrupt cycle is a step of its own. `getControlUnit()` tells the cycle, the number of the next tick and how many
+ticks the program has taken.
 
 ### Notifications
 
@@ -315,6 +359,7 @@ observer of its own and also checks the sources and destinations of whole instru
 |---|---|
 | Command | `PerformAssemblerCommand` and its 20 derived classes |
 | Factory | `PerformAssemblerCommand::get()` gives the object for an opcode from a dictionary; there is one for every instruction |
+| State | `RunState`: `StoppedState`, `RunningState` and `PausedState` |
 | Observer | `ISimulatorObserver` and `Notifier` |
 | Dependency injection | `main()` creates the computer and the observers and passes them to `ProgramRunning` |
 
@@ -347,6 +392,9 @@ The accepted differences in wording are listed in the test.
 
 `tests/test_commands.cpp` checks instructions one by one: the flags, every bit of SW, every port, the return from
 an interrupt.
+
+`tests/test_ticks.cpp` checks what every instruction changes on each tick, the fetch and interrupt cycles, pause in the
+middle of an instruction, steps, and two computers on one clock.
 
 `tests/test_errors.cpp` checks the mistakes that were found and fixed: flags of large numbers, wrong programs,
 wrong addresses, interrupts.

@@ -28,19 +28,19 @@
 <rect x="10" y="141" width="1100" height="24" rx="4" fill="#e2e8f0" stroke="#e2e8f0" stroke-width="1"/>
 <text x="20" y="158" font-size="13" fill="#0f172a" font-weight="700">Fetch</text>
 <polyline points="110,199 327,199" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
-<rect x="119" y="179" width="174" height="16" fill="#f8fafc"/>
-<text x="122" y="192" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">moveCommandFromMemToIR()</text>
+<rect x="119" y="179" width="77" height="16" fill="#f8fafc"/>
+<text x="122" y="192" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">tick() × 4</text>
 <polyline points="330,237 787,237" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="339" y="217" width="321" height="16" fill="#f8fafc"/>
 <text x="342" y="230" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">PC → MAR → address bus … → MBR → IR</text>
 <rect x="10" y="245" width="1100" height="24" rx="4" fill="#e2e8f0" stroke="#e2e8f0" stroke-width="1"/>
 <text x="20" y="262" font-size="13" fill="#0f172a" font-weight="700">Execute</text>
 <polyline points="110,303 327,303" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
-<rect x="119" y="283" width="153" height="16" fill="#f8fafc"/>
-<text x="122" y="296" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">executeAssemblyLine()</text>
+<rect x="119" y="283" width="77" height="16" fill="#f8fafc"/>
+<text x="122" y="296" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">tick() × 4</text>
 <polyline points="330,341 557,341" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="339" y="321" width="118" height="16" fill="#f8fafc"/>
-<text x="342" y="334" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">performCommand()</text>
+<text x="342" y="334" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">t0(), t1(), t2()</text>
 <polyline points="560,379 333,379" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
 <rect x="339" y="359" width="139" height="16" fill="#f8fafc"/>
 <text x="342" y="372" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">performALUCommand()</text>
@@ -54,6 +54,6 @@
 <rect x="339" y="473" width="286" height="16" fill="#f8fafc"/>
 <text x="342" y="486" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">result → ALU RES, flags, ALU RES → A</text>
 <polyline points="330,531 787,531" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
-<rect x="339" y="511" width="90" height="16" fill="#f8fafc"/>
-<text x="342" y="524" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">E = 0, F = 1</text>
+<rect x="339" y="511" width="118" height="16" fill="#f8fafc"/>
+<text x="342" y="524" font-size="13" fill="#334155" font-family="Consolas, 'DejaVu Sans Mono', monospace">t3: E = 0, F = 1</text>
 </svg>

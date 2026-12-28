@@ -27,6 +27,7 @@ add_library(pemic_core STATIC
     "Assembler Program/InstructionTable.cpp"
     "Assembler Program/PerformAssemblerCommand.cpp"
     "Assembler Program/ProgramRunning.cpp"
+    "Assembler Program/RunState.cpp"
     "Assembler Program/StringUtils.cpp"
     "Computer Logic Elements/Computer.cpp"
     "Computer Logic Elements/ComputerLogicBuffer.cpp"
@@ -49,6 +50,7 @@ add_executable(pemic_tests
     tests/test_commands.cpp
     tests/test_errors.cpp
     tests/test_running.cpp
+    tests/test_ticks.cpp
     tests/test_word.cpp
 )
 target_link_libraries(pemic_tests PRIVATE pemic_core)

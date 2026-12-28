@@ -75,6 +75,9 @@
     <ClCompile Include="Assembler Program\ProgramRunning.cpp">
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>
+    <ClCompile Include="Assembler Program\RunState.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
     <ClCompile Include="Assembler Program\StringUtils.cpp">
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>
@@ -132,6 +135,9 @@
       <Filter>Header Files\Assembler Program</Filter>
     </ClInclude>
     <ClInclude Include="Assembler Program\ProgramRunning.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\RunState.h">
       <Filter>Header Files\Assembler Program</Filter>
     </ClInclude>
     <ClInclude Include="Assembler Program\StringUtils.h">
