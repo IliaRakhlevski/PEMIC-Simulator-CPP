@@ -150,8 +150,7 @@ A jump does not access memory. It writes its own address to PC, so the next fetc
 
 ### The same thing in the log
 
-This is what the simulator prints while executing `ADD 99` (without the prefix
-`Notification, current operation:` that starts every line):
+This is what the simulator prints while executing `ADD 99`:
 
     Execute ADD command
         Direct addressing mode: Set value IR[AD] = 99 in register 'MAR'

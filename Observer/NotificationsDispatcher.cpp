@@ -21,7 +21,7 @@ void NotificationsDispatcher::NotificationsProcess(ObserverParams *params)
 	if (params->type == CURRENT_OPER_STRING)
 	{
 		ObserverParamsCurrentString *par = dynamic_cast<ObserverParamsCurrentString*>(params);
-		cout << "Notification, current operation: " << par->currentOperString << endl;
+		cout << par->currentOperString << endl;
 	}
 
 	delete params;

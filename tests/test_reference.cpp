@@ -45,11 +45,6 @@ namespace {
         std::string text() const { return text_.str(); }
     };
 
-    bool starts_with(const std::string& text, const std::string& prefix)
-    {
-        return text.compare(0, prefix.size(), prefix) == 0;
-    }
-
     void replace(std::string& text, const std::string& from, const std::string& to)
     {
         const std::size_t at = text.find(from);
@@ -241,13 +236,7 @@ namespace {
             output = captured.text();
         }
 
-        const std::string prefix = "Notification, current operation: ";
-        std::vector<std::string> messages = split_lines(output);
-        for (std::string& message : messages)
-            if (starts_with(message, prefix))
-                message.erase(0, prefix.size());
-
-        compare_logs(normalize(split_lines(log)), normalize(messages));
+        compare_logs(normalize(split_lines(log)), normalize(split_lines(output)));
         compare_states(state, machine_state());
     }
 
