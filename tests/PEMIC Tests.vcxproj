@@ -96,6 +96,7 @@
     <ClCompile Include="..\Log.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="test_reference.cpp" />
+    <ClCompile Include="test_errors.cpp" />
     <ClCompile Include="test_running.cpp" />
     <ClCompile Include="test_word.cpp" />
     <ClCompile Include="..\Utils.cpp" />

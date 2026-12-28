@@ -35,7 +35,7 @@ void DataOperation::operationSHL()
 	C = d_a.GetBits()[23];
 
 	// set sign flag
-	S = Result.GetBits()[Result.getSignBit() - 1];
+	S = Result.GetBits()[Result.getSignBit()];
 }
 
 
@@ -63,7 +63,7 @@ void DataOperation::operationAND()
 	C = 0;
 
 	// set sign flag
-	S = Result.GetBits()[Result.getSignBit() - 1];
+	S = Result.GetBits()[Result.getSignBit()];
 }
 
 
@@ -91,7 +91,7 @@ void DataOperation::operationOR()
 	C = 0;
 
 	// set sign flag
-	S = Result.GetBits()[Result.getSignBit() - 1];
+	S = Result.GetBits()[Result.getSignBit()];
 }
 
 // CMP comparing operation
@@ -146,7 +146,7 @@ void DataOperation::operationADD()
 	C = carry;
 
 	// set sign flag
-	S = Result.GetBits()[Result.getSignBit() - 1];
+	S = Result.GetBits()[Result.getSignBit()];
 }
 
 
@@ -210,5 +210,5 @@ void DataOperation::operationSUB()
 	C = carry;
 
 	// set sign flag
-	S = Result.GetBits()[Result.getSignBit() - 1];
+	S = Result.GetBits()[Result.getSignBit()];
 }

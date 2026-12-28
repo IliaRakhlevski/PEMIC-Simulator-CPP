@@ -74,7 +74,7 @@ void PerformAssemblerCommandJG::PerformCommand(ControlUnit &cpu, AssemblerComman
 		bool flag = false;
 		if (((AssemblerData *)cpu.getComputer().m_RegO.getValue())->getNumber() != ((AssemblerData *)cpu.getComputer().m_RegS.getValue())->getNumber())
 		{
-			cur_oper_string = "O is not equal to Z";
+			cur_oper_string = "O is not equal to S";
 			flag = true;
 		}
 		if (((AssemblerData *)cpu.getComputer().m_RegZ.getValue())->getNumber() == 1)
@@ -109,7 +109,7 @@ void PerformAssemblerCommandJL::PerformCommand(ControlUnit &cpu, AssemblerComman
 		bool flag = false;
 		if (((AssemblerData *)cpu.getComputer().m_RegO.getValue())->getNumber() == ((AssemblerData *)cpu.getComputer().m_RegS.getValue())->getNumber())
 		{			
-			cur_oper_string = "O is equal to Z";
+			cur_oper_string = "O is equal to S";
 			flag = true;
 		}
 		if (((AssemblerData *)cpu.getComputer().m_RegZ.getValue())->getNumber() == 1)
@@ -153,7 +153,7 @@ void PerformAssemblerCommandLDX::PerformCommand(ControlUnit &cpu, AssemblerComma
 	// copy value (15 bits) from MBR to X	
 	Data data(DATA_REG_SIZE, false);
 	data.SetNumber((int)((AssemblerData *)cpu.getComputer().m_RegMBR.getValue())->getNumber());
-	data.ClearBits(16, 23);
+	data.ClearBits(15, 23);
 	data.GetNumberFromBits();
 	int val = data.GetNumber();
 

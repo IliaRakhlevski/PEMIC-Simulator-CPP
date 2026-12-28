@@ -140,6 +140,10 @@ namespace {
         // C#: "Set value  1 in register 'F'"
         replace(line, "Set value  ", "Set value ");
 
+        // C# writes Z here, but the condition compares O with S
+        replace(line, "O is equal to Z", "O is equal to S");
+        replace(line, "O is not equal to Z", "O is not equal to S");
+
         // C# always shows the addressing mode: "LDA 0 98" is "LDA 98"
         if (line.find("Copy command '") != std::string::npos)
             replace(line, " 0 ", " ");

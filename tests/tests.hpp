@@ -12,5 +12,8 @@ void test_word();
 /** @brief Programs without a reference log. */
 void test_running();
 
+/** @brief Mistakes that were fixed and must not come back. */
+void test_errors();
+
 /** @brief Whole programs, compared with the C# version. */
 void test_reference(const std::string& directory);

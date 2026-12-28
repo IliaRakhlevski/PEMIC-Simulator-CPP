@@ -208,6 +208,7 @@ The program stops when it reaches a cell that holds no instruction.
 | root | `Source.cpp` | `main()`: a sample program, creates the computer and the output |
 | | `Log` | writes internal errors of the core to `Log.txt` |
 | `tests` | `test_reference.cpp` | comparison with the C# version |
+| | `test_errors.cpp` | mistakes that were fixed and must not come back |
 | | `test_running.cpp` | programs without a log from the C# version, two computers at once |
 | | `test_word.cpp` | the 24-bit word and the opcodes |
 
@@ -300,8 +301,6 @@ because a register can hold either. They will be replaced by the `Word` class, w
 
 Known problems, to be fixed after the code is modernized:
 
-- S is taken from bit 22 instead of the sign bit 23, so `JG` and `JL` can be wrong for large values;
-- `LDX` keeps 16 bits instead of 15;
 - the sizes of the registers are not enforced, and the compiler accepts numbers that do not fit into 24 bits;
 - an address above 32767 ends the simulator abnormally;
 - reading an instruction as data reports an error but does not stop the program;
