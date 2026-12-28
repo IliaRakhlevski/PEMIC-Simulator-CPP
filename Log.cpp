@@ -28,12 +28,6 @@ void Log::writeToLog(int type, string strValue)
 }
 
 
-void Log::writeToLog(string strValue)
-{
-	ofstream output("Log.txt", ios::out | ios::app);
-	output << strValue << endl;
-}
-
 
 void Log::writeToLogWithElementName(int type, string strValue, string name)
 {
@@ -42,11 +36,6 @@ void Log::writeToLogWithElementName(int type, string strValue, string name)
   Log::writeToLog(type, c_str);
 }
 
-
-void Log::initLog()
-{
-  ofstream output("Log.txt", ios::out | ios::trunc);
-}
 
 Log::Log()
 {

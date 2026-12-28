@@ -37,16 +37,13 @@
 <text x="20" y="312" font-size="18" fill="#0f172a" font-weight="700">Machine and notifications</text>
 <rect x="400" y="330" width="280" height="75" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
 <text x="416" y="360" font-size="17" fill="#14532d" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">Notifier</text>
-<text x="416" y="384" font-size="14" fill="#475569">keeps a list of observers</text>
+<text x="416" y="384" font-size="14" fill="#475569">one list for the whole machine</text>
 <rect x="860" y="330" width="240" height="75" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
-<text x="876" y="360" font-size="17" fill="#14532d" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">Observer</text>
-<text x="876" y="384" font-size="14" fill="#475569">virtual update()</text>
+<text x="876" y="360" font-size="17" fill="#14532d" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">ISimulatorObserver</text>
+<text x="876" y="384" font-size="14" fill="#475569">steps, transfers, changes</text>
 <rect x="860" y="450" width="240" height="75" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
-<text x="876" y="480" font-size="17" fill="#14532d" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">NotificationsDispatcher</text>
-<text x="876" y="504" font-size="14" fill="#475569">prints to the console</text>
-<rect x="20" y="450" width="250" height="75" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
-<text x="36" y="480" font-size="17" fill="#14532d" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">CurrentOperationString</text>
-<text x="36" y="504" font-size="14" fill="#475569">text of the current step</text>
+<text x="876" y="480" font-size="17" fill="#14532d" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">ConsoleView, FileLog</text>
+<text x="876" y="504" font-size="14" fill="#475569">created in main()</text>
 <rect x="400" y="450" width="280" height="75" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
 <text x="416" y="480" font-size="17" fill="#1e3a8a" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">ComputerLogicElement</text>
 <text x="416" y="504" font-size="14" fill="#475569">type, name, id</text>
@@ -63,9 +60,8 @@
 <text x="768" y="358" font-size="13" fill="#475569" text-anchor="middle">notifies</text>
 <polygon points="980,405 972,418 988,418" fill="#ffffff" stroke="#334155" stroke-width="2"/>
 <polyline points="980,418 980,450" fill="none" stroke="#334155" stroke-width="2"/>
-<polygon points="540,405 532,418 548,418" fill="#ffffff" stroke="#334155" stroke-width="2"/>
-<polyline points="540,418 540,450" fill="none" stroke="#334155" stroke-width="2"/>
-<polyline points="540,430 145,430 145,450" fill="none" stroke="#334155" stroke-width="2"/>
+<polyline points="540,450 540,408" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="552" y="434" font-size="13" fill="#475569">tells about changes</text>
 <polygon points="540,525 532,538 548,538" fill="#ffffff" stroke="#334155" stroke-width="2"/>
 <polyline points="540,538 540,560" fill="none" stroke="#334155" stroke-width="2"/>
 <polyline points="145,560 145,546 980,546 980,560" fill="none" stroke="#334155" stroke-width="2"/>

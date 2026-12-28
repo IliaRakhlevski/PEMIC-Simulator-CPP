@@ -4,7 +4,6 @@
 
 ProgramRunning::ProgramRunning(CompiledProgram *_compiledProgram) : compiledProgram(_compiledProgram)
 {
-  PerformAssemblerCommand::currentOperString.registerObserver(NotificationsDispatcher::instance());
   PerformAssemblerCommand::currentCommand = nullptr;
   EndAddress = 0;
   progRunning = false;
@@ -13,13 +12,22 @@ ProgramRunning::ProgramRunning(CompiledProgram *_compiledProgram) : compiledProg
 
 ProgramRunning::~ProgramRunning()
 {
-  PerformAssemblerCommand::currentOperString.removeObserver(NotificationsDispatcher::instance());
+  for (ISimulatorObserver *observer : observers)
+    Computer::instance()->getNotifier().removeObserver(*observer);
+
   PerformAssemblerCommand::currentCommand = nullptr;
   delete compiledProgram;
   EndAddress = 0;
   progRunning = false;
 
 }
+
+void ProgramRunning::add_observer(ISimulatorObserver &observer)
+{
+  Computer::instance()->getNotifier().addObserver(observer);
+  observers.push_back(&observer);
+}
+
 
 void ProgramRunning::LoadProgToMemory()
 {
@@ -87,14 +95,14 @@ void ProgramRunning::ContinueProgramRunning()
   while (progRunning)
   {
     string c;
-	  c = "Executing of assembly line at address " + to_string(((AssemblerData *)Computer::instance()->m_RegPC->getValue(false))->getNumber());
+	  c = "Executing of assembly line at address " + to_string(((AssemblerData *)Computer::instance()->m_RegPC->getValue())->getNumber());
     PerformAssemblerCommand::SetCurrentOperString("", c);
 
    /* if (!progRunning)
       break;*/
 
-    AssemblerData *pc_data = dynamic_cast<AssemblerData*>(Computer::instance()->m_RegPC->getValue(false));
-    Assembler *ass_comm = Computer::instance()->m_Memory->getCellValue(static_cast<size_t>(pc_data->getNumber()), false);
+    AssemblerData *pc_data = dynamic_cast<AssemblerData*>(Computer::instance()->m_RegPC->getValue());
+    Assembler *ass_comm = Computer::instance()->m_Memory->getCellValue(static_cast<size_t>(pc_data->getNumber()));
 
     if (ass_comm == nullptr)
     {
@@ -133,7 +141,7 @@ void ProgramRunning::ContinueProgramRunning()
         break;*/
     }
 
-    if (EndAddress == ((AssemblerData*)Computer::instance()->m_RegPC->getValue(false))->getNumber())
+    if (EndAddress == ((AssemblerData*)Computer::instance()->m_RegPC->getValue())->getNumber())
     {
       PerformAssemblerCommand::SetCurrentOperString("", "Current assembly line is last address of running. End of program running");
       break;

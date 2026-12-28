@@ -16,8 +16,8 @@
     <Filter Include="Header Files\Observer">
       <UniqueIdentifier>{ad1122b5-9658-4b5f-8c02-9a2a6ab0105a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\Observer">
-      <UniqueIdentifier>{3d6bfd12-9cf8-483b-b193-c6a34a40d366}</UniqueIdentifier>
+    <Filter Include="Header Files\Output">
+      <UniqueIdentifier>{7e0d5c1a-6b0f-4c39-9a52-3f1b8a6d20c7}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source Files\Computer Logic Elements">
       <UniqueIdentifier>{89c20f3b-234e-49a5-af86-e88984035504}</UniqueIdentifier>
@@ -48,12 +48,6 @@
     <ClCompile Include="Utils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Observer\NotificationsDispatcher.cpp">
-      <Filter>Source Files\Observer</Filter>
-    </ClCompile>
-    <ClCompile Include="Observer\ObserverParams.cpp">
-      <Filter>Source Files\Observer</Filter>
-    </ClCompile>
     <ClCompile Include="Computer Logic Elements\Computer.cpp">
       <Filter>Source Files\Computer Logic Elements</Filter>
     </ClCompile>
@@ -81,9 +75,6 @@
     <ClCompile Include="Assembler Program\Compiler.cpp">
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>
-    <ClCompile Include="Assembler Program\CurrentOperationString.cpp">
-      <Filter>Source Files\Assembler Program</Filter>
-    </ClCompile>
     <ClCompile Include="Assembler Program\PerformAssemblerCommand.cpp">
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>
@@ -107,14 +98,17 @@
     <ClInclude Include="Utils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Observer\NotificationsDispatcher.h">
+    <ClInclude Include="Observer\ISimulatorObserver.h">
       <Filter>Header Files\Observer</Filter>
     </ClInclude>
-    <ClInclude Include="Observer\Observer.h">
+    <ClInclude Include="Observer\Notifier.h">
       <Filter>Header Files\Observer</Filter>
     </ClInclude>
-    <ClInclude Include="Observer\ObserverParams.h">
-      <Filter>Header Files\Observer</Filter>
+    <ClInclude Include="Output\ConsoleView.h">
+      <Filter>Header Files\Output</Filter>
+    </ClInclude>
+    <ClInclude Include="Output\FileLog.h">
+      <Filter>Header Files\Output</Filter>
     </ClInclude>
     <ClInclude Include="Computer Logic Elements\Computer.h">
       <Filter>Header Files\Computer Logic Elements</Filter>
@@ -141,9 +135,6 @@
       <Filter>Header Files\Assembler Program</Filter>
     </ClInclude>
     <ClInclude Include="Assembler Program\Compiler.h">
-      <Filter>Header Files\Assembler Program</Filter>
-    </ClInclude>
-    <ClInclude Include="Assembler Program\CurrentOperationString.h">
       <Filter>Header Files\Assembler Program</Filter>
     </ClInclude>
     <ClInclude Include="Assembler Program\PerformAssemblerCommand.h">

@@ -2,8 +2,8 @@
 
 
 
-ComputerLogicINTReg::ComputerLogicINTReg(int type, size_t size, const char* name, int id) :
-  ComputerLogicElement(type, name, id)
+ComputerLogicINTReg::ComputerLogicINTReg(const Notifier &notifier, int type, size_t size, const char* name, int id) :
+  ComputerLogicElement(notifier, type, name, id)
 {
  // bits.reserve(size);
   bits.resize(size, false);
@@ -11,29 +11,29 @@ ComputerLogicINTReg::ComputerLogicINTReg(int type, size_t size, const char* name
 }
 
 
-void ComputerLogicINTReg::setValue(int ind, bool val, bool notif)
+void ComputerLogicINTReg::setValue(int ind, bool val)
 {
   if (ind < 0 || ind > 256)
     return;
 
   bits[ind] = val;
 
-  if (notif)
-  {
-    ObserverParamsBitValue *observParams = new ObserverParamsBitValue( ind, val, this);
-    notifyObservers(observParams);
-  }
+  notifyChanged();
 }
 
 
-bool ComputerLogicINTReg::getValue(int ind, bool notif)
+bool ComputerLogicINTReg::getValue(int ind) const
 {
-  if (notif)
-  {
-    ObserverParamsBitValue *observParams = new ObserverParamsBitValue(ind, bits[ind], this);
-    notifyObservers(observParams);
-  }
   return bits[ind];
+}
+
+
+string ComputerLogicINTReg::getValueText() const
+{
+  string text;
+  for (bool bit : bits)
+    text += bit ? '1' : '0';
+  return text;
 }
 
 

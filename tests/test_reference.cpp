@@ -16,6 +16,7 @@
 #include "../Assembler Program/Compiler.h"
 #include "../Assembler Program/ProgramRunning.h"
 #include "../Computer Logic Elements/Computer.h"
+#include "../Observer/ISimulatorObserver.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -29,7 +30,62 @@
 
 namespace {
 
-    /** @brief Sends std::cout to a string for as long as the object lives. */
+    std::string value_of(Assembler* value)
+    {
+        return value->getType() == ASSEMBER_COMMAND ? "command" : value->toString();
+    }
+
+    /** @brief Writes down everything the simulator reports. */
+    class Recorder : public ISimulatorObserver
+    {
+    public:
+        std::vector<std::string> steps;
+        std::map<std::string, std::string> values;   ///< Last reported value by element name.
+        std::vector<std::string> transfers;          ///< "source + source -> destination".
+
+        void on_step(const std::string& text) override
+        {
+            CHECK(pending_.empty());                 // the announced transfer has happened
+            running_ = true;
+            steps.push_back(text);
+        }
+
+        void on_transfer(const std::vector<const ComputerLogicElement*>& from, const ComputerLogicElement& to) override
+        {
+            CHECK(pending_.empty());
+            pending_ = to.getElementName();
+
+            std::string line;
+            for (const ComputerLogicElement* element : from)
+                line += (line.empty() ? "" : " + ") + std::string(element->getElementName());
+            transfers.push_back(line + " -> " + pending_);
+
+            // "Copy ..." messages show the value of their only source
+            if (steps.back().find(" Copy ") != std::string::npos)
+                CHECK(from.size() == 1 && steps.back().find(from[0]->getValueText()) != std::string::npos);
+        }
+
+        void on_element_changed(const ComputerLogicElement& element) override
+        {
+            values[element.getElementName()] = element.getValueText();
+            CHECK(!running_ || pending_ == element.getElementName());   // no change without a transfer
+            pending_.clear();
+        }
+
+    private:
+        std::string pending_;     ///< Destination of a transfer that has not happened yet.
+        bool running_ = false;    ///< Loading a program changes memory without transfers.
+    };
+
+    /** @brief Implements only what it must. */
+    class StepCounter : public ISimulatorObserver
+    {
+    public:
+        std::size_t steps = 0;
+        void on_step(const std::string&) override { ++steps; }
+    };
+
+    /** @brief Catches std::cout for as long as the object lives. */
     class CapturedOutput
     {
         std::ostringstream text_;
@@ -37,10 +93,13 @@ namespace {
 
     public:
         CapturedOutput() : old_(std::cout.rdbuf(text_.rdbuf())) {}
-        ~CapturedOutput() { std::cout.rdbuf(old_); }
+        ~CapturedOutput() { release(); }
 
         CapturedOutput(const CapturedOutput&) = delete;
         CapturedOutput& operator=(const CapturedOutput&) = delete;
+
+        /** @brief Gives std::cout back. */
+        void release() { std::cout.rdbuf(old_); }
 
         std::string text() const { return text_.str(); }
     };
@@ -136,34 +195,28 @@ namespace {
         return lines;
     }
 
-    std::string value_of(Assembler* value)
-    {
-        const auto* data = dynamic_cast<const AssemblerData*>(value);
-        return data != nullptr ? std::to_string(data->getNumber()) : "command";
-    }
-
     /** @brief Registers, flags and all memory cells, by name or by address. */
     std::map<std::string, std::string> machine_state()
     {
         Computer& computer = *Computer::instance();
 
         std::map<std::string, std::string> state{
-            { "A", value_of(computer.m_RegA->getValue(false)) },
-            { "X", value_of(computer.m_RegX->getValue(false)) },
-            { "PC", value_of(computer.m_RegPC->getValue(false)) },
-            { "MAR", value_of(computer.m_RegMAR->getValue(false)) },
-            { "ICODE", value_of(computer.m_RegICODE->getValue(false)) },
-            { "E", value_of(computer.m_RegE->getValue(false)) },
-            { "F", value_of(computer.m_RegF->getValue(false)) },
-            { "M", value_of(computer.m_RegM->getValue(false)) },
-            { "S", value_of(computer.m_RegS->getValue(false)) },
-            { "C", value_of(computer.m_RegC->getValue(false)) },
-            { "Z", value_of(computer.m_RegZ->getValue(false)) },
-            { "O", value_of(computer.m_RegO->getValue(false)) },
+            { "A", value_of(computer.m_RegA->getValue()) },
+            { "X", value_of(computer.m_RegX->getValue()) },
+            { "PC", value_of(computer.m_RegPC->getValue()) },
+            { "MAR", value_of(computer.m_RegMAR->getValue()) },
+            { "ICODE", value_of(computer.m_RegICODE->getValue()) },
+            { "E", value_of(computer.m_RegE->getValue()) },
+            { "F", value_of(computer.m_RegF->getValue()) },
+            { "M", value_of(computer.m_RegM->getValue()) },
+            { "S", value_of(computer.m_RegS->getValue()) },
+            { "C", value_of(computer.m_RegC->getValue()) },
+            { "Z", value_of(computer.m_RegZ->getValue()) },
+            { "O", value_of(computer.m_RegO->getValue()) },
         };
 
         for (std::size_t address = 0; address < MEMORY_SIZE; ++address)
-            state[std::to_string(address)] = value_of(computer.m_Memory->getCellValue(address, false));
+            state[std::to_string(address)] = value_of(computer.m_Memory->getCellValue(address));
 
         return state;
     }
@@ -212,6 +265,71 @@ namespace {
         }
     }
 
+    /** @brief What the observer was told must agree with the machine itself. */
+    void compare_reported_values(const Recorder& recorder, const std::map<std::string, std::string>& state)
+    {
+        const std::string cell = "MemoryCell_";
+        for (const auto& reported : recorder.values)
+        {
+            const std::string& name = reported.first;
+            std::string key;
+            if (name.compare(0, cell.size(), cell) == 0)
+                key = name.substr(cell.size());
+            else if (name.compare(0, 9, "Register ") == 0)
+                key = name.substr(9);
+            else if (name.compare(0, 5, "Flag ") == 0)
+                key = name.substr(5);
+
+            const auto actual = state.find(key);
+            if (actual != state.end() && actual->second != "command")
+                CHECK(actual->second == reported.second);
+        }
+
+        CHECK(recorder.values.count("Register A") == 1);
+        CHECK(recorder.values.count("MemoryCell_100") == 1);
+    }
+
+    /** @brief Looks for a run of transfers, for example those of one instruction. */
+    bool contains(const std::vector<std::string>& all, const std::vector<std::string>& part)
+    {
+        return std::search(all.begin(), all.end(), part.begin(), part.end()) != all.end();
+    }
+
+    /** @brief Where the values of whole instructions come from and go to. */
+    void check_transfers(const std::string& name, const std::vector<std::string>& transfers)
+    {
+        const std::string address = "Memory Bus Add", data = "Memory Bus Data", rw = " -> Memory Bus RW";
+
+        if (name == "addition")
+        {
+            CHECK(contains(transfers, {                                    // fetch of 102 ADD 99
+                "Register PC -> Register MAR", "Register MAR -> " + address, rw,
+                "MemoryCell_102 -> " + data, data + " -> Register MBR", " -> Register PC",
+                "Register MBR -> Register IR", " -> Flag E", " -> Flag F",
+                "Register IR -> Register MAR", "Register MAR -> " + address, rw,      // execution
+                "MemoryCell_99 -> " + data, data + " -> Register MBR",
+                "Register MBR -> ALU Register MBR", "Register A -> ALU Register A",
+                "ALU Register A + ALU Register MBR -> ALU Register Result",
+                " -> Flag S", " -> Flag C", " -> Flag Z", " -> Flag O",
+                "ALU Register Result -> Register A", " -> Flag E", " -> Flag F" }));
+            CHECK(contains(transfers, {                                    // 103 STA 100
+                "Register IR -> Register MAR", "Register A -> Register MBR", "Register MAR -> " + address, rw,
+                "Register MBR -> " + data, data + " -> MemoryCell_100" }));
+        }
+        else if (name == "indexed_addressing")
+        {
+            CHECK(contains(transfers, { data + " -> Register MBR", "Register MBR -> Register X" }));
+            CHECK(contains(transfers, {                                    // 101 LDA 1 0, X = 110
+                "Register X + Register IR -> Register MAR", "Register MAR -> " + address, rw,
+                "MemoryCell_110 -> " + data, data + " -> Register MBR", "Register MBR -> Register A" }));
+        }
+        else if (name == "shift_loop")
+        {
+            CHECK(contains(transfers, { "Register A -> ALU Register A", "ALU Register A -> ALU Register Result" }));
+            CHECK(contains(transfers, { "Register IR -> Register PC" }));  // JL 101
+        }
+    }
+
     void test_program(const std::string& directory, const std::string& name)
     {
         std::cout << name << '\n';
@@ -227,17 +345,32 @@ namespace {
         CompiledProgram* compiled = Compiler::getCompiledProgram(program);
         CHECK(compiled->Errors.empty());
 
-        std::string output;
+        Recorder recorder;
+        StepCounter counter;
+        CapturedOutput console;
         {
-            CapturedOutput captured;
             ProgramRunning running(compiled);   // owns the compiled program
+            running.add_observer(recorder);
+            running.add_observer(counter);
             running.LoadProgToMemory();
             running.Run();
-            output = captured.text();
         }
+        const std::string printed = console.text();
+        console.release();
 
-        compare_logs(normalize(split_lines(log)), normalize(split_lines(output)));
-        compare_states(state, machine_state());
+        CHECK(printed.empty());                              // the core itself is silent
+        CHECK(counter.steps == recorder.steps.size());       // every observer hears everything
+
+        compare_logs(normalize(split_lines(log)), normalize(recorder.steps));
+
+        const std::map<std::string, std::string> actual = machine_state();
+        compare_states(state, actual);
+        compare_reported_values(recorder, actual);
+        check_transfers(name, recorder.transfers);
+
+        // the observers were removed together with the program
+        Computer::instance()->getNotifier().step("nobody listens");
+        CHECK(counter.steps == recorder.steps.size() && recorder.steps.back() != "nobody listens");
     }
 
 } // namespace

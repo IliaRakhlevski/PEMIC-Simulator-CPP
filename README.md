@@ -182,7 +182,7 @@ The program stops when it reaches a cell that holds no instruction.
 
 ## Structure of the code
 
-![main passes the program text to the Compiler; ProgramRunning executes the CompiledProgram through PerformAssemblerCommand, which works with Computer and DataOperation; messages go to NotificationsDispatcher and Log](docs/images/software.svg)
+![main passes the program text to the Compiler and creates the observers; ProgramRunning executes the CompiledProgram through PerformAssemblerCommand, which works with Computer and DataOperation; steps and changes go through Notifier to ConsoleView and FileLog](docs/images/software.svg)
 
 ### Modules
 
@@ -193,21 +193,22 @@ The program stops when it reaches a cell that holds no instruction.
 | | `AssemblerCommand`, `AssemblerData` | what a line, a memory cell or a register can hold: an instruction or a number |
 | | `ProgramRunning` | loads the program into memory and runs it |
 | | `PerformAssemblerCommand` and 20 derived classes | what each instruction does |
-| | `CurrentOperationString` | the text of the current step, sent to the observers |
 | `Computer Logic Elements` | `Computer` | owns all parts of the machine |
 | | `ComputerLogicBuffer` | one register, flag, bus, port or memory cell |
 | | `ComputerLogicMemory` | the main memory, 32768 buffers |
 | | `ComputerLogicINTReg` | the interrupt register |
 | `ALU Operations` | `Data`, `DataOperation` | a number as an array of bits, and the ALU operations on it |
-| `Observer` | `Notifier`, `Observer`, `ObserverParams` | the notification mechanism |
-| | `NotificationsDispatcher` | the only observer now, prints to the console |
-| root | `Source.cpp` | `main()` with a sample program |
-| | `Log` | writes the messages to `Log.txt` |
+| `Observer` | `ISimulatorObserver` | the interface of everything that listens to the simulator |
+| | `Notifier` | the list of observers, one for the whole machine |
+| `Output` | `ConsoleView` | prints every step to the console |
+| | `FileLog` | writes every step to `Log.txt` |
+| root | `Source.cpp` | `main()`: a sample program, creates the output |
+| | `Log` | writes internal errors of the core to `Log.txt` |
 | `tests` | `test_reference.cpp` | comparison with the C# version |
 
 ### Classes
 
-![Class diagram: AssemblerLine owns an Assembler, which is AssemblerData or AssemblerCommand; AssemblerCommand owns a PerformAssemblerCommand; machine elements derive from Notifier and are watched by an Observer](docs/images/classes.svg)
+![Class diagram: AssemblerLine owns an Assembler, which is AssemblerData or AssemblerCommand; AssemblerCommand owns a PerformAssemblerCommand; machine elements tell the Notifier about changes, and it tells the observers](docs/images/classes.svg)
 
 A triangle means inheritance, a diamond means ownership.
 
@@ -221,8 +222,8 @@ A triangle means inheritance, a diamond means ownership.
 1. `main()` passes the program text to `Compiler::getCompiledProgram()`. The compiler checks every
    line. For an instruction it creates an `AssemblerCommand` with the matching
    `PerformAssemblerCommand…` object inside, for a number an `AssemblerData`.
-2. `main()` creates `ProgramRunning` with the compiled program and calls `LoadProgToMemory()`. The
-   machine is reset and every line is copied to its memory cell.
+2. `main()` creates `ProgramRunning` with the compiled program, adds the observers and calls
+   `LoadProgToMemory()`. The machine is reset and every line is copied to its memory cell.
 3. `Run()` writes the start address to PC and repeats fetch and execute until PC points to a cell
    without an instruction.
 
@@ -237,17 +238,34 @@ This is what happens during `ADD 99`:
 `ProgramRunning` does not know which instruction it executes. It calls the virtual `PerformCommand()`,
 and the class of the instruction decides what to do. That class is short, because the
 micro-operations are shared static functions of `PerformAssemblerCommand`: for example `SetMAR()`,
-`MoveDataFromMemToMBR()` and `MoveDataFromAluResToA()`.
+`MoveDataFromMemToMBR()` and `MoveDataFromAluResToA()`. They all use `CopyValue()` or `SetNumber()`, which
+report the step and the transfer and then change the element.
 
 ### Notifications
 
-The observer learns about a micro-operation in two ways:
+The core does not print anything. It reports what happens to observers, which are created outside and
+passed to it (dependency injection):
 
-- `SetCurrentOperString()` sends its description to the observer and writes it to `Log.txt`;
-- `setValue()` and `getValue()` of a machine element tell it which element was used (internal reads can switch this off).
+    ConsoleView view;
+    FileLog log("Log.txt");
 
-`NotificationsDispatcher` receives both. It prints the descriptions and ignores the changes of the
-elements, which are meant for a future graphical interface.
+    pr->add_observer(view);
+    pr->add_observer(log);
+
+An observer implements `ISimulatorObserver`:
+
+- `on_step()` receives the description of every step;
+- `on_transfer()` is called before a value moves. It receives the elements the value comes from and the
+  element it goes to: MAR and the address bus, or X and IR together and MAR for indexed addressing. For
+  a constant, such as E = 1, the list of sources is empty;
+- `on_element_changed()` is called after the change and receives the element that has the new value.
+
+An element tells its name and its value itself, so an observer needs no casts. The console uses only
+`on_step()`. The other two events are meant for a graphical interface: it can mark the source and the
+destination before the value changes, as the C# version does. Colours and delays are its own business.
+
+Any number of observers can be added, and without them the core works in silence. The test uses an
+observer of its own and also checks the sources and destinations of whole instructions.
 
 ### Design patterns
 
@@ -255,15 +273,15 @@ elements, which are meant for a future graphical interface.
 |---|---|
 | Command | `PerformAssemblerCommand` and its 20 derived classes |
 | Factory | `Compiler::getCommandPerformFunc()` creates the object for an instruction |
-| Observer | `Notifier` and `Observer` |
-| Singleton | `Computer` and `NotificationsDispatcher`, to be removed |
+| Observer | `ISimulatorObserver` and `Notifier` |
+| Dependency injection | `main()` creates the observers and passes them to `ProgramRunning` |
+| Singleton | `Computer`, to be removed |
 
 ### What will change
 
-The code still has the design of 2015–2016: raw pointers, singletons and static functions. The planned
-steps are smart pointers and containers instead of manual memory management, and an observer that is
-created in `main()` and passed to the core. The output, console or graphical, will then be replaceable
-without changing the core.
+The output is already separated from the core. The rest still has the design of 2015–2016: raw pointers,
+the `Computer` singleton, static functions, and casts from `Assembler` to a number or an instruction,
+because a register can hold either. They will be replaced step by step.
 
 ---
 

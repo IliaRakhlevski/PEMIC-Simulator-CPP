@@ -11,13 +11,14 @@ class ComputerLogicBuffer : public ComputerLogicElement
   Assembler *value;
 
 public:
-  ComputerLogicBuffer(int type, size_t size, const char* name, int id);
+  ComputerLogicBuffer(const Notifier &notifier, int type, size_t size, const char* name, int id);
   size_t getBufferSize() const;
   int getValueType();
   void printElement() const;
-  void clearValue(bool notif = true);
-  void setValue(Assembler *new_value, bool notif = true); 
-  Assembler* getValue(bool notif = true); 
+  void clearValue();
+  void setValue(Assembler *new_value); 
+  Assembler* getValue() const; 
+  string getValueText() const override;
   virtual ~ComputerLogicBuffer();
   
 };

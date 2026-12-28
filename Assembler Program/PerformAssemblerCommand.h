@@ -1,9 +1,12 @@
 #pragma once
-#include "CurrentOperationString.h"
+#include <string>
+#include <vector>
 #include "../ALU Operations/DataOperation.h"
 
 
 class AssemblerCommand;
+class ComputerLogicBuffer;
+class ComputerLogicElement;
 
 
 class PerformAssemblerCommand
@@ -12,10 +15,16 @@ public:
 
   static AssemblerCommand *currentCommand;
 
-  static CurrentOperationString currentOperString;
   static void SetCurrentOperString(string spaces, string main_string);
 
-  static void SetPC(int i);
+  // elements a value comes from; empty for a constant
+  typedef vector<const ComputerLogicElement*> Elements;
+
+  static void AnnounceTransfer(const string &text, const Elements &from, const ComputerLogicElement &to);
+  static void CopyValue(const string &text, const ComputerLogicBuffer &from, ComputerLogicBuffer &to);
+  static void SetNumber(const string &text, const Elements &from, ComputerLogicBuffer &to, int number);
+
+  static void SetPC(int val, const Elements &from = {});
   static void SetE(int val);
   static void SetF(int val);
   static void SetS(int val);

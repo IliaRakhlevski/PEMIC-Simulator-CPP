@@ -58,6 +58,7 @@ public:
   int getType() const;
   virtual Assembler* getValue() { return nullptr; }
   virtual Assembler* copyValue() { return nullptr; }
+  virtual string toString() const { return commandString; }   // the text of a command, the digits of a number
   virtual ~Assembler() {}
   void setCommandString(string command) { commandString = command; }
   string getCommandString() { return commandString; }
@@ -99,6 +100,7 @@ public:
   AssemblerData(const AssemblerData& obj);
   AssemblerData& operator=(const AssemblerData& obj);
   int getNumber() const;
+  string toString() const override { return to_string(numberData); }
   Assembler* getValue();
   Assembler* copyValue();
   virtual ~AssemblerData() {}

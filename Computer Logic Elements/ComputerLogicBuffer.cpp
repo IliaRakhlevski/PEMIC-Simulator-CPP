@@ -2,27 +2,27 @@
 
 
 
-ComputerLogicBuffer::ComputerLogicBuffer(int type, size_t size, const char* name, int id) :
-  ComputerLogicElement(type, name, id), bufferSize(size), value(nullptr)
+ComputerLogicBuffer::ComputerLogicBuffer(const Notifier &notifier, int type, size_t size, const char* name, int id) :
+  ComputerLogicElement(notifier, type, name, id), bufferSize(size), value(nullptr)
 {
 }
 
 
-Assembler* ComputerLogicBuffer::getValue(bool notif)
+Assembler* ComputerLogicBuffer::getValue() const
 {
-  if (notif)
-  {
-    ObserverParamsBufferChanges *observParams = new ObserverParamsBufferChanges(GET_VALUE, this);
-    notifyObservers(observParams);
-  }
-  
   return value->getValue();
 }
 
 
 
 
-void ComputerLogicBuffer::setValue(Assembler *new_value, bool notif)
+string ComputerLogicBuffer::getValueText() const
+{
+  return value != nullptr ? value->toString() : "";
+}
+
+
+void ComputerLogicBuffer::setValue(Assembler *new_value)
 {
   if (new_value == NULL)
     return;
@@ -30,37 +30,24 @@ void ComputerLogicBuffer::setValue(Assembler *new_value, bool notif)
   delete value;
   value = new_value->copyValue();
 
-  if (notif)
-  {
-    ObserverParamsBufferChanges *observParams = new ObserverParamsBufferChanges(SET_VALUE, this);
-    notifyObservers(observParams);
-  }
+  notifyChanged();
 }
 
 
-void ComputerLogicBuffer::clearValue(bool notif)
-{ 
+void ComputerLogicBuffer::clearValue()
+{
 	if (value == nullptr)
 	{
-		value = new AssemblerData(0); // not needed to be cleaned
-		notif = false;
-	}
-	else
-	{
-		if (value->getType() == ASSEMBER_DATA && ((AssemblerData *)value)->getNumber() == 0) // not needed to be cleaned
-			notif = false;
-		else
-		{
-			delete value;
-			value = new AssemblerData(0);
-		}
+		value = new AssemblerData(0); // first value of a new element, not a change
+		return;
 	}
 
-	if (notif)
-	{
-		ObserverParamsBufferChanges *observParams = new ObserverParamsBufferChanges(CLEAR_VALUE, this);
-		notifyObservers(observParams);
-	}
+	if (value->getType() == ASSEMBER_DATA && ((AssemblerData *)value)->getNumber() == 0) // already clear
+		return;
+
+	delete value;
+	value = new AssemblerData(0);
+	notifyChanged();
 }
 
 
@@ -87,6 +74,6 @@ void ComputerLogicBuffer::printElement() const
 
 ComputerLogicBuffer::~ComputerLogicBuffer()
 {
-  clearValue();
+  delete value;
 }
 

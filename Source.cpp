@@ -1,5 +1,6 @@
 #include "Computer Logic Elements/Computer.h"
-#include "Log.h"
+#include "Output/ConsoleView.h"
+#include "Output/FileLog.h"
 #include "Utils.h"
 #include "Assembler Program/StringUtils.h"
 #include "Computer Logic Elements/Computer.h"
@@ -12,9 +13,9 @@ using namespace std;
 
 int main()
 {
-  Log::initLog();
-
-  Computer::instance();
+  // the output is created here and passed to the simulator
+  ConsoleView view;
+  FileLog log("Log.txt");
 
   /*********************************************************/
  // string str = "101 \n 5 \n 98 2000\n99 1000\n 101 LDA 98\n102 ADD 99 \n 103 STA 100";
@@ -32,6 +33,8 @@ int main()
   //  delete ac;
 
   ProgramRunning *pr = new ProgramRunning(cp);
+  pr->add_observer(view);
+  pr->add_observer(log);
   pr->LoadProgToMemory();
 
   pr->Run();

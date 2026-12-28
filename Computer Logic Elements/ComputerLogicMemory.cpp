@@ -4,7 +4,7 @@
 
 
 
-ComputerLogicMemory::ComputerLogicMemory(size_t size, const char* name, int id) : ComputerLogicElement(MEMORY, name, id)
+ComputerLogicMemory::ComputerLogicMemory(const Notifier &notifier, size_t size, const char* name, int id) : ComputerLogicElement(notifier, MEMORY, name, id)
 {
   try
   {
@@ -13,9 +13,8 @@ ComputerLogicMemory::ComputerLogicMemory(size_t size, const char* name, int id) 
     {
       string c_str;
       c_str = "MemoryCell_" + to_string(i);
-      m_Memory[i] = new ComputerLogicBuffer(MEM_CELL, MEMORY_CELL_SIZE, c_str.c_str(), MEMORY_CELL_ID + i);
+      m_Memory[i] = new ComputerLogicBuffer(notifier, MEM_CELL, MEMORY_CELL_SIZE, c_str.c_str(), MEMORY_CELL_ID + i);
       m_Memory[i]->clearValue();
-      m_Memory[i]->registerObserver(NotificationsDispatcher::instance());
     }
   }
   catch (...)
@@ -37,7 +36,7 @@ void ComputerLogicMemory::clearMemory(bool delete_mem_cell)
 }
 
 
-bool ComputerLogicMemory::setCellValue(size_t index, Assembler *value, int valueType, bool notif)
+bool ComputerLogicMemory::setCellValue(size_t index, Assembler *value, int valueType)
 {
   if (index >= m_Memory.size())
   {
@@ -45,22 +44,28 @@ bool ComputerLogicMemory::setCellValue(size_t index, Assembler *value, int value
     abort();
   }
 
-  m_Memory[index]->setValue(value, notif);
-  m_Memory[index]->getValue(false)->setCommandType(valueType);
+  m_Memory[index]->setValue(value);
+  m_Memory[index]->getValue()->setCommandType(valueType);
 
   return true;
 }
 
 
-Assembler* ComputerLogicMemory::getCellValue(size_t index, bool notif)
+const ComputerLogicBuffer& ComputerLogicMemory::getCell(size_t index) const
 {
   if (index >= m_Memory.size())
   {
-    Log::writeToLogWithElementName(ERROR, "getCellValue(): Invalid cell index", getElementName());
+    Log::writeToLogWithElementName(ERROR, "getCell(): Invalid cell index", getElementName());
     abort();
   }
 
-  return m_Memory[index]->getValue(notif);
+  return *m_Memory[index];
+}
+
+
+Assembler* ComputerLogicMemory::getCellValue(size_t index)
+{
+  return getCell(index).getValue();
 }
 
 

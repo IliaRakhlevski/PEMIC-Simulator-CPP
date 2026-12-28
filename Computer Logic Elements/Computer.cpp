@@ -5,83 +5,53 @@
 Computer::Computer()
 {
   /* Registers */
-  m_RegA = new ComputerLogicBuffer(REGISTER, DATA_REG_SIZE, "Register A", REG_A);
-  m_RegA->registerObserver(NotificationsDispatcher::instance());
+  m_RegA = new ComputerLogicBuffer(m_Notifier, REGISTER, DATA_REG_SIZE, "Register A", REG_A);
   
-  m_RegMBR = new ComputerLogicBuffer(REGISTER, DATA_REG_SIZE, "Register MBR", REG_MBR);
-  m_RegMBR->registerObserver(NotificationsDispatcher::instance());
-  m_RegRES = new ComputerLogicBuffer(REGISTER, DATA_REG_SIZE, "Register RES", REG_RES);
-  m_RegRES->registerObserver(NotificationsDispatcher::instance());
+  m_RegMBR = new ComputerLogicBuffer(m_Notifier, REGISTER, DATA_REG_SIZE, "Register MBR", REG_MBR);
+  m_RegRES = new ComputerLogicBuffer(m_Notifier, REGISTER, DATA_REG_SIZE, "Register RES", REG_RES);
 
-  m_RegPC = new ComputerLogicBuffer(REGISTER, ADDRESS_REG_SIZE, "Register PC", REG_PC);
-  m_RegPC->registerObserver(NotificationsDispatcher::instance());
-  m_RegX = new ComputerLogicBuffer(REGISTER, ADDRESS_REG_SIZE, "Register X", REG_X);
-  m_RegX->registerObserver(NotificationsDispatcher::instance());
-  m_RegMAR = new ComputerLogicBuffer(REGISTER, ADDRESS_REG_SIZE, "Register MAR", REG_MAR);
-  m_RegMAR->registerObserver(NotificationsDispatcher::instance());
+  m_RegPC = new ComputerLogicBuffer(m_Notifier, REGISTER, ADDRESS_REG_SIZE, "Register PC", REG_PC);
+  m_RegX = new ComputerLogicBuffer(m_Notifier, REGISTER, ADDRESS_REG_SIZE, "Register X", REG_X);
+  m_RegMAR = new ComputerLogicBuffer(m_Notifier, REGISTER, ADDRESS_REG_SIZE, "Register MAR", REG_MAR);
 
-  m_RegICODE = new ComputerLogicBuffer(REGISTER, ICODE_REG_SIZE, "Register ICODE", REG_ICODE);
-  m_RegICODE->registerObserver(NotificationsDispatcher::instance());
-  m_RegSW = new ComputerLogicBuffer(REGISTER, SW_REG_SIZE, "Register SW", REG_SW);
-  m_RegSW->registerObserver(NotificationsDispatcher::instance());
-  m_RegINT = new ComputerLogicINTReg(REGISTER, INT_REG_SIZE, "Register INT", REG_INT);
-  m_RegINT->registerObserver(NotificationsDispatcher::instance());
-  m_RegIR = new ComputerLogicBuffer(REGISTER, DATA_REG_SIZE, "Register IR", REG_IR);
-  m_RegIR->registerObserver(NotificationsDispatcher::instance());
+  m_RegICODE = new ComputerLogicBuffer(m_Notifier, REGISTER, ICODE_REG_SIZE, "Register ICODE", REG_ICODE);
+  m_RegSW = new ComputerLogicBuffer(m_Notifier, REGISTER, SW_REG_SIZE, "Register SW", REG_SW);
+  m_RegINT = new ComputerLogicINTReg(m_Notifier, REGISTER, INT_REG_SIZE, "Register INT", REG_INT);
+  m_RegIR = new ComputerLogicBuffer(m_Notifier, REGISTER, DATA_REG_SIZE, "Register IR", REG_IR);
 
   /* Flags */
-  m_RegE = new ComputerLogicBuffer(REGISTER, FLAG_REG_SIZE, "Flag E", REG_E);
-  m_RegE->registerObserver(NotificationsDispatcher::instance());
-  m_RegF = new ComputerLogicBuffer(REGISTER, FLAG_REG_SIZE, "Flag F", REG_F);
-  m_RegF->registerObserver(NotificationsDispatcher::instance());
-  m_RegM = new ComputerLogicBuffer(REGISTER, FLAG_REG_SIZE, "Flag M", REG_M);
-  m_RegM->registerObserver(NotificationsDispatcher::instance());
-  m_RegZ = new ComputerLogicBuffer(REGISTER, FLAG_REG_SIZE, "Flag Z", REG_Z);
-  m_RegZ->registerObserver(NotificationsDispatcher::instance());
-  m_RegO = new ComputerLogicBuffer(REGISTER, FLAG_REG_SIZE, "Flag O", REG_O);
-  m_RegO->registerObserver(NotificationsDispatcher::instance());
-  m_RegC = new ComputerLogicBuffer(REGISTER, FLAG_REG_SIZE, "Flag C", REG_C);
-  m_RegC->registerObserver(NotificationsDispatcher::instance());
-  m_RegS = new ComputerLogicBuffer(REGISTER, FLAG_REG_SIZE, "Flag S", REG_S);
-  m_RegS->registerObserver(NotificationsDispatcher::instance());
+  m_RegE = new ComputerLogicBuffer(m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag E", REG_E);
+  m_RegF = new ComputerLogicBuffer(m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag F", REG_F);
+  m_RegM = new ComputerLogicBuffer(m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag M", REG_M);
+  m_RegZ = new ComputerLogicBuffer(m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag Z", REG_Z);
+  m_RegO = new ComputerLogicBuffer(m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag O", REG_O);
+  m_RegC = new ComputerLogicBuffer(m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag C", REG_C);
+  m_RegS = new ComputerLogicBuffer(m_Notifier, REGISTER, FLAG_REG_SIZE, "Flag S", REG_S);
 
   /* Buses */
-  m_BusMEM_RW = new ComputerLogicBuffer(BUS, FLAG_REG_SIZE, "Memory Bus RW", BUS_MEM_RW);
-  m_BusMEM_RW->registerObserver(NotificationsDispatcher::instance());
-  m_BusMEM_Data = new ComputerLogicBuffer(BUS, DATA_REG_SIZE, "Memory Bus Data", BUS_MEM_DATA);
-  m_BusMEM_Data->registerObserver(NotificationsDispatcher::instance());
-  m_BusMEM_Add = new ComputerLogicBuffer(BUS, ADDRESS_REG_SIZE, "Memory Bus Add", BUS_MEM_ADD);
-  m_BusMEM_Add->registerObserver(NotificationsDispatcher::instance());
+  m_BusMEM_RW = new ComputerLogicBuffer(m_Notifier, BUS, FLAG_REG_SIZE, "Memory Bus RW", BUS_MEM_RW);
+  m_BusMEM_Data = new ComputerLogicBuffer(m_Notifier, BUS, DATA_REG_SIZE, "Memory Bus Data", BUS_MEM_DATA);
+  m_BusMEM_Add = new ComputerLogicBuffer(m_Notifier, BUS, ADDRESS_REG_SIZE, "Memory Bus Add", BUS_MEM_ADD);
 
-  m_BusIO_RW = new ComputerLogicBuffer(BUS, FLAG_REG_SIZE, "IO Bus RW", BUS_IO_RW);
-  m_BusIO_RW->registerObserver(NotificationsDispatcher::instance());
-  m_BusIO_Data = new ComputerLogicBuffer(BUS, DATA_REG_SIZE, "IO Bus Data", BUS_IO_DATA);
-  m_BusIO_Data->registerObserver(NotificationsDispatcher::instance());
-  m_BusIO_Add = new ComputerLogicBuffer(BUS, ADDRESS_REG_SIZE, "IO Bus Add", BUS_IO_ADD);
-  m_BusIO_Add->registerObserver(NotificationsDispatcher::instance());
+  m_BusIO_RW = new ComputerLogicBuffer(m_Notifier, BUS, FLAG_REG_SIZE, "IO Bus RW", BUS_IO_RW);
+  m_BusIO_Data = new ComputerLogicBuffer(m_Notifier, BUS, DATA_REG_SIZE, "IO Bus Data", BUS_IO_DATA);
+  m_BusIO_Add = new ComputerLogicBuffer(m_Notifier, BUS, ADDRESS_REG_SIZE, "IO Bus Add", BUS_IO_ADD);
 
   /* Ports */
-  m_Port0 = new ComputerLogicBuffer(PORT, PORT_VALUE_SIZE, "Port 0", PORT0);
-  m_Port0->registerObserver(NotificationsDispatcher::instance());
-  m_Port1 = new ComputerLogicBuffer(PORT, PORT_VALUE_SIZE, "Port 1", PORT1);
-  m_Port1->registerObserver(NotificationsDispatcher::instance());
-  m_Port2 = new ComputerLogicBuffer(PORT, PORT_VALUE_SIZE, "Port 2", PORT2);
-  m_Port2->registerObserver(NotificationsDispatcher::instance());
-  m_Port3 = new ComputerLogicBuffer(PORT, PORT_VALUE_SIZE, "Port 3", PORT3);
-  m_Port3->registerObserver(NotificationsDispatcher::instance());
+  m_Port0 = new ComputerLogicBuffer(m_Notifier, PORT, PORT_VALUE_SIZE, "Port 0", PORT0);
+  m_Port1 = new ComputerLogicBuffer(m_Notifier, PORT, PORT_VALUE_SIZE, "Port 1", PORT1);
+  m_Port2 = new ComputerLogicBuffer(m_Notifier, PORT, PORT_VALUE_SIZE, "Port 2", PORT2);
+  m_Port3 = new ComputerLogicBuffer(m_Notifier, PORT, PORT_VALUE_SIZE, "Port 3", PORT3);
 
   /* ALU registers*/
-  m_ALURegA = new ComputerLogicBuffer(REGISTER, DATA_REG_SIZE, "ALU Register A", ALU_REG_A);
-  m_ALURegA->registerObserver(NotificationsDispatcher::instance());
+  m_ALURegA = new ComputerLogicBuffer(m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register A", ALU_REG_A);
 
-  m_ALURegMBR = new ComputerLogicBuffer(REGISTER, DATA_REG_SIZE, "ALU Register MBR", ALU_REG_MBR);
-  m_ALURegMBR->registerObserver(NotificationsDispatcher::instance());
+  m_ALURegMBR = new ComputerLogicBuffer(m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register MBR", ALU_REG_MBR);
 
-  m_ALURegRes = new ComputerLogicBuffer(REGISTER, DATA_REG_SIZE, "ALU Register Result", ALU_REG_RES);
-  m_ALURegRes->registerObserver(NotificationsDispatcher::instance());
+  m_ALURegRes = new ComputerLogicBuffer(m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register Result", ALU_REG_RES);
 
   /* Memory */
-  m_Memory = new ComputerLogicMemory(MEMORY_SIZE, "Memory", MEMORY_ID);
+  m_Memory = new ComputerLogicMemory(m_Notifier, MEMORY_SIZE, "Memory", MEMORY_ID);
 }
 
 

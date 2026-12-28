@@ -3,7 +3,7 @@
 #include "ComputerLogicBuffer.h"
 #include "ComputerLogicINTReg.h"
 #include "../Utils.h"
-#include "../Observer/NotificationsDispatcher.h"
+#include "../Observer/Notifier.h"
 
 
 #define MEMORY_SIZE       32768
@@ -30,6 +30,8 @@ enum { REG_A, REG_MBR, REG_RES, REG_PC, REG_X, REG_MAR, REG_ICODE, REG_SW, REG_I
 class Computer
 {
   static Computer *m_Instance;
+
+  Notifier m_Notifier;   // the observers of the whole machine
 
   Computer();
   Computer(Computer&);
@@ -69,6 +71,8 @@ public:
   }
 
   void resetAll();
+
+  Notifier& getNotifier() { return m_Notifier; }
 
 };
 

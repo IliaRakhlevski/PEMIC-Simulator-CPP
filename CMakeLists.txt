@@ -26,7 +26,6 @@ add_library(pemic_core STATIC
     "Assembler Program/AssemblerLine.cpp"
     "Assembler Program/CompiledProgram.cpp"
     "Assembler Program/Compiler.cpp"
-    "Assembler Program/CurrentOperationString.cpp"
     "Assembler Program/PerformAssemblerCommand.cpp"
     "Assembler Program/ProgramRunning.cpp"
     "Assembler Program/StringUtils.cpp"
@@ -36,8 +35,6 @@ add_library(pemic_core STATIC
     "Computer Logic Elements/ComputerLogicElementType.cpp"
     "Computer Logic Elements/ComputerLogicINTReg.cpp"
     "Computer Logic Elements/ComputerLogicMemory.cpp"
-    "Observer/NotificationsDispatcher.cpp"
-    "Observer/ObserverParams.cpp"
     Log.cpp
     Utils.cpp
 )
