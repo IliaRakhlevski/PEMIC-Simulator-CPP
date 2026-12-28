@@ -1,13 +1,15 @@
 #pragma once
 #include "CompiledProgram.h"
 #include "../Computer Logic Elements/Computer.h"
+#include "../Computer Logic Elements/ControlUnit.h"
 #include "../Observer/ISimulatorObserver.h"
 #include <vector>
 
 
 class ProgramRunning
 {
-  
+  Computer &computer;
+  ControlUnit cpu;
   int EndAddress;
   bool progRunning;
   CompiledProgram compiledProgram;
@@ -18,7 +20,8 @@ class ProgramRunning
 
 public:
 
-  explicit ProgramRunning(CompiledProgram _compiledProgram);
+  // The computer must live at least as long as this object
+  ProgramRunning(Computer &_computer, CompiledProgram _compiledProgram);
   ProgramRunning(const ProgramRunning&) = delete;
   ProgramRunning& operator=(const ProgramRunning&) = delete;
 

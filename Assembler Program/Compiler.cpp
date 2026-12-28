@@ -371,29 +371,14 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithOneOper(vector<Opera
 
 CompiledProgram Compiler::getCompiledProgram(string program)
 {
+  Compiler compiler;
   CompiledProgram comp_prog;
 
-  comp_prog.compiledProgram = CompileProgram(program);
-  comp_prog.Errors = allErrors;
-  comp_prog.numErrors = numErrors;
-  comp_prog.numLines = numLines;
-  comp_prog.startAddress = startAddress;
+  comp_prog.compiledProgram = compiler.CompileProgram(program);
+  comp_prog.Errors = compiler.allErrors;
+  comp_prog.numErrors = compiler.numErrors;
+  comp_prog.numLines = compiler.numLines;
+  comp_prog.startAddress = compiler.startAddress;
 
   return comp_prog;
 }
-
-
-Compiler::Compiler()
-{
-}
-
-
-Compiler::~Compiler()
-{
-}
-
-string Compiler::error;
-int Compiler::startAddress;
-int Compiler::numLines;
-int Compiler::numErrors;
-vector<string> Compiler::allErrors;

@@ -13,7 +13,8 @@ using namespace std;
 
 int main()
 {
-  // the output is created here and passed to the simulator
+  // the computer and the output are created here and passed to the simulator
+  Computer computer;
   ConsoleView view;
   FileLog log("Log.txt");
 
@@ -27,7 +28,7 @@ int main()
 
   CompiledProgram cp = Compiler::getCompiledProgram(str);
 
-  ProgramRunning pr(std::move(cp));
+  ProgramRunning pr(computer, std::move(cp));
   pr.add_observer(view);
   pr.add_observer(log);
   pr.LoadProgToMemory();

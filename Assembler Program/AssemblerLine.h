@@ -2,6 +2,8 @@
 #include "PerformAssemblerCommand.h"
 #include "../Log.h"
 #include <memory>
+#include <string>
+using namespace std;
 
 
 enum _TypeOfAssemblerLine_
@@ -80,7 +82,7 @@ public:
   int getAddressingParam() const;
   size_t getAddressParam() const;
   unique_ptr<Assembler> copyValue() const override;
-  void PerformCommand();
+  void PerformCommand(ControlUnit &cpu);
 };
 
 

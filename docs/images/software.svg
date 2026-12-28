@@ -7,7 +7,7 @@
 <rect width="1120" height="620" fill="#f8fafc"/>
 <rect x="20" y="20" width="300" height="95" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
 <text x="36" y="50" font-size="17" fill="#7c2d12" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">main()</text>
-<text x="36" y="74" font-size="14" fill="#475569">holds the program text, connects</text>
+<text x="36" y="74" font-size="14" fill="#475569">creates the computer, connects</text>
 <text x="36" y="94" font-size="14" fill="#475569">the parts and starts the run</text>
 <rect x="410" y="20" width="300" height="95" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
 <text x="426" y="50" font-size="17" fill="#4c1d95" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">Compiler</text>
@@ -22,9 +22,9 @@
 <text x="36" y="244" font-size="14" fill="#475569">loads the program into memory,</text>
 <text x="36" y="264" font-size="14" fill="#475569">repeats fetch and execute</text>
 <rect x="410" y="190" width="300" height="95" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
-<text x="426" y="220" font-size="17" fill="#164e63" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">PerformAssemblerCommand</text>
-<text x="426" y="244" font-size="14" fill="#475569">the instructions and the</text>
-<text x="426" y="264" font-size="14" fill="#475569">micro-operations they are made of</text>
+<text x="426" y="220" font-size="17" fill="#164e63" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">ControlUnit</text>
+<text x="426" y="244" font-size="14" fill="#475569">micro-operations; calls the class</text>
+<text x="426" y="264" font-size="14" fill="#475569">of the instruction, such as …ADD</text>
 <rect x="800" y="190" width="300" height="95" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
 <text x="816" y="220" font-size="17" fill="#1e3a8a" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', monospace">DataOperation</text>
 <text x="816" y="244" font-size="14" fill="#475569">ALU: calculates the result bit</text>

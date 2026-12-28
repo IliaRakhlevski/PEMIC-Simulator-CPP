@@ -182,7 +182,7 @@ The program stops when it reaches a cell that holds no instruction.
 
 ## Structure of the code
 
-![main passes the program text to the Compiler and creates the observers; ProgramRunning executes the CompiledProgram through PerformAssemblerCommand, which works with Computer and DataOperation; steps and changes go through Notifier to ConsoleView and FileLog](docs/images/software.svg)
+![main passes the program text to the Compiler and creates the computer and the observers; ProgramRunning executes the CompiledProgram through ControlUnit, which works with Computer and DataOperation; steps and changes go through Notifier to ConsoleView and FileLog](docs/images/software.svg)
 
 ### Modules
 
@@ -195,19 +195,20 @@ The program stops when it reaches a cell that holds no instruction.
 | | `ProgramRunning` | loads the program into memory and runs it |
 | | `PerformAssemblerCommand` and 20 derived classes | what each instruction does |
 | `Computer Logic Elements` | `Computer` | owns all parts of the machine |
+| | `ControlUnit` | fetches and executes instructions on one computer; contains the shared micro-operations |
 | | `ComputerLogicBuffer` | one register, flag, bus, port or memory cell |
 | | `ComputerLogicMemory` | the main memory, 32768 buffers |
 | | `ComputerLogicINTReg` | the interrupt register |
 | | `Word` | 24 bits of an instruction or a number. Used only by the tests so far |
 | `ALU Operations` | `Data`, `DataOperation` | a number as an array of bits, and the ALU operations on it |
 | `Observer` | `ISimulatorObserver` | the interface of everything that listens to the simulator |
-| | `Notifier` | the list of observers, one for the whole machine |
+| | `Notifier` | the list of observers, one for each computer |
 | `Output` | `ConsoleView` | prints every step to the console |
 | | `FileLog` | writes every step to `Log.txt` |
-| root | `Source.cpp` | `main()`: a sample program, creates the output |
+| root | `Source.cpp` | `main()`: a sample program, creates the computer and the output |
 | | `Log` | writes internal errors of the core to `Log.txt` |
 | `tests` | `test_reference.cpp` | comparison with the C# version |
-| | `test_running.cpp` | programs without a log from the C# version |
+| | `test_running.cpp` | programs without a log from the C# version, two computers at once |
 | | `test_word.cpp` | the 24-bit word and the opcodes |
 
 ### Classes
@@ -226,8 +227,8 @@ A triangle means inheritance, a diamond means ownership.
 1. `main()` passes the program text to `Compiler::getCompiledProgram()`. The compiler checks every
    line. For an instruction it creates an `AssemblerCommand` with the matching
    `PerformAssemblerCommand…` object inside, for a number an `AssemblerData`.
-2. `main()` creates `ProgramRunning` with the compiled program, adds the observers and calls
-   `LoadProgToMemory()`. The machine is reset and every line is copied to its memory cell.
+2. `main()` creates a `Computer`, passes it with the compiled program to `ProgramRunning`, adds the
+   observers and calls `LoadProgToMemory()`. The machine is reset and every line is copied to its memory cell.
 3. `Run()` writes the start address to PC and repeats fetch and execute until PC points to a cell
    without an instruction.
 
@@ -237,11 +238,11 @@ A triangle means inheritance, a diamond means ownership.
 
 This is what happens during `ADD 99`:
 
-![Call sequence: ProgramRunning looks at the next cell, calls MoveCommandFromMemToIR, then ExecuteAssemblyLine, which calls PerformCommand of the ADD class; the shared micro-operations change the Computer and use DataOperation](docs/images/calls.svg)
+![Call sequence: ProgramRunning looks at the next cell, calls MoveCommandFromMemToIR, then ExecuteAssemblyLine, which calls PerformCommand of the ADD class; the shared micro-operations of ControlUnit change the Computer and use DataOperation](docs/images/calls.svg)
 
 `ProgramRunning` does not know which instruction it executes. It calls the virtual `PerformCommand()`,
 and the class of the instruction decides what to do. That class is short, because the
-micro-operations are shared static functions of `PerformAssemblerCommand`: for example `SetMAR()`,
+micro-operations are functions of `ControlUnit`, which it receives as a parameter: for example `SetMAR()`,
 `MoveDataFromMemToMBR()` and `MoveDataFromAluResToA()`. They all use `CopyValue()` or `SetNumber()`, which
 report the step and the transfer and then change the element.
 
@@ -253,8 +254,8 @@ passed to it (dependency injection):
     ConsoleView view;
     FileLog log("Log.txt");
 
-    pr->add_observer(view);
-    pr->add_observer(log);
+    pr.add_observer(view);
+    pr.add_observer(log);
 
 An observer implements `ISimulatorObserver`:
 
@@ -278,14 +279,15 @@ observer of its own and also checks the sources and destinations of whole instru
 | Command | `PerformAssemblerCommand` and its 20 derived classes |
 | Factory | `Compiler::getCommandPerformFunc()` gives the object for an instruction from a dictionary; all lines with the same instruction share it |
 | Observer | `ISimulatorObserver` and `Notifier` |
-| Dependency injection | `main()` creates the observers and passes them to `ProgramRunning` |
-| Singleton | `Computer`, to be removed |
+| Dependency injection | `main()` creates the computer and the observers and passes them to `ProgramRunning` |
+
+There are no singletons. Computers share no data, so a program can create several of them;
+`tests/test_running.cpp` runs two at once.
 
 ### What will change
 
-The output is already separated from the core. The rest still has the design of 2015–2016:
-the `Computer` singleton, static functions, and casts from `Assembler` to a number or an instruction,
-because a register can hold either. They will be replaced step by step.
+The core still has casts from `Assembler` to a number or an instruction,
+because a register can hold either. They will be replaced by the `Word` class, which keeps both as 24 bits.
 
 ---
 

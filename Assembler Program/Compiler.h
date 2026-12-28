@@ -28,27 +28,26 @@ typedef struct _Operand_
 }Operand;
 
 
+// One object compiles one text
 class Compiler
 {
-  static string error;              // string describes an compilation error
-  static vector<string> allErrors;  // string contains all the compilation errors
-  static int startAddress;          // start address of assembly program
-  static int numLines;              // number of lines in assembly code
-  static int numErrors;             // number of compilation errors
+  string error;                // string describes an compilation error
+  vector<string> allErrors;    // string contains all the compilation errors
+  int startAddress = 0;          // start address of assembly program
+  int numLines = 0;              // number of lines in assembly code
+  int numErrors = 0;             // number of compilation errors
 
-  static unique_ptr<AssemblerLine> compileAssemblerLineWithOneOper(vector<Operand> &opers);
-  static unique_ptr<AssemblerLine> compileAssemblerLineWithTwoOpers(vector<Operand> &opers);
-  static unique_ptr<AssemblerLine> compileAssemblerLineWithThreeOpers(vector<Operand> &opers);
-  static vector<unique_ptr<AssemblerLine>> CompileProgram(string program);
+  unique_ptr<AssemblerLine> compileAssemblerLineWithOneOper(vector<Operand> &opers);
+  unique_ptr<AssemblerLine> compileAssemblerLineWithTwoOpers(vector<Operand> &opers);
+  unique_ptr<AssemblerLine> compileAssemblerLineWithThreeOpers(vector<Operand> &opers);
+  vector<unique_ptr<AssemblerLine>> CompileProgram(string program);
 
 
 public:
-  Compiler();
   static int getCommand(string line);
   static shared_ptr<PerformAssemblerCommand> getCommandPerformFunc(int comm);
-  static unique_ptr<AssemblerLine> compileAssemblerLineWithoutLocation(string line);
-  static unique_ptr<AssemblerLine> compileAssemblerLineWithLocation(string line); 
+  unique_ptr<AssemblerLine> compileAssemblerLineWithoutLocation(string line);
+  unique_ptr<AssemblerLine> compileAssemblerLineWithLocation(string line); 
   static CompiledProgram getCompiledProgram(string program);
-  virtual ~Compiler();
 };
 

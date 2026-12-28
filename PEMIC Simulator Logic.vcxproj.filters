@@ -66,6 +66,9 @@
     <ClCompile Include="Computer Logic Elements\ComputerLogicMemory.cpp">
       <Filter>Source Files\Computer Logic Elements</Filter>
     </ClCompile>
+    <ClCompile Include="Computer Logic Elements\ControlUnit.cpp">
+      <Filter>Source Files\Computer Logic Elements</Filter>
+    </ClCompile>
     <ClCompile Include="Computer Logic Elements\Word.cpp">
       <Filter>Source Files\Computer Logic Elements</Filter>
     </ClCompile>
@@ -129,6 +132,9 @@
       <Filter>Header Files\Computer Logic Elements</Filter>
     </ClInclude>
     <ClInclude Include="Computer Logic Elements\ComputerLogicMemory.h">
+      <Filter>Header Files\Computer Logic Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="Computer Logic Elements\ControlUnit.h">
       <Filter>Header Files\Computer Logic Elements</Filter>
     </ClInclude>
     <ClInclude Include="Computer Logic Elements\Word.h">

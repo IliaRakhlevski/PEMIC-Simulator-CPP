@@ -31,10 +31,9 @@ class Computer
 {
   Notifier m_Notifier;   // the observers of the whole machine
 
-  Computer() = default;
-
 public:
 
+  Computer() = default;
   Computer(const Computer&) = delete;
   Computer& operator=(const Computer&) = delete;
 
@@ -83,12 +82,6 @@ public:
   ComputerLogicBuffer m_ALURegA{ m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register A", ALU_REG_A };
   ComputerLogicBuffer m_ALURegMBR{ m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register MBR", ALU_REG_MBR };
   ComputerLogicBuffer m_ALURegRes{ m_Notifier, REGISTER, DATA_REG_SIZE, "ALU Register Result", ALU_REG_RES };
-
-  static Computer* instance()
-  {
-    static Computer computer;
-    return &computer;
-  }
 
   void resetAll();
 

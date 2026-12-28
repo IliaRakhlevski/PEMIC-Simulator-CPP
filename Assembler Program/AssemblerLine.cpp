@@ -41,10 +41,10 @@ unique_ptr<Assembler> AssemblerCommand::copyValue() const
 }
 
 
-void AssemblerCommand::PerformCommand()
+void AssemblerCommand::PerformCommand(ControlUnit &cpu)
 {
   if(performCommand != nullptr)
-    performCommand->PerformCommand(this);
+    performCommand->PerformCommand(cpu, *this);
   else
   {
     Log::writeToLog(ERROR, "PerformCommand(): NULL pointer");

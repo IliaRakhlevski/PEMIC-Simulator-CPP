@@ -197,10 +197,8 @@ namespace {
     }
 
     /** @brief Registers, flags and all memory cells, by name or by address. */
-    std::map<std::string, std::string> machine_state()
+    std::map<std::string, std::string> machine_state(Computer& computer)
     {
-        Computer& computer = *Computer::instance();
-
         std::map<std::string, std::string> state{
             { "A", value_of(computer.m_RegA.getValue()) },
             { "X", value_of(computer.m_RegX.getValue()) },
@@ -346,11 +344,12 @@ namespace {
         CompiledProgram compiled = Compiler::getCompiledProgram(program);
         CHECK(compiled.Errors.empty());
 
+        Computer computer;
         Recorder recorder;
         StepCounter counter;
         CapturedOutput console;
         {
-            ProgramRunning running(std::move(compiled));
+            ProgramRunning running(computer, std::move(compiled));
             running.add_observer(recorder);
             running.add_observer(counter);
             running.LoadProgToMemory();
@@ -364,13 +363,13 @@ namespace {
 
         compare_logs(normalize(split_lines(log)), normalize(recorder.steps));
 
-        const std::map<std::string, std::string> actual = machine_state();
+        const std::map<std::string, std::string> actual = machine_state(computer);
         compare_states(state, actual);
         compare_reported_values(recorder, actual);
         check_transfers(name, recorder.transfers);
 
         // the observers were removed together with the program
-        Computer::instance()->getNotifier().step("nobody listens");
+        computer.getNotifier().step("nobody listens");
         CHECK(counter.steps == recorder.steps.size() && recorder.steps.back() != "nobody listens");
     }
 

@@ -2,9 +2,9 @@
 
 
 
-ProgramRunning::ProgramRunning(CompiledProgram _compiledProgram) : compiledProgram(std::move(_compiledProgram))
+ProgramRunning::ProgramRunning(Computer &_computer, CompiledProgram _compiledProgram) :
+  computer(_computer), cpu(_computer), compiledProgram(std::move(_compiledProgram))
 {
-  PerformAssemblerCommand::currentCommand = nullptr;
   EndAddress = 0;
   progRunning = false;
 }
@@ -13,30 +13,27 @@ ProgramRunning::ProgramRunning(CompiledProgram _compiledProgram) : compiledProgr
 ProgramRunning::~ProgramRunning()
 {
   for (ISimulatorObserver *observer : observers)
-    Computer::instance()->getNotifier().removeObserver(*observer);
-
-  PerformAssemblerCommand::currentCommand = nullptr;
+    computer.getNotifier().removeObserver(*observer);
 }
+
 
 void ProgramRunning::add_observer(ISimulatorObserver &observer)
 {
-  Computer::instance()->getNotifier().addObserver(observer);
+  computer.getNotifier().addObserver(observer);
   observers.push_back(&observer);
 }
 
 
 void ProgramRunning::LoadProgToMemory()
 {
-  Computer *comp = Computer::instance();
-
-  comp->resetAll();
+  computer.resetAll();
 
   for (const auto &line : compiledProgram.compiledProgram)
   {
     int location = line->getLineLocation();
     int lineType = line->getLineType();
     Assembler *assembler = line->getAssembler();
-    comp->m_Memory.setCellValue(location, assembler, lineType);
+    computer.m_Memory.setCellValue(location, assembler, lineType);
   }
 }
 
@@ -47,37 +44,37 @@ void ProgramRunning::StartProgramRunning()
  /* if (!progRunning)
     return;*/
 
-  PerformAssemblerCommand::SetCurrentOperString("", "Start of running");
+  cpu.SetCurrentOperString("", "Start of running");
 
  /* if (!progRunning)
     return;*/
 
-  PerformAssemblerCommand::SetCurrentOperString("", "Perform some initializations");
+  cpu.SetCurrentOperString("", "Perform some initializations");
 
   /*if (!progRunning)
     return;*/
 
-  PerformAssemblerCommand::SetCurrentOperString("    ", "Set start address in register 'PC'");
+  cpu.SetCurrentOperString("    ", "Set start address in register 'PC'");
 
   /*if (!progRunning)
     return;*/
 
-  PerformAssemblerCommand::SetPC(compiledProgram.startAddress);
+  cpu.SetPC(compiledProgram.startAddress);
 
  /* if (!progRunning)
     return;*/
 
-  PerformAssemblerCommand::SetCurrentOperString("    ", "Set Execution and Fetch flags");
+  cpu.SetCurrentOperString("    ", "Set Execution and Fetch flags");
 
   /*if (!progRunning)
     return;*/
 
-  PerformAssemblerCommand::SetE(0);
+  cpu.SetE(0);
 
  /* if (!progRunning)
     return;*/
 
-  PerformAssemblerCommand::SetF(1);
+  cpu.SetF(1);
 
 }
 
@@ -88,62 +85,59 @@ void ProgramRunning::ContinueProgramRunning()
   while (progRunning)
   {
     string c;
-	  c = "Executing of assembly line at address " + to_string(((AssemblerData *)Computer::instance()->m_RegPC.getValue())->getNumber());
-    PerformAssemblerCommand::SetCurrentOperString("", c);
+	  c = "Executing of assembly line at address " + to_string(((AssemblerData *)computer.m_RegPC.getValue())->getNumber());
+    cpu.SetCurrentOperString("", c);
 
    /* if (!progRunning)
       break;*/
 
-    AssemblerData *pc_data = dynamic_cast<AssemblerData*>(Computer::instance()->m_RegPC.getValue());
-    Assembler *ass_comm = Computer::instance()->m_Memory.getCellValue(static_cast<size_t>(pc_data->getNumber()));
+    AssemblerData *pc_data = dynamic_cast<AssemblerData*>(computer.m_RegPC.getValue());
+    Assembler *ass_comm = computer.m_Memory.getCellValue(static_cast<size_t>(pc_data->getNumber()));
 
     if (ass_comm == nullptr)
     {
-      PerformAssemblerCommand::SetCurrentOperString("", "Current assembly line is NULL. End of program running");
+      cpu.SetCurrentOperString("", "Current assembly line is NULL. End of program running");
       break;
     }
     else if (ass_comm->getType() == ASSEMBER_DATA)
     {
-      PerformAssemblerCommand::SetCurrentOperString("", "Current assembly line is DATA line. End of program running");
+      cpu.SetCurrentOperString("", "Current assembly line is DATA line. End of program running");
       break;
     }
 
-    PerformAssemblerCommand::MoveCommandFromMemToIR();
-
-    // IR has its own copy: the command may overwrite its cell in memory
-    PerformAssemblerCommand::currentCommand = dynamic_cast<AssemblerCommand*>(Computer::instance()->m_RegIR.getValue());
+    cpu.MoveCommandFromMemToIR();
 
     /*if (!progRunning)
       break;*/
 
-    PerformAssemblerCommand::ExecuteAssemblyLine();
+    cpu.ExecuteAssemblyLine();
 
     /*if (!progRunning)
       break;*/
 
     // ask for interrupt
-    if (!Computer::instance()->m_RegINT.isAllElementsFalse() && ((AssemblerData*)Computer::instance()->m_RegM.getValue())->getNumber() == 0)
+    if (!computer.m_RegINT.isAllElementsFalse() && ((AssemblerData*)computer.m_RegM.getValue())->getNumber() == 0)
     {
-      PerformAssemblerCommand::SetCurrentOperString("", "Perform an interrupt");
+      cpu.SetCurrentOperString("", "Perform an interrupt");
 
      /* if (!progRunning)
         break;*/
 
-      PerformAssemblerCommand::PerformInt();
+      cpu.PerformInt();
 
      /* if (!progRunning)
         break;*/
     }
 
-    if (EndAddress == ((AssemblerData*)Computer::instance()->m_RegPC.getValue())->getNumber())
+    if (EndAddress == ((AssemblerData*)computer.m_RegPC.getValue())->getNumber())
     {
-      PerformAssemblerCommand::SetCurrentOperString("", "Current assembly line is last address of running. End of program running");
+      cpu.SetCurrentOperString("", "Current assembly line is last address of running. End of program running");
       break;
     }
 	
   }
 
-  PerformAssemblerCommand::SetCurrentOperString("", "End of running");
+  cpu.SetCurrentOperString("", "End of running");
 }
 
 
