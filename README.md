@@ -191,12 +191,14 @@ The program stops when it reaches a cell that holds no instruction.
 | `Assembler Program` | `Compiler`, `StringUtils` | check the program text and turn it into objects |
 | | `CompiledProgram`, `AssemblerLine` | the compiled program: address and content of every line |
 | | `AssemblerCommand`, `AssemblerData` | what a line, a memory cell or a register can hold: an instruction or a number |
+| | `InstructionTable` | all instructions: name, opcode, operands. Used only by the tests so far |
 | | `ProgramRunning` | loads the program into memory and runs it |
 | | `PerformAssemblerCommand` and 20 derived classes | what each instruction does |
 | `Computer Logic Elements` | `Computer` | owns all parts of the machine |
 | | `ComputerLogicBuffer` | one register, flag, bus, port or memory cell |
 | | `ComputerLogicMemory` | the main memory, 32768 buffers |
 | | `ComputerLogicINTReg` | the interrupt register |
+| | `Word` | 24 bits of an instruction or a number. Used only by the tests so far |
 | `ALU Operations` | `Data`, `DataOperation` | a number as an array of bits, and the ALU operations on it |
 | `Observer` | `ISimulatorObserver` | the interface of everything that listens to the simulator |
 | | `Notifier` | the list of observers, one for the whole machine |
@@ -205,6 +207,7 @@ The program stops when it reaches a cell that holds no instruction.
 | root | `Source.cpp` | `main()`: a sample program, creates the output |
 | | `Log` | writes internal errors of the core to `Log.txt` |
 | `tests` | `test_reference.cpp` | comparison with the C# version |
+| | `test_word.cpp` | the 24-bit word and the opcodes |
 
 ### Classes
 
@@ -308,6 +311,9 @@ Known problems, to be fixed after the code is modernized:
 32768 memory cells with results recorded from my [C# version](https://github.com/IliaRakhlevski/PEMIC-Simulator).
 The accepted differences in wording are listed in the test. The programs do not cover the known
 problems above.
+
+`tests/test_word.cpp` checks the opcodes of all 20 instructions, as given in the book, and how
+instructions and numbers are packed into a word of 24 bits.
 
 ## Building
 

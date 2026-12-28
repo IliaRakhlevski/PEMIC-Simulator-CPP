@@ -66,6 +66,9 @@
     <ClCompile Include="Computer Logic Elements\ComputerLogicMemory.cpp">
       <Filter>Source Files\Computer Logic Elements</Filter>
     </ClCompile>
+    <ClCompile Include="Computer Logic Elements\Word.cpp">
+      <Filter>Source Files\Computer Logic Elements</Filter>
+    </ClCompile>
     <ClCompile Include="Assembler Program\AssemblerLine.cpp">
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>
@@ -73,6 +76,9 @@
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>
     <ClCompile Include="Assembler Program\Compiler.cpp">
+      <Filter>Source Files\Assembler Program</Filter>
+    </ClCompile>
+    <ClCompile Include="Assembler Program\InstructionTable.cpp">
       <Filter>Source Files\Assembler Program</Filter>
     </ClCompile>
     <ClCompile Include="Assembler Program\PerformAssemblerCommand.cpp">
@@ -128,6 +134,9 @@
     <ClInclude Include="Computer Logic Elements\ComputerLogicMemory.h">
       <Filter>Header Files\Computer Logic Elements</Filter>
     </ClInclude>
+    <ClInclude Include="Computer Logic Elements\Word.h">
+      <Filter>Header Files\Computer Logic Elements</Filter>
+    </ClInclude>
     <ClInclude Include="Assembler Program\AssemblerLine.h">
       <Filter>Header Files\Assembler Program</Filter>
     </ClInclude>
@@ -135,6 +144,9 @@
       <Filter>Header Files\Assembler Program</Filter>
     </ClInclude>
     <ClInclude Include="Assembler Program\Compiler.h">
+      <Filter>Header Files\Assembler Program</Filter>
+    </ClInclude>
+    <ClInclude Include="Assembler Program\InstructionTable.h">
       <Filter>Header Files\Assembler Program</Filter>
     </ClInclude>
     <ClInclude Include="Assembler Program\PerformAssemblerCommand.h">

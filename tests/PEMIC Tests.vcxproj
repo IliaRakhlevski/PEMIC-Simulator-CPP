@@ -82,6 +82,7 @@
     <ClCompile Include="..\Assembler Program\AssemblerLine.cpp" />
     <ClCompile Include="..\Assembler Program\CompiledProgram.cpp" />
     <ClCompile Include="..\Assembler Program\Compiler.cpp" />
+    <ClCompile Include="..\Assembler Program\InstructionTable.cpp" />
     <ClCompile Include="..\Assembler Program\PerformAssemblerCommand.cpp" />
     <ClCompile Include="..\Assembler Program\ProgramRunning.cpp" />
     <ClCompile Include="..\Assembler Program\StringUtils.cpp" />
@@ -91,17 +92,22 @@
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicElementType.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicINTReg.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicMemory.cpp" />
+    <ClCompile Include="..\Computer Logic Elements\Word.cpp" />
     <ClCompile Include="..\Log.cpp" />
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="test_reference.cpp" />
+    <ClCompile Include="test_word.cpp" />
     <ClCompile Include="..\Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="check.hpp" />
+    <ClInclude Include="tests.hpp" />
     <ClInclude Include="..\ALU Operations\Data.h" />
     <ClInclude Include="..\ALU Operations\DataOperation.h" />
     <ClInclude Include="..\Assembler Program\AssemblerLine.h" />
     <ClInclude Include="..\Assembler Program\CompiledProgram.h" />
     <ClInclude Include="..\Assembler Program\Compiler.h" />
+    <ClInclude Include="..\Assembler Program\InstructionTable.h" />
     <ClInclude Include="..\Assembler Program\PerformAssemblerCommand.h" />
     <ClInclude Include="..\Assembler Program\ProgramRunning.h" />
     <ClInclude Include="..\Assembler Program\StringUtils.h" />
@@ -111,6 +117,7 @@
     <ClInclude Include="..\Computer Logic Elements\ComputerLogicElementType.h" />
     <ClInclude Include="..\Computer Logic Elements\ComputerLogicINTReg.h" />
     <ClInclude Include="..\Computer Logic Elements\ComputerLogicMemory.h" />
+    <ClInclude Include="..\Computer Logic Elements\Word.h" />
     <ClInclude Include="..\Log.h" />
     <ClInclude Include="..\Observer\ISimulatorObserver.h" />
     <ClInclude Include="..\Observer\Notifier.h" />

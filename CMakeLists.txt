@@ -26,6 +26,7 @@ add_library(pemic_core STATIC
     "Assembler Program/AssemblerLine.cpp"
     "Assembler Program/CompiledProgram.cpp"
     "Assembler Program/Compiler.cpp"
+    "Assembler Program/InstructionTable.cpp"
     "Assembler Program/PerformAssemblerCommand.cpp"
     "Assembler Program/ProgramRunning.cpp"
     "Assembler Program/StringUtils.cpp"
@@ -35,6 +36,7 @@ add_library(pemic_core STATIC
     "Computer Logic Elements/ComputerLogicElementType.cpp"
     "Computer Logic Elements/ComputerLogicINTReg.cpp"
     "Computer Logic Elements/ComputerLogicMemory.cpp"
+    "Computer Logic Elements/Word.cpp"
     Log.cpp
     Utils.cpp
 )
@@ -45,7 +47,11 @@ target_link_libraries(pemic_simulator PRIVATE pemic_core)
 
 # --- tests ---
 enable_testing()
-add_executable(test_reference tests/test_reference.cpp)
-target_link_libraries(test_reference PRIVATE pemic_core)
-add_test(NAME test_reference
-    COMMAND test_reference "${CMAKE_CURRENT_SOURCE_DIR}/tests/reference")
+add_executable(pemic_tests
+    tests/main.cpp
+    tests/test_reference.cpp
+    tests/test_word.cpp
+)
+target_link_libraries(pemic_tests PRIVATE pemic_core)
+add_test(NAME pemic_tests
+    COMMAND pemic_tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/reference")

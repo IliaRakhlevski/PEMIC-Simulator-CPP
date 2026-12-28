@@ -12,6 +12,7 @@
  */
 
 #include "check.hpp"
+#include "tests.hpp"
 
 #include "../Assembler Program/Compiler.h"
 #include "../Assembler Program/ProgramRunning.h"
@@ -375,12 +376,8 @@ namespace {
 
 } // namespace
 
-int main(int argc, char* argv[])
+void test_reference(const std::string& directory)
 {
-    const std::string directory = argc > 1 ? argv[1] : "reference";
-
     for (const char* name : { "addition", "indexed_addressing", "shift_loop", "equality_loop", "array" })
         test_program(directory, name);
-
-    return pemic::test::report("test_reference");
 }
