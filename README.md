@@ -233,7 +233,7 @@ A triangle means inheritance, a diamond means ownership.
 3. `Run()` writes the start address to PC and repeats fetch and execute until PC points to a cell
    without an instruction.
 
-`main()` does not check `CompiledProgram::Errors` yet.
+If the program has errors, `main()` prints `CompiledProgram::Errors` and does not start it.
 
 ### One instruction in the code
 
@@ -301,7 +301,6 @@ because a register can hold either. They will be replaced by the `Word` class, w
 
 Known problems, to be fixed after the code is modernized:
 
-- the sizes of the registers are not enforced, and the compiler accepts numbers that do not fit into 24 bits;
 - an address above 32767 ends the simulator abnormally;
 - reading an instruction as data reports an error but does not stop the program;
 - interrupts never start.

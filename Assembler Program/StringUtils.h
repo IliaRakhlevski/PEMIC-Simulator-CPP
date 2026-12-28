@@ -13,6 +13,7 @@ class StringUtils
 public:
   static void split(vector<string> &strings, string text, string delim, bool full = true);
   static bool isNumber(string line);
+  static bool toInt(const string &line, int &number);   // false if it is not a number or does not fit into int
   static bool isAddress(string line);
   static bool isAddressing(string line);
   static string trim(const std::string &s);

@@ -1,5 +1,6 @@
 #include "Compiler.h"
 #include "InstructionTable.h"
+#include "../Computer Logic Elements/Word.h"
 #include <cstdlib>
 #include <map>
 
@@ -101,7 +102,7 @@ vector<unique_ptr<AssemblerLine>> Compiler::CompileProgram(string program)
         if (i == 0)
           allErrors.push_back("Error: First line of program must be start address");
         else
-          allErrors.push_back("Error: Secong line of program must be number of lines in program");
+          allErrors.push_back("Error: Second line of program must be number of lines in program");
         numErrors++;
         return compiled_program;
       }
@@ -117,7 +118,7 @@ vector<unique_ptr<AssemblerLine>> Compiler::CompileProgram(string program)
         if (numErrors == 0)
           compiled_program.clear();
        
-        c_er = "Error, line '" + as_lines[i] + "': " + error + " \n";
+        c_er = "Error, line '" + as_lines[i] + "': " + error;
         allErrors.push_back(c_er);
         numErrors++;
       }
@@ -130,7 +131,7 @@ vector<unique_ptr<AssemblerLine>> Compiler::CompileProgram(string program)
   }
   else
   {
-    allErrors.push_back("Error: Program must be have minimum 3 lines of code");
+    allErrors.push_back("Error: Program must have at least 3 lines of code");
     numErrors++;
     return compiled_program;
   }
@@ -263,6 +264,8 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithoutLocation(string l
   // 3 operands
   else if (opers.size() == 3)
     compiled_line = compileAssemblerLineWithThreeOpers(opers);
+  else
+    error = "Wrong number of operands";
 
   return compiled_line;
 }
@@ -304,6 +307,9 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithThreeOpers(vector<Op
     else
       error = "Command has no parameters";
   }
+  else
+    error = "First operand must be command";
+
   return compiled_line;
 }
 
@@ -347,7 +353,13 @@ unique_ptr<AssemblerLine> Compiler::compileAssemblerLineWithOneOper(vector<Opera
     opers[0].opType == OP_TYPE_NUMBER_ADDRESS ||
     opers[0].opType == OP_TYPE_NUMBER_ADDRESS_ADDRESSING)
   {
-    auto data_line = make_unique<AssemblerData>(atoi(opers[0].opString.c_str()));
+    int number = 0;
+    if (!StringUtils::toInt(opers[0].opString, number) || number < Word::MIN_NUMBER || number > Word::MAX_NUMBER)
+    {
+      error = "Data value must be in range " + to_string(Word::MIN_NUMBER) + " ... " + to_string(Word::MAX_NUMBER);
+      return compiled_line;
+    }
+    auto data_line = make_unique<AssemblerData>(number);
     compiled_line = make_unique<AssemblerLine>(0, std::move(data_line));
   }
   else if (opers[0].opType == OP_TYPE_COMMAND)

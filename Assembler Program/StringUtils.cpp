@@ -1,6 +1,6 @@
 #include "StringUtils.h"
 #include <cctype>
-#include <cstdlib>
+#include <charconv>
 
 
 
@@ -59,35 +59,27 @@ bool StringUtils::isNumber(string line)
 }
 
 
+bool StringUtils::toInt(const string &line, int &number)
+{
+  const char *end = line.data() + line.size();
+  const from_chars_result result = from_chars(line.data(), end, number);
+  return result.ec == errc() && result.ptr == end;
+}
+
+
 // check if string can be address 0 - 32767
 bool StringUtils::isAddress(string line)
 {
-  if (isNumber(line))
-  {
-    int number = atoi(line.c_str());
-    if (number >= 0 && number <= 32767)
-      return true;
-    else
-      return false;
-  }
-  else
-    return false;
+  int number = 0;
+  return toInt(line, number) && number >= 0 && number <= 32767;
 }
 
 
 // check if string can be addressing mode 0, 1
 bool StringUtils::isAddressing(string line)
 {
-  if (isNumber(line))
-  {
-    int number = atoi(line.c_str());
-    if (number == 0 || number == 1)
-      return true;
-    else
-      return false;
-  }
-  else
-    return false;
+  int number = 0;
+  return toInt(line, number) && (number == 0 || number == 1);
 }
 
 

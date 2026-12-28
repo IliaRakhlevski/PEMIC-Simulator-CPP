@@ -27,6 +27,12 @@ int main()
 
 
   CompiledProgram cp = Compiler::getCompiledProgram(str);
+  if (!cp.Errors.empty())
+  {
+    for (const string &error : cp.Errors)
+      cerr << error << endl;
+    return 1;
+  }
 
   ProgramRunning pr(computer, std::move(cp));
   pr.add_observer(view);
