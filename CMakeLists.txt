@@ -46,6 +46,7 @@ enable_testing()
 add_executable(pemic_tests
     tests/main.cpp
     tests/test_reference.cpp
+    tests/test_commands.cpp
     tests/test_errors.cpp
     tests/test_running.cpp
     tests/test_word.cpp

@@ -5,7 +5,8 @@
  * For every program the reference directory holds three files:
  *   name.asm    the program;
  *   name.log    the report written by the C# simulator, unchanged;
- *   name.state  its registers, flags and all used memory cells after the run.
+ *   name.state  its registers, flags and all used memory cells after the run;
+ *   name.events values of the ports and interrupts set before the run, if any.
  *
  * The two simulators word some messages differently. normalize() lists every
  * difference that is accepted; anything else fails the test.
@@ -26,6 +27,7 @@
 #include <iostream>
 #include <iterator>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -63,7 +65,8 @@ namespace {
             transfers.push_back(line + " -> " + pending_);
 
             // "Copy ..." messages show the value of their only source
-            if (steps.back().find(" Copy ") != std::string::npos)
+            // ("first ... bits": the source has more bits than are copied)
+            if (steps.back().find(" Copy ") != std::string::npos && steps.back().find("(first ") == std::string::npos)
                 CHECK(from.size() == 1 && steps.back().find(from[0]->getValueText()) != std::string::npos);
         }
 
@@ -158,6 +161,11 @@ namespace {
             line = line.substr(0, name - 1) + line.substr(name, name_end - name) + " command";
         }
 
+        // C# shows the old value of MBR here and not the value of the port
+        const std::size_t port = line.find(" (first 8 bits) from port ");
+        if (port != std::string::npos)
+            line.erase(0, port);
+
         // the results of jump conditions are indented differently
         const std::size_t first = line.find_first_not_of(' ');
         if (first != std::string::npos && line.find("erform jump") != std::string::npos)
@@ -210,6 +218,11 @@ namespace {
             { "C", value_of(computer.m_RegC.getValue()) },
             { "Z", value_of(computer.m_RegZ.getValue()) },
             { "O", value_of(computer.m_RegO.getValue()) },
+            { "SW", value_of(computer.m_RegSW.getValue()) },
+            { "Port0", value_of(computer.m_Port0.getValue()) },
+            { "Port1", value_of(computer.m_Port1.getValue()) },
+            { "Port2", value_of(computer.m_Port2.getValue()) },
+            { "Port3", value_of(computer.m_Port3.getValue()) },
         };
 
         for (int address = 0; address < MEMORY_SIZE; ++address)
@@ -245,6 +258,13 @@ namespace {
             std::string name, expected;
             in >> name >> expected;
 
+            // C# clears ICODE when no interrupt waits, C++ keeps the last number
+            if (name == "ICODE")
+            {
+                actual.erase(name);
+                continue;
+            }
+
             const bool same_value = actual[name] == expected;
             CHECK(same_value);
             if (!same_value)
@@ -252,10 +272,11 @@ namespace {
             actual.erase(name);
         }
 
-        // the reference lists every used cell, so all the others are untouched
+        // the reference lists everything that was used, so the rest is untouched
         for (const auto& cell : actual)
         {
-            const bool untouched = cell.second.empty();
+            const bool is_register = cell.first == "SW" || cell.first.compare(0, 4, "Port") == 0;
+            const bool untouched = cell.second == (is_register ? "0" : "");
             CHECK(untouched);
             if (!untouched)
                 std::cout << "  " << cell.first << ": empty in C#, C++ " << cell.second << '\n';
@@ -325,13 +346,55 @@ namespace {
             CHECK(contains(transfers, { "Register A -> ALU Register A", "ALU Register A -> ALU Register Result" }));
             CHECK(contains(transfers, { "Register IR -> Register PC" }));  // JL 101
         }
+        else if (name == "status_word")
+        {
+            const std::string flags = "Flag S + Flag C + Flag O + Flag Z + Flag M";
+            CHECK(contains(transfers, { flags + " -> Register SW", "Register SW -> Register MBR" }));
+            CHECK(contains(transfers, { "Register MBR -> Register SW", "Register SW -> Flag S", "Register SW -> Flag C",
+                "Register SW -> Flag O", "Register SW -> Flag Z", "Register SW -> Flag M" }));
+        }
+        else if (name == "ports")
+        {
+            CHECK(contains(transfers, {                                    // IN 0
+                "Register IR -> Register MAR", "Register MAR -> IO Bus Add", " -> IO Bus RW",
+                "Port 0 -> IO Bus Data", "IO Bus Data -> Register MBR", "Register MBR -> Register A" }));
+            CHECK(contains(transfers, {                                    // OUT 3
+                "Register IR -> Register MAR", "Register A -> Register MBR", "Register MAR -> IO Bus Add", " -> IO Bus RW",
+                "Register MBR -> IO Bus Data", "IO Bus Data -> Port 3" }));
+        }
+        else if (name == "interrupts")
+        {
+            CHECK(contains(transfers, {                                    // IRET
+                " -> Register MAR", " -> Flag M", "Register MAR -> " + address, rw,
+                "MemoryCell_256 -> " + data, data + " -> Register MBR", "Register MBR -> Register PC" }));
+        }
     }
 
-    void test_program(const std::string& directory, const std::string& name)
+    /** @brief Sets ports ("port 0 100") and raises interrupts ("interrupt 2"). */
+    void apply_events(Computer& computer, const std::string& events)
+    {
+        for (const std::string& line : split_lines(events))
+        {
+            std::istringstream in(line);
+            std::string kind;
+            int number = 0, value = 0;
+            in >> kind >> number;
+            if (kind == "port" && in >> value)
+                computer.getPort(number).setValue(Word::fromNumber(value));
+            else if (kind == "interrupt")
+                computer.m_RegINT.setValue(number, true);
+            else
+                CHECK(!"a known event");
+        }
+    }
+
+    /** @param executed Receives the names of the instructions the program has executed. */
+    void test_program(const std::string& directory, const std::string& name, std::set<std::string>& executed)
     {
         std::cout << name << '\n';
 
-        std::string program, log, state;
+        std::string program, log, state, events;
+        read_file(directory + "/" + name + ".events", events);     // optional
         const bool files_found = read_file(directory + "/" + name + ".asm", program)
             && read_file(directory + "/" + name + ".log", log)
             && read_file(directory + "/" + name + ".state", state);
@@ -351,12 +414,14 @@ namespace {
             running.addObserver(recorder);
             running.addObserver(counter);
             running.loadProgToMemory();
+            apply_events(computer, events);
             running.run();
         }
         const std::string printed = console.text();
         console.release();
 
         CHECK(printed.empty());                              // the core itself is silent
+        std::cout << printed;                                // failed checks of the recorder
         CHECK(counter.steps == recorder.steps.size());       // every observer hears everything
 
         compare_logs(normalize(split_lines(log)), normalize(recorder.steps));
@@ -365,6 +430,11 @@ namespace {
         compare_states(state, actual);
         compare_reported_values(recorder, actual);
         check_transfers(name, recorder.transfers);
+
+        const std::string execute = "    Execute ";
+        for (const std::string& step : recorder.steps)
+            if (step.compare(0, execute.size(), execute) == 0)
+                executed.insert(step.substr(execute.size(), step.find(' ', execute.size()) - execute.size()));
 
         // the observers were removed together with the program
         computer.getNotifier().step("nobody listens");
@@ -375,6 +445,13 @@ namespace {
 
 void test_reference(const std::string& directory)
 {
-    for (const char* name : { "addition", "indexed_addressing", "shift_loop", "equality_loop", "array" })
-        test_program(directory, name);
+    std::set<std::string> executed;
+    for (const char* name : { "addition", "indexed_addressing", "shift_loop", "equality_loop", "array",
+                              "logic", "status_word", "ports", "interrupts" })
+        test_program(directory, name, executed);
+
+    // together the programs use every instruction of PEMIC
+    CHECK(executed.size() == 20);
+    for (const std::string& name : executed)
+        CHECK(InstructionTable::findByName(name) != nullptr);
 }

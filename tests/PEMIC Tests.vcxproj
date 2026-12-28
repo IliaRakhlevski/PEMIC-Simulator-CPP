@@ -93,12 +93,14 @@
     <ClCompile Include="..\Computer Logic Elements\Word.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="test_reference.cpp" />
+    <ClCompile Include="test_commands.cpp" />
     <ClCompile Include="test_errors.cpp" />
     <ClCompile Include="test_running.cpp" />
     <ClCompile Include="test_word.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="check.hpp" />
+    <ClInclude Include="run.hpp" />
     <ClInclude Include="tests.hpp" />
     <ClInclude Include="..\ALU Operations\Data.h" />
     <ClInclude Include="..\ALU Operations\DataOperation.h" />

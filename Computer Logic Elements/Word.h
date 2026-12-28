@@ -80,6 +80,7 @@ public:
   Opcode getOpcode() const { return static_cast<Opcode>(bits >> 16); }   // of a number: may be unknown
   bool isIndexed() const { return ((bits >> 15) & 1) != 0; }
   int getAddress() const { return static_cast<int>(bits & MAX_ADDRESS); }
+  int getLowBits(int count) const { return static_cast<int>(bits & ((1u << count) - 1)); }   // 0 or more
 
   bool operator==(const Word &other) const { return bits == other.bits && kind == other.kind; }
   bool operator!=(const Word &other) const { return !(*this == other); }

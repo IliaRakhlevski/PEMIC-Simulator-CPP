@@ -34,6 +34,7 @@ void ProgramRunning::loadProgToMemory()
 
 void ProgramRunning::startProgramRunning()
 {
+  cpu.setHalted(false);
   cpu.setCurrentOperString("", "Start of running");
   cpu.setCurrentOperString("", "Perform some initializations");
 
@@ -67,6 +68,8 @@ void ProgramRunning::continueProgramRunning()
 
       cpu.moveCommandFromMemToIR();
       cpu.executeAssemblyLine();
+      if (cpu.isHalted())
+        break;
 
       // ask for interrupt
       if (!computer.m_RegINT.isAllElementsFalse() && computer.m_RegM.getNumber() == 0)

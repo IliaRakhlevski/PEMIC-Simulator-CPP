@@ -12,6 +12,9 @@ void test_word();
 /** @brief Programs without a reference log. */
 void test_running();
 
+/** @brief The instructions one by one. */
+void test_commands();
+
 /** @brief Mistakes that were fixed and must not come back. */
 void test_errors();
 

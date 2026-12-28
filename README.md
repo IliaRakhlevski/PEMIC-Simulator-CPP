@@ -14,13 +14,13 @@ There is no graphical interface yet.
 language are described in the textbook by Dr. Arie Pikaz, *Computer Organization and Programming*
 (ארגון המחשב ותכנותו, in Hebrew), The Open University of Israel, 1999.
 
-> **Status: work in progress.** 11 of the 20 instructions work. See [Current state](#current-state).
+> **Status: work in progress.** all 20 instructions work, there is no graphical interface yet. See [Current state](#current-state).
 
 ---
 
 ## Structure of the computer
 
-![The CPU with registers PC, MAR, MBR, IR, X, A, the cycle flags, the result flags and the ALU; three buses connect it to the main memory; the I/O device, INT, ICODE and M are not used yet](docs/images/structure.svg)
+![The CPU with registers PC, MAR, MBR, IR, X, A, the cycle flags, the result flags and the ALU; three buses connect it to the main memory and three more to the ports of the I/O device](docs/images/structure.svg)
 
 The computer has three parts: the **CPU**, the **main memory** and the **I/O device**. They exchange
 information only through buses.
@@ -37,11 +37,10 @@ information only through buses.
 | X | 15 bits | index register, used to calculate addresses |
 | E, F | 1 bit each | current cycle: fetch (E = 0, F = 1) or execute (E = 1, F = 0) |
 | S, C, Z, O | 1 bit each | sign, carry, zero and overflow of the last ALU operation |
-| M | 1 bit | an interrupt is being served * |
-| INT | 256 bits | interrupt requests * |
-| ICODE | 8 bits | number of the interrupt being served * |
-
-\* Exists in the model, but is not used by a working instruction yet.
+| M | 1 bit | an interrupt is being served |
+| SW | 5 bits | S, C, O, Z and M as bits 0–4; used by `LDSW` and `STSW` |
+| INT | 256 bits | interrupt requests |
+| ICODE | 8 bits | number of the interrupt being served |
 
 ### ALU
 
@@ -77,7 +76,7 @@ bits: number, instruction or empty. It is used to show the word as text and to r
 | Read/Write | 1 bit | CPU → memory | 1 = read, 0 = write |
 | Data | 24 bits | both | the value or the instruction, to or from MBR |
 
-A second set of three buses leads to the four 8-bit ports of the I/O device. It is not used yet.
+A second set of three buses leads to the four 8-bit ports of the I/O device. `IN` and `OUT` use it.
 
 ---
 
@@ -163,6 +162,27 @@ A jump does not access memory. It writes its own address to PC, so the next fetc
 | `JG` | Z = 0 and O = S |
 | `JL` | Z = 0 and O ≠ S |
 
+### Ports
+
+`IN 2` copies port 2 over the I/O data bus to MBR and from there to A. `OUT 2` copies the low 8 bits of A
+to MBR and over the I/O data bus to port 2. A port holds 0–255.
+
+### Interrupts
+
+After every instruction the CPU looks at INT. If a request waits and M = 0:
+
+1. ICODE receives the lowest number that waits, for example 5.
+2. PC is saved in memory cell 256.
+3. M is set to 1, so the handler itself is not interrupted, and bit 5 of INT is cleared.
+4. PC receives the content of cell 5, the address of the handler.
+
+`IRET` ends the handler: it clears M and copies the low 15 bits of cell 256 back to PC.
+
+### Copying to a wider register
+
+`IN`, `OUT`, `STX` and `STSW` copy 8, 15 or 5 bits to a register of 24 bits. The other bits become 0, as in
+the C# version.
+
 ### The same thing in the log
 
 This is what the simulator prints while executing `ADD 99`:
@@ -222,6 +242,7 @@ The program stops when it reaches a cell that holds no instruction.
 | root | `Source.cpp` | `main()`: a sample program, creates the computer and the output |
 | `tests` | `test_reference.cpp` | comparison with the C# version |
 | | `test_errors.cpp` | mistakes that were fixed and must not come back |
+| | `test_commands.cpp` | instructions one by one |
 | | `test_running.cpp` | programs without a log from the C# version, two computers at once |
 | | `test_word.cpp` | the 24-bit word and the opcodes |
 
@@ -304,21 +325,28 @@ There are no singletons. Computers share no data, so a program can create severa
 
 ## Current state
 
+All 20 instructions work:
+
 | | Instructions |
 |---|---|
-| Work | `LDA` `LDX` `STA` `ADD` `SUB` `CMP` `SHL` `JMP` `JE` `JG` `JL` |
-| Accepted by the compiler, but do nothing yet | `HLT` `IRET` `AND` `OR` `IN` `OUT` `LDSW` `STSW` `STX` |
+| Copying | `LDA` `LDX` `LDSW` `STA` `STX` `STSW` |
+| Calculation | `ADD` `SUB` `AND` `OR` `SHL` `CMP` |
+| Control | `JMP` `JE` `JG` `JL` `HLT` `IRET` |
+| Input and output | `IN` `OUT` |
 
-An interrupt starts, but the program cannot return from it until `IRET` is written.
+The console program cannot set ports or raise interrupts yet. Code that uses the core can, and the tests do.
 
-The run ends with a message if a program reads an instruction or an empty cell as a number or uses an address outside the
-memory (0–32767).
+The run ends with a message if a program reads an instruction or an empty cell as a number uses an address outside the
+memory (0–32767) or a port other than 0–3.
 
 ## Tests
 
-`tests/test_reference.cpp` runs five programs and compares the log, the registers, the flags and all
+`tests/test_reference.cpp` runs nine programs, which use all 20 instructions, and compares the log, the registers, the flags and all
 32768 memory cells with results recorded from my [C# version](https://github.com/IliaRakhlevski/PEMIC-Simulator).
 The accepted differences in wording are listed in the test.
+
+`tests/test_commands.cpp` checks instructions one by one: the flags, every bit of SW, every port, the return from
+an interrupt.
 
 `tests/test_errors.cpp` checks the mistakes that were found and fixed: flags of large numbers, wrong programs,
 wrong addresses, interrupts.

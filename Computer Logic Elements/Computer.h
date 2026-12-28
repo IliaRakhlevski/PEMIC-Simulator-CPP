@@ -7,6 +7,7 @@
 
 
 inline constexpr int MEMORY_SIZE = Word::MAX_ADDRESS + 1;
+inline constexpr int PORT_COUNT = 4;
 
 // sizes in bits
 inline constexpr int DATA_REG_SIZE = Word::SIZE;
@@ -72,6 +73,8 @@ public:
   ComputerLogicBuffer m_ALURegA{ m_Notifier, ElementType::REGISTER, DATA_REG_SIZE, "ALU Register A" };
   ComputerLogicBuffer m_ALURegMBR{ m_Notifier, ElementType::REGISTER, DATA_REG_SIZE, "ALU Register MBR" };
   ComputerLogicBuffer m_ALURegRes{ m_Notifier, ElementType::REGISTER, DATA_REG_SIZE, "ALU Register Result" };
+
+  ComputerLogicBuffer& getPort(int number);   // a wrong number causes std::out_of_range
 
   void resetAll();
 

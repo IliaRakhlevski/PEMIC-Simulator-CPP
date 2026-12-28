@@ -50,6 +50,13 @@ void ControlUnit::setNumber(const std::string &text, const Elements &from, Compu
 }
 
 
+void ControlUnit::setNumber(const Elements &from, ComputerLogicBuffer &to, int number)
+{
+  computer.getNotifier().transfer(from, to);
+  to.setValue(Word::fromNumber(number));
+}
+
+
 void ControlUnit::setPC(int value, const Elements &from)
 {
   setNumber("Set value " + std::to_string(value) + " to register PC", from, computer.m_RegPC, value);
@@ -105,6 +112,13 @@ void ControlUnit::checkAddress(int address)
 }
 
 
+void ControlUnit::checkPort(int number)
+{
+  if (number < 0 || number >= PORT_COUNT)
+    throw ProgramError("ERROR: There is no port " + std::to_string(number) + " (0 - " + std::to_string(PORT_COUNT - 1) + ")");
+}
+
+
 void ControlUnit::setMAR()
 {
   const Word &command = getCurrentCommand();
@@ -128,16 +142,27 @@ void ControlUnit::setMAR()
 }
 
 
-// set address (from MAR) in address  bus and read(1)/write(0)
-// flag in read/write bus
+// Put the address from MAR on an address bus and 1 (read) or 0 (write)
+// on its read-write bus. 'name' says which buses they are.
+void ControlUnit::setBuses(const std::string &name, ComputerLogicBuffer &addressBus, ComputerLogicBuffer &rwBus, int value)
+{
+  copyValue("Copy value " + computer.m_RegMAR.getValueText() + " from register 'MAR' to " + name + " address bus",
+    computer.m_RegMAR, addressBus);
+
+  setNumber(std::string(value == 1 ? "Set '1' (read) to " : "Set '0' (write) to ") + name + " read/write bus",
+    {}, rwBus, value);
+}
+
+
 void ControlUnit::setRWandAddressBus(int value)
 {
-  copyValue("Copy value " + computer.m_RegMAR.getValueText() + " from register 'MAR' to memory address bus",
-    computer.m_RegMAR, computer.m_BusMEM_Add);
+  setBuses("memory", computer.m_BusMEM_Add, computer.m_BusMEM_RW, value);
+}
 
-  // set read '1' ('0' write) flag to read/write bus
-  setNumber(value == 1 ? "Set '1' (read) to memory read/write bus" : "Set '0' (write) to memory read/write bus",
-    {}, computer.m_BusMEM_RW, value);
+
+void ControlUnit::setRWandAddressBusIO(int value)
+{
+  setBuses("I/O", computer.m_BusIO_Add, computer.m_BusIO_RW, value);
 }
 
 
@@ -179,6 +204,8 @@ void ControlUnit::executeAssemblyLine()
 {
   const Word command = getCurrentCommand();
   PerformAssemblerCommand::get(command.getOpcode()).performCommand(*this, command);
+  if (halted)
+    return;
 
   setE(0);
   if (computer.m_RegM.getNumber() == 1 ||
@@ -234,11 +261,39 @@ void ControlUnit::moveDataFromMemToMBR()
 }
 
 
+void ControlUnit::moveDataFromIOToMBR()
+{
+  setRWandAddressBusIO(1);
+
+  const int number = computer.m_BusIO_Add.getNumber();
+  checkPort(number);
+  const ComputerLogicBuffer &port = computer.getPort(number);
+  copyValue("Copy value " + port.getValueText() + " (first 8 bits) from port " + std::to_string(number) + " to I/O data bus",
+    port, computer.m_BusIO_Data);
+
+  copyValue("Copy value " + computer.m_BusIO_Data.getValueText() + " (first 8 bits) from I/O data bus to register 'MBR'",
+    computer.m_BusIO_Data, computer.m_RegMBR);
+}
+
+
+void ControlUnit::moveDataFromMBRToIO()
+{
+  setRWandAddressBusIO(0);
+
+  copyValue("Copy value " + computer.m_RegMBR.getValueText() + " (first 8 bits) from register 'MBR' to I/O data bus",
+    computer.m_RegMBR, computer.m_BusIO_Data);
+
+  const int number = computer.m_BusIO_Add.getNumber();
+  checkPort(number);
+  copyValue("Copy value " + computer.m_BusIO_Data.getValueText() + " from I/O data bus to port " + std::to_string(number),
+    computer.m_BusIO_Data, computer.getPort(number));
+}
+
+
 void ControlUnit::performInt()
 {
   // ICODE holds the lowest of the waiting interrupts
-  computer.getNotifier().transfer({ &computer.m_RegINT }, computer.m_RegICODE);
-  computer.m_RegICODE.setValue(Word::fromNumber(computer.m_RegINT.getMinOneBit()));
+  setNumber({ &computer.m_RegINT }, computer.m_RegICODE, computer.m_RegINT.getMinOneBit());
 
   setCurrentOperString("    ", "Copy PC value in address 256 of main memory - saving next assembly line address");
 
@@ -251,6 +306,8 @@ void ControlUnit::performInt()
 
   setM(1);
 
+  // the interrupt no longer waits
+  computer.getNotifier().transfer({}, computer.m_RegINT);
   computer.m_RegINT.setValue(computer.m_RegICODE.getNumber(), false);
 
   // Go to interrupt procedure

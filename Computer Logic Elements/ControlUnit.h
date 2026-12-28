@@ -23,12 +23,18 @@ public:
 class ControlUnit
 {
   Computer &computer;
+  bool halted = false;    // HLT has stopped the counter of the control unit
+
+  void setBuses(const std::string &name, ComputerLogicBuffer &addressBus, ComputerLogicBuffer &rwBus, int value);
 
 public:
 
   explicit ControlUnit(Computer &usedComputer);
 
   Computer& getComputer() { return computer; }
+
+  void setHalted(bool value) { halted = value; }
+  bool isHalted() const { return halted; }
 
   // the command in IR
   const Word& getCurrentCommand() const;
@@ -41,6 +47,7 @@ public:
   void announceTransfer(const std::string &text, const Elements &from, const ComputerLogicElement &to);
   void copyValue(const std::string &text, const ComputerLogicBuffer &from, ComputerLogicBuffer &to);
   void setNumber(const std::string &text, const Elements &from, ComputerLogicBuffer &to, int number);
+  void setNumber(const Elements &from, ComputerLogicBuffer &to, int number);   // without a text
 
   void setPC(int value, const Elements &from = {});
   void setE(int value);
@@ -52,14 +59,18 @@ public:
   void setC(int value);
 
   static void checkAddress(int address);   // throws ProgramError if there is no such cell
+  static void checkPort(int number);       // the same for a port
   void setMAR();
   void moveCommandFromMemToIR();
   void setRWandAddressBus(int value);
+  void setRWandAddressBusIO(int value);
   void executeAssemblyLine();
   void performInt();
   void set256ToMAR();
   void moveDataFromMBRToMem();
   void moveDataFromMemToMBR();
+  void moveDataFromIOToMBR();
+  void moveDataFromMBRToIO();
   void moveDataFromMBRToAluMBR();
   void moveDataFromAToAluA();
   void moveDataFromAluResToA();

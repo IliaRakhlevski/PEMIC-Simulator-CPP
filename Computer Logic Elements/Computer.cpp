@@ -1,4 +1,12 @@
 #include "Computer.h"
+#include <array>
+
+
+ComputerLogicBuffer& Computer::getPort(int number)
+{
+  const std::array<ComputerLogicBuffer*, PORT_COUNT> ports = { &m_Port0, &m_Port1, &m_Port2, &m_Port3 };
+  return *ports.at(number);
+}
 
 
 void Computer::resetAll()

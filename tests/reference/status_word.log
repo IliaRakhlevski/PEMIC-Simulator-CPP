@@ -1,0 +1,259 @@
+Start of running
+Perform some initializations
+    Set start address in register 'PC'
+        Set value 100 to register PC
+    Set Execution and Fetch flags
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+Executing of assembly line at address 100
+    Copy assembly command from memory to register 'IR'
+        Copy value 100 from register 'PC' to register 'MAR'
+        Copy value 100 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'LDA 0 90' from memory to memory data bus
+        Copy command 'LDA 0 90' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 101 to register PC
+        Copy command 'LDA 0 90' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute LDA command
+        Direct addressing mode: Set value IR[AD] = 90 in register 'MAR'
+        Copy value 90 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy value 5 from memory to memory data bus
+        Copy value 5 from memory data bus to register 'MBR'
+        Copy value 5 from register 'MBR' to register 'A'
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 101
+    Copy assembly command from memory to register 'IR'
+        Copy value 101 from register 'PC' to register 'MAR'
+        Copy value 101 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'CMP 0 90' from memory to memory data bus
+        Copy command 'CMP 0 90' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 102 to register PC
+        Copy command 'CMP 0 90' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute CMP command
+        Direct addressing mode: Set value IR[AD] = 90 in register 'MAR'
+        Copy value 90 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy value 5 from memory to memory data bus
+        Copy value 5 from memory data bus to register 'MBR'
+        Copy value 5 from 'MBR' to register 'ALU MBR' in ALU
+        Copy value 5 from 'A' to register 'ALU A' in A
+        Performing of CMP command
+        Set value  0 in register 'C'
+        Set value  0 in register 'S'
+        Set value  1 in register 'Z'
+        Set value  0 in register 'O'
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 102
+    Copy assembly command from memory to register 'IR'
+        Copy value 102 from register 'PC' to register 'MAR'
+        Copy value 102 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'STSW 0 200' from memory to memory data bus
+        Copy command 'STSW 0 200' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 103 to register PC
+        Copy command 'STSW 0 200' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute STSW command
+        Direct addressing mode: Set value IR[AD] = 200 in register 'MAR'
+        Copy value 8 from register 'SW' to register 'MBR'
+        Copy value 200 from register 'MAR' to memory address bus
+        Set '0' (write) to memory read/write bus
+        Copy value 8 from register 'MBR' to memory data bus
+        Copy value 8 from memory data bus to memory 
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 103
+    Copy assembly command from memory to register 'IR'
+        Copy value 103 from register 'PC' to register 'MAR'
+        Copy value 103 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'LDSW 0 91' from memory to memory data bus
+        Copy command 'LDSW 0 91' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 104 to register PC
+        Copy command 'LDSW 0 91' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute LDSW command
+        Direct addressing mode: Set value IR[AD] = 91 in register 'MAR'
+        Copy value 91 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy value 31 from memory to memory data bus
+        Copy value 31 from memory data bus to register 'MBR'
+        Copy value 31 (first 5 bits) from register 'MBR' to register 'SW'
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 104
+    Copy assembly command from memory to register 'IR'
+        Copy value 104 from register 'PC' to register 'MAR'
+        Copy value 104 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'STSW 0 201' from memory to memory data bus
+        Copy command 'STSW 0 201' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 105 to register PC
+        Copy command 'STSW 0 201' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute STSW command
+        Direct addressing mode: Set value IR[AD] = 201 in register 'MAR'
+        Copy value 31 from register 'SW' to register 'MBR'
+        Copy value 201 from register 'MAR' to memory address bus
+        Set '0' (write) to memory read/write bus
+        Copy value 31 from register 'MBR' to memory data bus
+        Copy value 31 from memory data bus to memory 
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 105
+    Copy assembly command from memory to register 'IR'
+        Copy value 105 from register 'PC' to register 'MAR'
+        Copy value 105 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'LDSW 0 92' from memory to memory data bus
+        Copy command 'LDSW 0 92' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 106 to register PC
+        Copy command 'LDSW 0 92' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute LDSW command
+        Direct addressing mode: Set value IR[AD] = 92 in register 'MAR'
+        Copy value 92 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy value -32 from memory to memory data bus
+        Copy value -32 from memory data bus to register 'MBR'
+        Copy value -32 (first 5 bits) from register 'MBR' to register 'SW'
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 106
+    Copy assembly command from memory to register 'IR'
+        Copy value 106 from register 'PC' to register 'MAR'
+        Copy value 106 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'STSW 0 202' from memory to memory data bus
+        Copy command 'STSW 0 202' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 107 to register PC
+        Copy command 'STSW 0 202' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute STSW command
+        Direct addressing mode: Set value IR[AD] = 202 in register 'MAR'
+        Copy value 0 from register 'SW' to register 'MBR'
+        Copy value 202 from register 'MAR' to memory address bus
+        Set '0' (write) to memory read/write bus
+        Copy value 0 from register 'MBR' to memory data bus
+        Copy value 0 from memory data bus to memory 
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 107
+    Copy assembly command from memory to register 'IR'
+        Copy value 107 from register 'PC' to register 'MAR'
+        Copy value 107 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'LDX 0 90' from memory to memory data bus
+        Copy command 'LDX 0 90' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 108 to register PC
+        Copy command 'LDX 0 90' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute LDX command
+        Direct addressing mode: Set value IR[AD] = 90 in register 'MAR'
+        Copy value 90 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy value 5 from memory to memory data bus
+        Copy value 5 from memory data bus to register 'MBR'
+        Copy value 5 from register 'MBR' (first 15 bits) to register 'X'
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 108
+    Copy assembly command from memory to register 'IR'
+        Copy value 108 from register 'PC' to register 'MAR'
+        Copy value 108 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'LDSW 1 88' from memory to memory data bus
+        Copy command 'LDSW 1 88' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 109 to register PC
+        Copy command 'LDSW 1 88' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute LDSW command
+        Indirect addressing mode: 'X' = 5, IR[AD] = 88, Set value 5 + 88 = 93 in register 'MAR'
+        Copy value 93 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy value 1048565 from memory to memory data bus
+        Copy value 1048565 from memory data bus to register 'MBR'
+        Copy value 1048565 (first 5 bits) from register 'MBR' to register 'SW'
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 109
+    Copy assembly command from memory to register 'IR'
+        Copy value 109 from register 'PC' to register 'MAR'
+        Copy value 109 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'STSW 1 198' from memory to memory data bus
+        Copy command 'STSW 1 198' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 110 to register PC
+        Copy command 'STSW 1 198' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute STSW command
+        Indirect addressing mode: 'X' = 5, IR[AD] = 198, Set value 5 + 198 = 203 in register 'MAR'
+        Copy value 21 from register 'SW' to register 'MBR'
+        Copy value 203 from register 'MAR' to memory address bus
+        Set '0' (write) to memory read/write bus
+        Copy value 21 from register 'MBR' to memory data bus
+        Copy value 21 from memory data bus to memory 
+        Set value  0 in register 'E'
+        Set value  1 in register 'F'
+    End of command execution
+Executing of assembly line at address 110
+    Copy assembly command from memory to register 'IR'
+        Copy value 110 from register 'PC' to register 'MAR'
+        Copy value 110 from register 'MAR' to memory address bus
+        Set '1' (read) to memory read/write bus
+        Copy command 'HLT' from memory to memory data bus
+        Copy command 'HLT' from memory data bus to register 'MBR'
+        Increment value of register 'PC'
+        Set value 111 to register PC
+        Copy command 'HLT' from register 'MBR' to register 'IR'
+        Set value  1 in register 'E'
+        Set value  0 in register 'F'
+    End of assembly command copy from memory to register 'IR'
+    Execute HLT command
+HLT command: Stop counter
+End of running

@@ -4,49 +4,16 @@
  */
 
 #include "check.hpp"
+#include "run.hpp"
 #include "tests.hpp"
 
 #include "../ALU Operations/DataOperation.h"
 #include "../Assembler Program/Compiler.h"
 #include "../Assembler Program/ProgramRunning.h"
 
-#include <algorithm>
 #include <string>
-#include <utility>
-#include <vector>
 
 namespace {
-
-    /** @brief A computer that has run one program, and what it reported. */
-    class Run : private ISimulatorObserver
-    {
-    public:
-        Computer computer;
-        std::vector<std::string> steps;
-
-        /** @param interrupt Interrupt raised before the start, or -1. */
-        explicit Run(const char* text, int interrupt = -1)
-        {
-            CompiledProgram compiled = Compiler::getCompiledProgram(text);
-            CHECK(compiled.errors.empty());
-
-            ProgramRunning running(computer, std::move(compiled));
-            running.addObserver(*this);
-            running.loadProgToMemory();
-            if (interrupt >= 0)
-                computer.m_RegINT.setValue(interrupt, true);
-            running.run();
-        }
-
-        bool reported(const std::string& text) const
-        {
-            return std::any_of(steps.begin(), steps.end(),
-                [&](const std::string& step) { return step.find(text) != std::string::npos; });
-        }
-
-    private:
-        void onStep(const std::string& text) override { steps.push_back(text); }
-    };
 
     /** @brief S is bit 23, the sign of the result, and not bit 22. */
     void test_sign_flag()
@@ -257,7 +224,7 @@ namespace {
     /** @brief IRET is recognized after the program has been loaded into memory. */
     void test_iret_message()
     {
-        Run run("100\n1\n100 IRET");
+        Run run("100\n2\n256 101\n100 IRET");
         CHECK(run.reported("End of interrupt"));
 
         Run other("100\n1\n100 SHL");

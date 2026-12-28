@@ -49,7 +49,7 @@ namespace {
         { "SUB",  0x13, "SUB 0 99",  "SUB 1 99" },
     };
 
-    void test_commands()
+    void test_opcodes()
     {
         std::set<int> known;
 
@@ -180,7 +180,7 @@ namespace {
 
 void test_word()
 {
-    test_commands();
+    test_opcodes();
     test_bits();
     test_numbers();
     test_empty();

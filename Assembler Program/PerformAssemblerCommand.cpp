@@ -1,6 +1,7 @@
 #include "PerformAssemblerCommand.h"
 #include "../Computer Logic Elements/Computer.h"
 #include "../Computer Logic Elements/ControlUnit.h"
+#include <array>
 #include <map>
 #include <memory>
 #include <string>
@@ -8,6 +9,15 @@
 
 namespace
 {
+  using Flags = std::array<ComputerLogicBuffer*, SW_REG_SIZE>;
+
+  // the flags SW consists of, from bit 0 to bit 4
+  Flags getFlags(Computer &computer)
+  {
+    return { &computer.m_RegS, &computer.m_RegC, &computer.m_RegO, &computer.m_RegZ, &computer.m_RegM };
+  }
+
+
   void jump(ControlUnit &cpu, const Word &command)
   {
     cpu.setPC(command.getAddress(), { &cpu.getComputer().m_RegIR });
@@ -78,13 +88,27 @@ const PerformAssemblerCommand& PerformAssemblerCommand::get(Opcode opcode)
 }
 
 
-void PerformAssemblerCommandHLT::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandHLT::performCommand(ControlUnit &cpu, const Word&) const
 {
+  cpu.setCurrentOperString("    ", "Execute HLT command");
+  cpu.setCurrentOperString("", "HLT command: Stop counter");
+  cpu.setHalted(true);
 }
 
 
-void PerformAssemblerCommandIRET::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandIRET::performCommand(ControlUnit &cpu, const Word&) const
 {
+  cpu.setCurrentOperString("    ", "Execute IRET command");
+
+  // the address of the next command was saved in cell 256 when the interrupt started
+  cpu.set256ToMAR();
+  cpu.setM(0);
+  cpu.moveDataFromMemToMBR();
+
+  Computer &computer = cpu.getComputer();
+  const int address = computer.m_RegMBR.getValue().getAddress();
+  cpu.setNumber("Copy value " + std::to_string(address) + " from register 'MBR' (first 15 bits) to register 'PC'",
+    { &computer.m_RegMBR }, computer.m_RegPC, address);
 }
 
 
@@ -100,8 +124,9 @@ void PerformAssemblerCommandADD::performCommand(ControlUnit &cpu, const Word &co
 }
 
 
-void PerformAssemblerCommandAND::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandAND::performCommand(ControlUnit &cpu, const Word &command) const
 {
+  cpu.performALUCommand(command, "Execute AND command");
 }
 
 
@@ -111,8 +136,16 @@ void PerformAssemblerCommandCMP::performCommand(ControlUnit &cpu, const Word &co
 }
 
 
-void PerformAssemblerCommandIN::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandIN::performCommand(ControlUnit &cpu, const Word&) const
 {
+  cpu.setCurrentOperString("    ", "Execute IN command");
+  cpu.setMAR();
+  cpu.moveDataFromIOToMBR();
+
+  Computer &computer = cpu.getComputer();
+  const int value = computer.m_RegMBR.getValue().getLowBits(PORT_VALUE_SIZE);
+  cpu.setNumber("Copy value " + std::to_string(value) + " (first 8 bits) from register 'MBR' to register 'A'",
+    { &computer.m_RegMBR }, computer.m_RegA, value);
 }
 
 
@@ -178,18 +211,41 @@ void PerformAssemblerCommandLDX::performCommand(ControlUnit &cpu, const Word&) c
 }
 
 
-void PerformAssemblerCommandLDSW::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandLDSW::performCommand(ControlUnit &cpu, const Word&) const
 {
+  cpu.setCurrentOperString("    ", "Execute LDSW command");
+  cpu.setMAR();
+  cpu.moveDataFromMemToMBR();
+
+  Computer &computer = cpu.getComputer();
+  const int value = computer.m_RegMBR.getValue().getLowBits(SW_REG_SIZE);
+  cpu.setNumber("Copy value " + computer.m_RegMBR.getValueText() + " (first 5 bits) from register 'MBR' to register 'SW'",
+    { &computer.m_RegMBR }, computer.m_RegSW, value);
+
+  // the flags are the bits of SW
+  int bit = 0;
+  for (ComputerLogicBuffer *flag : getFlags(computer))
+    cpu.setNumber({ &computer.m_RegSW }, *flag, (value >> bit++) & 1);
 }
 
 
-void PerformAssemblerCommandOR::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandOR::performCommand(ControlUnit &cpu, const Word &command) const
 {
+  cpu.performALUCommand(command, "Execute OR command");
 }
 
 
-void PerformAssemblerCommandOUT::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandOUT::performCommand(ControlUnit &cpu, const Word&) const
 {
+  cpu.setCurrentOperString("    ", "Execute OUT command");
+  cpu.setMAR();
+
+  Computer &computer = cpu.getComputer();
+  const int value = computer.m_RegA.getValue().getLowBits(PORT_VALUE_SIZE);
+  cpu.setNumber("Copy value " + std::to_string(value) + " (first 8 bits) from register 'A' to register 'MBR'",
+    { &computer.m_RegA }, computer.m_RegMBR, value);
+
+  cpu.moveDataFromMBRToIO();
 }
 
 
@@ -207,13 +263,36 @@ void PerformAssemblerCommandSTA::performCommand(ControlUnit &cpu, const Word&) c
 }
 
 
-void PerformAssemblerCommandSTSW::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandSTSW::performCommand(ControlUnit &cpu, const Word&) const
 {
+  cpu.setCurrentOperString("    ", "Execute STSW command");
+  cpu.setMAR();
+
+  // SW is made of the flags
+  Computer &computer = cpu.getComputer();
+  const Flags flags = getFlags(computer);
+  int value = 0;
+  for (int bit = 0; bit < SW_REG_SIZE; bit++)
+    value |= flags[bit]->getNumber() << bit;
+  cpu.setNumber({ flags.begin(), flags.end() }, computer.m_RegSW, value);
+
+  cpu.copyValue("Copy value " + computer.m_RegSW.getValueText() + " from register 'SW' to register 'MBR'",
+    computer.m_RegSW, computer.m_RegMBR);
+
+  cpu.moveDataFromMBRToMem();
 }
 
 
-void PerformAssemblerCommandSTX::performCommand(ControlUnit&, const Word&) const
+void PerformAssemblerCommandSTX::performCommand(ControlUnit &cpu, const Word&) const
 {
+  cpu.setCurrentOperString("    ", "Execute STX command");
+  cpu.setMAR();
+
+  Computer &computer = cpu.getComputer();
+  cpu.copyValue("Copy value " + computer.m_RegX.getValueText() + " from register 'X' to register 'MBR'",
+    computer.m_RegX, computer.m_RegMBR);
+
+  cpu.moveDataFromMBRToMem();
 }
 
 
