@@ -16,16 +16,9 @@ namespace
   }
 
 
-  bool hasNoOperands(const std::string &command)
+  OperandFormat getFormat(const std::string &command)   // the command has been checked
   {
-    return command == "HLT" || command == "IRET" || command == "SHL";
-  }
-
-
-  bool hasNoAddressing(const std::string &command)
-  {
-    return command == "JMP" || command == "JL" || command == "JG" || command == "JE"
-      || command == "IN" || command == "OUT";
+    return InstructionTable::findByName(command)->operands;
   }
 
 
@@ -205,7 +198,7 @@ Compiler::Content Compiler::compileOneOperand(const Operands &operands)
 
   if (operand.type == OperandType::COMMAND)
   {
-    if (!hasNoOperands(operand.text))
+    if (getFormat(operand.text) != OperandFormat::NONE)
       return fail("Command has parameters");
     return createCommand(operands, Addressing::DIRECT, 0);
   }
@@ -223,7 +216,7 @@ Compiler::Content Compiler::compileTwoOperands(const Operands &operands)
 {
   if (operands[0].type != OperandType::COMMAND)
     return fail("First operand must be command");
-  if (hasNoOperands(operands[0].text))
+  if (getFormat(operands[0].text) == OperandFormat::NONE)
     return fail("Command has no parameters");
   if (!operands[1].isAddress())
     return fail("Second operand must be address");
@@ -237,9 +230,9 @@ Compiler::Content Compiler::compileThreeOperands(const Operands &operands)
 {
   if (operands[0].type != OperandType::COMMAND)
     return fail("First operand must be command");
-  if (hasNoOperands(operands[0].text))
+  if (getFormat(operands[0].text) == OperandFormat::NONE)
     return fail("Command has no parameters");
-  if (hasNoAddressing(operands[0].text))
+  if (getFormat(operands[0].text) == OperandFormat::ADDRESS)
     return fail("Command has one parameter only");
   if (operands[1].type != OperandType::NUMBER_ADDRESS_ADDRESSING)
     return fail("Second operand must be addressing mode 0 or 1");

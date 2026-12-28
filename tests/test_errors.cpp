@@ -136,6 +136,40 @@ namespace {
         CHECK(error_of("100 SHL").empty());
     }
 
+    /** @brief How many operands each of the 20 commands accepts, as in the C# version. */
+    void test_operand_formats()
+    {
+        const auto check = [](const std::string& command, bool alone, bool address, bool mode)
+        {
+            const bool ok = error_of("100 " + command).empty() == alone
+                && error_of("100 " + command + " 99").empty() == address
+                && error_of("100 " + command + " 1 99").empty() == mode;
+            CHECK(ok);
+            if (!ok)
+                std::cout << "  " << command << '\n';
+        };
+
+        for (const char* command : { "HLT", "IRET", "SHL" })
+            check(command, true, false, false);
+        for (const char* command : { "IN", "JE", "JG", "JL", "JMP", "OUT" })
+            check(command, false, true, false);
+        for (const char* command : { "ADD", "AND", "CMP", "LDA", "LDSW", "LDX", "OR", "STA", "STSW", "STX", "SUB" })
+            check(command, false, true, true);
+    }
+
+    /** @brief Both reasons are named when JG or JL is not performed because of both. */
+    void test_jump_reasons()
+    {
+        Run equal("100\n4\n99 5\n100 LDA 99\n101 CMP 99\n102 JG 110");
+        CHECK(equal.reported("        Z = 1: NOT perform jump"));
+
+        Run less("100\n4\n99 5\n100 LDA 99\n101 CMP 99\n102 JL 110");
+        CHECK(less.reported("        O is equal to S, Z = 1: NOT perform jump"));
+
+        Run jump("100\n5\n98 1\n99 5\n100 LDA 98\n101 CMP 99\n102 JL 110");
+        CHECK(jump.reported("        O is not equal S and Z = 0: Perform jump to address 110"));
+    }
+
     /** @brief A number must fit into 24 bits. */
     void test_number_range()
     {
@@ -273,6 +307,8 @@ void test_errors()
     test_ldx_keeps_15_bits();
     test_jump_messages();
     test_compiler_errors();
+    test_operand_formats();
+    test_jump_reasons();
     test_number_range();
     test_program_header();
     test_interrupt_register();
