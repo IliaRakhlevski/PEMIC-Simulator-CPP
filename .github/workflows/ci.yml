@@ -37,7 +37,7 @@ jobs:
       ASAN_OPTIONS: detect_leaks=0
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configure
         shell: bash
