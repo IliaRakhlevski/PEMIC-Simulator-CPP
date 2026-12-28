@@ -1,5 +1,7 @@
 # PEMIC Computer Simulator (C++17)
 
+[![CI](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/actions/workflows/ci.yml/badge.svg)](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/actions/workflows/ci.yml)
+
 A simulator of **PEMIC** (Pedagogical Model of Instruction Computer), a teaching model of a
 von Neumann computer. It compiles a program written in PEMIC assembly language, loads it into the
 simulated memory and executes it one micro-operation at a time. Every transfer between registers,
@@ -280,7 +282,8 @@ Known problems, to be fixed after the code is modernized:
 - the sizes of the registers are not enforced, and the compiler accepts numbers that do not fit into 24 bits;
 - an address above 32767 ends the simulator abnormally;
 - reading an instruction as data reports an error but does not stop the program;
-- interrupts never start.
+- interrupts never start;
+- the core does not free all the memory it allocates.
 
 ## Tests
 
@@ -291,12 +294,20 @@ problems above.
 
 ## Building
 
-Open `PEMIC Simulator Logic.sln` in Visual Studio 2026 and build the `x86` configuration.
+**Visual Studio 2026.** Open `PEMIC Simulator Logic.sln` and build the `x86` configuration.
 
 - `PEMIC Simulator Logic` runs the sample program written in `Source.cpp`;
 - `PEMIC Tests` runs the tests.
 
-So far the code has been built and tested only on Windows with MSVC. A build for Linux is planned.
+**CMake 3.15 or newer, on Linux or Windows:**
+
+    cmake -B build
+    cmake --build build --config Debug
+    ctest --test-dir build --build-config Debug --output-on-failure
+
+Every push is built and tested by GitHub Actions on Linux with GCC and Clang and on Windows with MSVC.
+One more Linux build runs the tests with AddressSanitizer and UndefinedBehaviorSanitizer. Leak
+detection is switched off until the known memory leaks are fixed.
 
 ---
 
