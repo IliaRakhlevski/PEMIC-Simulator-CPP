@@ -4,17 +4,54 @@
 
 A simulator of **PEMIC** (Pedagogical Model of Instruction Computer), a teaching model of a
 von Neumann computer. It compiles a program written in PEMIC assembly language, loads it into the
-simulated memory and executes it tick by tick, as the clock of a real machine would. Every transfer between registers,
-buses, memory and the ALU is written to the console in plain words.
+simulated memory and executes it tick by tick, as the clock of a real machine would. In the window you see every
+value move between the registers, the buses, the memory and the ALU, forward **and back**.
+
+![The window: the assembly editor, the buttons, the computer with a value moving from the ALU to register A, the log, and Help that explains why register A holds 3000](docs/images/window.png)
+
+- **Go back in time.** A command, a tick or a single movement can be undone, and the whole computer returns with it.
+- **Ask any part why.** Right-click a register, a flag, a bus or a memory cell: Help says what it is, what it holds
+  now, where that value came from and when.
+- **Look at the bits.** One switch shows all the values as bits, and a command and a number look the same.
+- **Interfere.** Change a memory cell, a port or an interrupt by hand and see what the program does.
 
 The simulator core is standard C++17 and uses no operating system API and no third-party library.
-There is no graphical interface yet.
+The window uses Qt 6.
 
 **Source of the model.** PEMIC is not my design. The machine, its instruction set and its assembly
 language are described in the textbook by Dr. Arie Pikaz, *Computer Organization and Programming*
-(ארגון המחשב ותכנותו, in Hebrew), The Open University of Israel, 1999.
+(ארגון המחשב ותכנותו, in Hebrew), The Open University of Israel, 1999: volume 1, chapter 3, pages 75–179.
 
-> **Status: work in progress.** all 20 instructions work, there is no graphical interface yet. See [Current state](#current-state).
+> **Status: work in progress.** All 20 instructions and the window work. See [Current state](#current-state).
+
+---
+
+## The window
+
+| | |
+|---|---|
+| Run, Pause | the whole program, with a stop at any moment |
+| Command, Tick, Movement | one step of this size, forward or back |
+| Delay, Fast Run | the time between two movements, or no delay at all |
+| Text / Bits | how the values are shown |
+| Compile | checks the program in the editor and loads it into the memory |
+| New Run | loads the same program again |
+| Save Report | saves the log of the run to a file |
+
+In every movement the source is blue and the destination is red. The line under the computer says the same in words, and
+the log keeps all of them with their ticks.
+
+**By hand.** Double-click a memory cell while nothing runs, or a port at any time. Click a row of INT to raise an
+interrupt or to cancel it. The registers are changed only by the computer itself.
+
+**Help** (F1) is inside the program: the idea of the machine, every register and part, all 20 instructions and seven
+examples that open in the editor with one click. When a part of the computer is chosen, two boxes above the page follow
+the run. In the picture they say:
+
+    Register A now: 3000
+    Why 3000 in register A?
+    It came from Result in the ALU.
+    When: ADD 0 99 from cell 102 was performed, tick 15.
 
 ---
 
@@ -267,6 +304,21 @@ The program stops when it reaches a cell that holds no instruction.
 | | `test_running.cpp` | programs without a log from the C# version, two computers at once |
 | | `test_word.cpp` | the 24-bit word and the opcodes |
 
+| | `test_queue.cpp` | the queue between two threads |
+| | `test_simulator.cpp` | the simulator in its own thread: commands, events, changes by hand |
+| | `test_history.cpp` | steps back of every size |
+| | `test_origin.cpp` | the answers to "why does it hold this value?" |
+| | `test_help.cpp` | runs the programs from the Help pages |
+| `Simulator` | `Simulator` | runs programs on one computer in a thread of its own |
+| | `Channel` | two queues between the simulator and the window: commands and events |
+| | `Command` and 9 derived classes | what the window asks for: load, run, pause, forward, back… |
+| | `History` | the steps of a run, to go back |
+| | `Origins` | where the last value of every element came from |
+| `Threads` | `ThreadSafeQueue` | passes values from one thread to another |
+| `app/gui` | `MainWindow`, `RunController` | the window and its end of the channel |
+| | `ComputerView`, `EditorPanel`, `ControlPanel`, `HelpPanel`, `LogView` | the parts of the window |
+| `app/help` | | the pages and pictures of Help, built into the program |
+
 ### Classes
 
 ![Class diagram: AssemblerLine and ComputerLogicBuffer own a Word; InstructionTable gives its text; PerformAssemblerCommand receives it; machine elements tell the Notifier about changes, and it tells the observers](docs/images/classes.svg)
@@ -314,7 +366,7 @@ without delays, which is what `run()` does:
     while (pr.isRunning())
       pr.tick();
 
-A graphical interface can call `tick()` from a timer, whose interval is then the speed of the computer. One
+With the window, `Simulator` calls it and waits between the movements, see [below](#the-window-and-the-simulator). One
 clock can serve several computers.
 
 | | Stopped | Running | Paused |
@@ -326,6 +378,40 @@ clock can serve several computers.
 
 The interrupt cycle is a step of its own. `getControlUnit()` tells the cycle, the number of the next tick and how many
 ticks the program has taken.
+
+### The window and the simulator
+
+![The window and RunController live in one thread, Simulator and Computer in another; between them is the Channel with a queue of commands and a queue of events](docs/images/threads.svg)
+
+The computer works in a thread of its own, so the window never freezes, even at full speed. The two threads share only
+the `Channel`:
+
+- the window sends **commands**. Each is an object that the simulator performs when it takes it from the queue;
+- the simulator answers with **events**. The window takes them about 60 times a second and never touches the computer.
+
+The queue of events has a limit. At full speed the window cannot show everything, so the oldest text and movements are
+forgotten, and the simulator never waits for the window. What must arrive always arrives.
+
+`main()` creates the parts and passes them inside, and none of them knows how the others are created:
+
+    Computer computer;
+    Channel channel;
+    Simulator simulator(computer, channel);
+
+    RunController controller(channel);
+    MainWindow window(controller);
+
+### Going back
+
+Before every tick `ProgramRunning` gives a **memento**, a snapshot of its state and of the computer. The memory is
+not copied, only the cells that change are remembered. `History` keeps up to 10000 mementos and does not look inside. To go back, the simulator returns the snapshot. If the goal is
+in the middle of a tick, it then repeats the first movements of that tick without delay. Changes made by hand during the
+run are remembered and undone too.
+
+### Why does it hold this value?
+
+With every movement `Origins` remembers for the destination where the value came from, during which instruction and
+on which tick. A step back restores these records as well, so the answer always fits what is on the screen.
 
 ### Notifications
 
@@ -347,8 +433,8 @@ An observer implements `ISimulatorObserver`:
 - `onElementChanged()` is called after the change and receives the element that has the new value.
 
 An element tells its name and its value itself, so an observer needs no casts. The console uses only
-`onStep()`. The other two events are meant for a graphical interface: it can mark the source and the
-destination before the value changes, as the C# version does. Colours and delays are its own business.
+`onStep()`. `Simulator` is an observer too: it turns all three into events for the window, which marks the source and the
+destination.
 
 Any number of observers can be added, and without them the core works in silence. The test uses an
 observer of its own and also checks the sources and destinations of whole instructions.
@@ -357,11 +443,13 @@ observer of its own and also checks the sources and destinations of whole instru
 
 | Pattern | Where |
 |---|---|
-| Command | `PerformAssemblerCommand` and its 20 derived classes |
+| Command | `PerformAssemblerCommand` and its 20 derived classes; `Command` for what the window asks the simulator |
+| Memento | `ProgramRunning::Memento`, kept by `History` |
+| Producer–consumer | `ThreadSafeQueue` in both directions of `Channel` |
 | Factory | `PerformAssemblerCommand::get()` gives the object for an opcode from a dictionary; there is one for every instruction |
 | State | `RunState`: `StoppedState`, `RunningState` and `PausedState` |
 | Observer | `ISimulatorObserver` and `Notifier` |
-| Dependency injection | `main()` creates the computer and the observers and passes them to `ProgramRunning` |
+| Dependency injection | `main()` creates the computer and the observers and passes them to `ProgramRunning`; the `main()` of the window does the same with its parts |
 
 There are no singletons. Computers share no data, so a program can create several of them;
 `tests/test_running.cpp` runs two at once.
@@ -379,9 +467,11 @@ All 20 instructions work:
 | Control | `JMP` `JE` `JG` `JL` `HLT` `IRET` |
 | Input and output | `IN` `OUT` |
 
-The console program cannot set ports or raise interrupts yet. Code that uses the core can, and the tests do.
+Ports and interrupts are set in the window. The console program only runs the sample from `Source.cpp`.
 
-The run ends with a message if a program reads an instruction or an empty cell as a number uses an address outside the
+The window has been built and tried only on Windows so far. The core and the tests are built on Linux too.
+
+The run ends with a message if a program reads an instruction or an empty cell as a number, or uses an address outside the
 memory (0–32767) or a port other than 0–3.
 
 ## Tests
@@ -402,6 +492,13 @@ wrong addresses, interrupts.
 `tests/test_word.cpp` checks the opcodes of all 20 instructions, as given in the book, and how
 instructions and numbers are packed into a word of 24 bits.
 
+`tests/test_queue.cpp`, `test_simulator.cpp` and `test_history.cpp` check the work in two threads and the steps back: after
+every step the computer must be exactly as it was.
+
+`tests/test_origin.cpp` checks the answers to "why does it hold this value?", also after going back.
+
+`tests/test_help.cpp` takes the programs from the Help pages and runs them, so the examples cannot become wrong.
+
 ## Building
 
 **Visual Studio 2026.** Open `PEMIC Simulator Logic.sln` and build the `x86` configuration.
@@ -415,9 +512,17 @@ instructions and numbers are packed into a word of 24 bits.
     cmake --build build --config Debug
     ctest --test-dir build --build-config Debug --output-on-failure
 
+**The window** needs CMake and Qt 6 (Widgets) and is off by default:
+
+    cmake -B build/gui -DPEMIC_GUI=ON -DCMAKE_PREFIX_PATH=<path to Qt 6>
+    cmake --build build/gui --config Release --target pemic_gui
+
+On Windows it is linked with the static C++ runtime and expects a static Qt, for example `qtbase` from vcpkg with the
+triplet `x64-windows-static`. The result is one `.exe` file without DLLs.
+
 Every push is built and tested by GitHub Actions on Linux with GCC and Clang and on Windows with MSVC.
-One more Linux build runs the tests with AddressSanitizer and UndefinedBehaviorSanitizer. Memory
-leaks are errors there too.
+Two more Linux builds run the tests with sanitizers: one with AddressSanitizer and UndefinedBehaviorSanitizer, where
+memory leaks are errors too, and one with ThreadSanitizer. The window is not built there yet.
 
 ---
 
@@ -426,5 +531,5 @@ leaks are errors there too.
 - **2008–2009** – the first version, in C# with Windows Forms, was my B.Sc. final project:
   [PEMIC-Simulator](https://github.com/IliaRakhlevski/PEMIC-Simulator).
 - **2015–2016** – I started this C++ core and did not finish it.
-- **2026** – the core is being modernized to C++17 with the help of AI tools. The C# version serves
-  as the reference for its behaviour.
+- **2026** – with the help of AI tools the core was modernized to C++17 and finished, and the window, the steps back and
+  Help were added. The C# version serves as the reference for the behaviour of the core.
