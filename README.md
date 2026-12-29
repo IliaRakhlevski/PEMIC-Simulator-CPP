@@ -7,7 +7,19 @@ von Neumann computer. It compiles a program written in PEMIC assembly language, 
 simulated memory and executes it tick by tick, as the clock of a real machine would. In the window you see every
 value move between the registers, the buses, the memory and the ALU, forward **and back**.
 
+**[Download for Windows](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/releases/latest)** · [How to start](#download-and-start)
+
 ![The window: the assembly editor, the buttons, the computer with a value moving from the ALU to register A, the log, and Help that explains why register A holds 3000](docs/images/window.png)
+
+### Demo
+
+One take, under 2 minutes, no sound. An example is opened from Help with one click and gets a typing mistake; the compiler marks
+the line, and it is corrected. Then the program goes tick by tick until 3000 comes to register A, Help says why it is
+there, three ticks are undone and done again, the values are shown as bits, and the program runs to the end.
+
+▶ **[Watch the demo video](docs/media/PEMIC-Interactive-demo.mp4)**
+
+### What is special
 
 - **Go back in time.** A command, a tick or a single movement can be undone, and the whole computer returns with it.
 - **Ask any part why.** Right-click a register, a flag, a bus or a memory cell: Help says what it is, what it holds
@@ -23,6 +35,22 @@ language are described in the textbook by Dr. Arie Pikaz, *Computer Organization
 (ארגון המחשב ותכנותו, in Hebrew), The Open University of Israel, 1999: volume 1, chapter 3, pages 75–179.
 
 > **Version 1.0.** All 20 instructions and the window work. See [Current state](#current-state).
+
+---
+
+## Download and start
+
+1. Open the [latest release](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/releases/latest) and download the zip whose name
+   begins with `PEMIC-Interactive`. ("Source code" there is the code, without the program.)
+2. Unzip it and run `PEMIC Interactive Computer Simulator.exe`. Nothing has to be installed.
+3. Press F1, choose the example "Add two numbers" at the end of the contents and press "Open in the editor".
+4. Press Forward next to Tick and watch the numbers travel over the buses.
+
+It needs 64-bit Windows 10 or 11 and was checked on Windows 11. The program has no digital signature, so Windows may
+show "Windows protected your PC": press **More info**, then **Run anyway**.
+
+There is no ready program for Linux and macOS. The core and the tests are built on Linux at every push, the window was
+never built there.
 
 ---
 
