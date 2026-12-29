@@ -1,7 +1,7 @@
-THIRD-PARTY SOFTWARE IN THE WINDOW OF PEMIC SIMULATOR
+THIRD-PARTY SOFTWARE IN PEMIC INTERACTIVE COMPUTER SIMULATOR
 
-PEMIC Simulator itself has the MIT License, see LICENSE.txt. This file is about
-the libraries inside the published program for Windows, pemic_gui.exe.
+The program itself has the MIT License, see LICENSE.txt. This file is about
+the libraries inside the published program for Windows.
 The core, the console program and the tests use no third-party software.
 
 

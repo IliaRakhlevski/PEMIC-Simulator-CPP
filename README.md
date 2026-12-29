@@ -1,4 +1,4 @@
-# PEMIC Computer Simulator (C++17)
+# PEMIC Interactive Computer Simulator (C++17)
 
 [![CI](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/actions/workflows/ci.yml/badge.svg)](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/actions/workflows/ci.yml)
 
@@ -22,7 +22,7 @@ The window uses Qt 6.
 language are described in the textbook by Dr. Arie Pikaz, *Computer Organization and Programming*
 (ארגון המחשב ותכנותו, in Hebrew), The Open University of Israel, 1999: volume 1, chapter 3, pages 75–179.
 
-> **Status: work in progress.** All 20 instructions and the window work. See [Current state](#current-state).
+> **Version 1.0.** All 20 instructions and the window work. See [Current state](#current-state).
 
 ---
 

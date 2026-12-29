@@ -34,7 +34,8 @@ target_link_libraries(pemic_gui PRIVATE pemic_core Qt6::Widgets)
 # The icon of the window on every system, and of the .exe file on Windows
 qt_add_resources(pemic_gui icons PREFIX "/" BASE ../icons FILES ../icons/computer.ico)
 if(WIN32)
-    target_sources(pemic_gui PRIVATE ../icons/icon.rc)
+    configure_file(version.rc.in version.rc @ONLY)
+    target_sources(pemic_gui PRIVATE ../icons/icon.rc ${CMAKE_CURRENT_BINARY_DIR}/version.rc)
 endif()
 
 # The pages and pictures of Help are inside the program, so there are no files to lose

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(pemic_simulator LANGUAGES CXX)
+project(pemic_simulator VERSION 1.0 LANGUAGES CXX)
 if(WIN32)
     enable_language(RC)
 endif()

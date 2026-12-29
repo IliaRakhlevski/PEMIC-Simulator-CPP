@@ -124,12 +124,29 @@ namespace {
         }
     }
 
+    /** @brief The version is written twice: for the build and on the page About. */
+    void the_version_is_the_same(const std::string& directory)
+    {
+        std::ifstream file(directory + "/../../CMakeLists.txt");
+        const std::string build((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        const std::string before = "project(pemic_simulator VERSION ";
+        const std::size_t begin = build.find(before);
+        CHECK(begin != std::string::npos);
+        if (begin == std::string::npos)
+            return;
+
+        const std::size_t number = begin + before.size();
+        const std::string version = build.substr(number, build.find(' ', number) - number);
+        CHECK(read_page(directory, "about").find("Version " + version + "<br>") != std::string::npos);
+    }
+
 } // namespace
 
 void test_help(const std::string& directory)
 {
     every_command_has_a_page(directory);
     the_licenses_are_there(directory);
+    the_version_is_the_same(directory);
     run(directory, "program", { { "MemoryCell_99", "10" } });
     run(directory, "example-1", { { "Register A", "3000" }, { "MemoryCell_100", "3000" } });
     run(directory, "example-2", { { "Register X", "110" }, { "MemoryCell_112", "100" } });

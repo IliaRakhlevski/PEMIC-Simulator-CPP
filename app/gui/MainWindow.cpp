@@ -31,7 +31,7 @@ namespace
 MainWindow::MainWindow(RunController &usedController, QWidget *parent) :
   QMainWindow(parent), controller(usedController)
 {
-  setWindowTitle("PEMIC Simulator");
+  setWindowTitle("PEMIC Interactive Computer Simulator");
   setMinimumSize(1280, 720);
 
   createEditor();
