@@ -526,6 +526,19 @@ memory leaks are errors too, and one with ThreadSanitizer. The window is not bui
 
 ---
 
+## License
+
+The code of this project has the [MIT License](LICENSE.txt).
+
+The window uses [Qt 6](https://www.qt.io) under the GNU Lesser General Public License, version 3. In the Windows program Qt is
+linked statically, which the license allows if everybody can build the program with a changed Qt. Here
+everybody can: the code of both is open, and [Building](#building) says how. The license texts and the software that is
+inside Qt are in [licenses](licenses), and in the program under Help → About this program.
+
+The core, the console program and the tests use no third-party software.
+
+---
+
 ## History
 
 - **2008–2009** – the first version, in C# with Windows Forms, was my B.Sc. final project:

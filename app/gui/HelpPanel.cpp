@@ -1,5 +1,6 @@
 #include "HelpPanel.h"
 
+#include <QDesktopServices>
 #include <QHBoxLayout>
 #include <QImage>
 #include <QLabel>
@@ -36,6 +37,9 @@ namespace
     QVariant loadResource(int type, const QUrl &name) override
     {
       const QVariant resource = QTextBrowser::loadResource(type, name);
+      if (name.path().endsWith(".txt"))   // a license; the browser takes every page for HTML
+        return "<p style=\"margin: 0; white-space: pre-wrap\">" +
+               QString::fromUtf8(resource.toByteArray()).remove('\r').toHtmlEscaped() + "</p>";
       if (type != QTextDocument::ImageResource)
         return resource;
 
@@ -162,6 +166,8 @@ void HelpPanel::openLink(const QUrl &link)
 {
   if (link.scheme() == EXAMPLE_LINK)
     emit exampleClicked(getProgramOfPage());
+  else if (link.scheme() == "https")
+    QDesktopServices::openUrl(link);   // in the real browser
   else
     m_page->setSource(link);
 }

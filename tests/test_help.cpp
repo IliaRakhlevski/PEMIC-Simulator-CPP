@@ -113,11 +113,23 @@ namespace {
         CHECK(count == 20);
     }
 
+    /** @brief Whoever gets the program must also get the licenses of Qt and of what is inside it. */
+    void the_licenses_are_there(const std::string& directory)
+    {
+        const std::string about = read_page(directory, "about");
+        for (const std::string name : { "LICENSE.txt", "licenses/LGPL-3.0.txt", "licenses/GPL-3.0.txt", "licenses/THIRD_PARTY_LICENSES.txt" })
+        {
+            CHECK(about.find("\"" + name + "\"") != std::string::npos);
+            CHECK(std::ifstream(directory + "/../../" + name).good());
+        }
+    }
+
 } // namespace
 
 void test_help(const std::string& directory)
 {
     every_command_has_a_page(directory);
+    the_licenses_are_there(directory);
     run(directory, "program", { { "MemoryCell_99", "10" } });
     run(directory, "example-1", { { "Register A", "3000" }, { "MemoryCell_100", "3000" } });
     run(directory, "example-2", { { "Register X", "110" }, { "MemoryCell_112", "100" } });

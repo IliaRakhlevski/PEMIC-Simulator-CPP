@@ -40,3 +40,11 @@ endif()
 # The pages and pictures of Help are inside the program, so there are no files to lose
 file(GLOB HELP_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../help/*.html ${CMAKE_CURRENT_SOURCE_DIR}/../help/pictures/*.png)
 qt_add_resources(pemic_gui help PREFIX "/help" BASE ../help FILES ${HELP_FILES})
+
+# So are the licenses: whoever gets only the .exe file must have them too
+qt_add_resources(pemic_gui licenses PREFIX "/help" BASE ../.. FILES
+    ../../LICENSE.txt
+    ../../licenses/GPL-3.0.txt
+    ../../licenses/LGPL-3.0.txt
+    ../../licenses/THIRD_PARTY_LICENSES.txt
+)
