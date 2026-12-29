@@ -1,0 +1,13 @@
+<html><body>
+<h2>STSW</h2>
+<p><b>Saves the <a href="register-sw.html">flags</a> in the memory.</b></p>
+<p>An <a href="register-int.html">interrupt</a> can come between <a href="command-cmp.html">CMP</a> and the jump after it.
+If the procedure calculates something, the flags change, and the program would jump to the wrong place.
+So the procedure first saves the flags, and at the end returns them with <a href="command-ldsw.html">LDSW</a>.</p>
+<table>
+<tr><td>STSW 99</td><td>cell 99 = SW</td></tr>
+<tr><td>STSW 1 99</td><td>cell (99 + <a href="register-x.html">X</a>) = SW</td></tr>
+<tr><td>Flags</td><td>not changed</td></tr>
+</table>
+<p>SW is one number made of the flags M, Z, O, C and S.</p>
+</body></html>

@@ -1,6 +1,7 @@
 #pragma once
 #include "../Computer Logic Elements/ControlUnit.h"
 #include "HandInput.h"
+#include "Origin.h"
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -101,8 +102,16 @@ struct HistoryEnded
 };
 
 
+// The answer to the question why an element holds this value
+struct OriginEvent
+{
+  ElementValue element;
+  Origin origin;
+};
+
+
 using Event = std::variant<TextEvent, TickStarted, TickEnded, MovementEvent, StatusEvent, StateEvent,
-                           ChangedByHand, TicksCancelled, HistoryEnded>;
+                           ChangedByHand, TicksCancelled, HistoryEnded, OriginEvent>;
 
 
 // At full speed there are millions of movements, and some of them may be lost.
@@ -110,5 +119,6 @@ using Event = std::variant<TextEvent, TickStarted, TickEnded, MovementEvent, Sta
 inline bool canBeLost(const Event &event)
 {
   return !std::holds_alternative<StatusEvent>(event) && !std::holds_alternative<StateEvent>(event) &&
-         !std::holds_alternative<ChangedByHand>(event) && !std::holds_alternative<TicksCancelled>(event);
+         !std::holds_alternative<ChangedByHand>(event) && !std::holds_alternative<TicksCancelled>(event) &&
+         !std::holds_alternative<OriginEvent>(event);
 }

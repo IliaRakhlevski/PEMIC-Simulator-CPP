@@ -1,0 +1,34 @@
+<html><head><meta charset="utf-8"></head><body>
+<h2>Where PEMIC comes from</h2>
+<p><b>A computer that is small enough to see all of it.</b></p>
+<p>A real processor has billions of parts and does billions of steps in a second. Nobody can follow that.
+PEMIC has a few registers and 20 commands, but its main idea is the same.</p>
+<h3>The idea</h3>
+<p>Some of the first computers were set up for a new job by hand, with switches and cables.
+Then a better idea came: keep the program in the memory, like the numbers. To give the computer another job,
+just load another program.</p>
+<p>This is called the von Neumann architecture, after John von Neumann, who described it in 1945.
+Most computers are still built on this idea.</p>
+<h3>You can see it here</h3>
+<ul>
+<li>The commands and the numbers are in the same <a href="memory.html">memory</a>.
+Switch to Bits, and they look the same.</li>
+<li>The <a href="cpu.html">CPU</a> takes the commands one by one: fetch, execute, and again.</li>
+<li>A command is only a value in a cell. Double-click it in a pause, write another one, and the program does something else.</li>
+</ul>
+<h3>The parts</h3>
+<p><img src="pictures/computer.png" width="330"></p>
+<table>
+<tr><td><a href="cpu.html">CPU</a></td><td>performs the commands, the <a href="alu.html">ALU</a> in it calculates</td></tr>
+<tr><td><a href="memory.html">Memory</a></td><td>keeps the program and its numbers</td></tr>
+<tr><td><a href="ports.html">I/O ports</a></td><td>connect the computer with the outside world</td></tr>
+<tr><td><a href="bus.html">Buses</a></td><td>carry the values between them</td></tr>
+</table>
+<h3>The book</h3>
+<p>PEMIC is not an invention of this program. The computer and its commands are described in a university textbook:</p>
+<p>Dr. Arie Pikaz, <i>Computer Organization and Programming</i> (ארגון המחשב ותכנותו, in Hebrew),
+The Open University of Israel, 1999. Volume 1, chapter 3, <i>Computer Structure</i>, pages 75 to 179.</p>
+<h3>If you learn from the book</h3>
+<p>Interrupts begin a little differently here. In the book, cells 0 to 255 hold JMP commands that lead to the
+<a href="register-int.html">interrupt</a> procedures. In this simulator they hold only the addresses of the procedures.</p>
+</body></html>

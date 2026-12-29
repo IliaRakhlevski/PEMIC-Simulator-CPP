@@ -9,6 +9,10 @@ qt_add_executable(pemic_gui WIN32
     ControlPanel.h
     EditorPanel.cpp
     EditorPanel.h
+    HelpPanel.cpp
+    HelpPanel.h
+    HelpTopics.cpp
+    HelpTopics.h
     LogView.cpp
     LogView.h
     MainWindow.cpp
@@ -32,3 +36,7 @@ qt_add_resources(pemic_gui icons PREFIX "/" BASE ../icons FILES ../icons/compute
 if(WIN32)
     target_sources(pemic_gui PRIVATE ../icons/icon.rc)
 endif()
+
+# The pages and pictures of Help are inside the program, so there are no files to lose
+file(GLOB HELP_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../help/*.html ${CMAKE_CURRENT_SOURCE_DIR}/../help/pictures/*.png)
+qt_add_resources(pemic_gui help PREFIX "/help" BASE ../help FILES ${HELP_FILES})

@@ -93,6 +93,8 @@
     <ClCompile Include="Computer Logic Elements\ControlUnit.cpp" />
     <ClCompile Include="Computer Logic Elements\Word.cpp" />
     <ClCompile Include="Simulator\History.cpp" />
+    <ClCompile Include="Simulator\Origin.cpp" />
+    <ClCompile Include="Simulator\Origins.cpp" />
     <ClCompile Include="Simulator\Simulator.cpp" />
     <ClCompile Include="Source.cpp" />
   </ItemGroup>
@@ -121,6 +123,8 @@
     <ClInclude Include="Simulator\Events.h" />
     <ClInclude Include="Simulator\HandInput.h" />
     <ClInclude Include="Simulator\History.h" />
+    <ClInclude Include="Simulator\Origin.h" />
+    <ClInclude Include="Simulator\Origins.h" />
     <ClInclude Include="Simulator\Simulator.h" />
     <ClInclude Include="Threads\ThreadSafeQueue.h" />
     <ClInclude Include="Output\ConsoleView.h" />

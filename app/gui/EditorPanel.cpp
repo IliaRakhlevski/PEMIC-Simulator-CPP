@@ -92,6 +92,25 @@ void EditorPanel::setProgram(const QString &text)
 }
 
 
+bool EditorPanel::openExample(const QString &text)
+{
+  if (!canLeaveProgram())
+    return false;
+  replaceProgram(text, QString());   // it has no file, so Save asks for a name
+  return true;
+}
+
+
+// Another program instead of the one in the editor. It is not in the computer yet.
+void EditorPanel::replaceProgram(const QString &text, const QString &path)
+{
+  m_text->setExtraSelections({});
+  setProgram(text);
+  setFile(path);
+  m_isLoaded = false;
+}
+
+
 QString EditorPanel::getProgram() const
 {
   return m_text->toPlainText();
@@ -180,10 +199,7 @@ void EditorPanel::open()
     QMessageBox::warning(this, "Open Program", "Cannot open the file:\n" + file.errorString());
     return;
   }
-  m_text->setExtraSelections({});
-  setProgram(QString::fromUtf8(file.readAll()));
-  setFile(path);
-  m_isLoaded = false;
+  replaceProgram(QString::fromUtf8(file.readAll()), path);
   m_output->setPlainText("The file is opened. Press Compile to load the program.");
 }
 

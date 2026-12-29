@@ -1,0 +1,22 @@
+<html><body>
+<h2>How to write a program</h2>
+<p><b>A program is a list of cells: the address, and what to put there.</b></p>
+<pre>; everything after ; is a comment
+100
+4
+98  5
+100 LDA 98
+101 ADD 98
+102 STA 99</pre>
+<table>
+<tr><td>First number</td><td>the address where the program begins, here 100</td></tr>
+<tr><td>Second number</td><td>how many lines follow, here 4. Comments and empty lines do not count</td></tr>
+<tr><td>Other lines</td><td>an address, and a number or a command for this cell</td></tr>
+</table>
+<p>The numbers and the commands may be in any place of the <a href="memory.html">memory</a>, only do not let the program walk into the numbers.</p>
+<h3>The end</h3>
+<p>The program stops at <a href="command-hlt.html">HLT</a>. It also stops when the next cell is empty or holds a number.</p>
+<h3>To run it</h3>
+<p>Press Edit Code, write the program and press Compile. If there are mistakes, they are listed below the program.
+If there are none, the program is in the memory, and you can press Run.</p>
+</body></html>

@@ -1,0 +1,14 @@
+<html><body>
+<h2>CMP</h2>
+<p><b>Compares register A with a number in the memory.</b></p>
+<p>A program can decide what to do next only by comparing. CMP is almost always followed by a jump:
+<a href="command-je.html">JE</a>, <a href="command-jg.html">JG</a> or <a href="command-jl.html">JL</a>.</p>
+<table>
+<tr><td>CMP 99</td><td>compares A with cell 99</td></tr>
+<tr><td>CMP 1 99</td><td>compares A with cell (99 + <a href="register-x.html">X</a>)</td></tr>
+<tr><td>Flags</td><td><a href="register-sw.html">S, C, Z and O</a> are changed</td></tr>
+</table>
+<p>CMP is really a subtraction: the <a href="alu.html">ALU</a> calculates A minus the number. But the result stays in the ALU,
+and <a href="register-a.html">A</a> does not change. If the result is 0, the numbers are equal, and Z becomes 1.</p>
+<p>Try it in the example <a href="example-4.html">Count to 20</a>.</p>
+</body></html>

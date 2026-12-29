@@ -328,7 +328,8 @@ namespace {
                 "MemoryCell_99 -> " + data, data + " -> Register MBR",
                 "Register MBR -> ALU Register MBR", "Register A -> ALU Register A",
                 "ALU Register A + ALU Register MBR -> ALU Register Result",
-                " -> Flag S", " -> Flag C", " -> Flag Z", " -> Flag O",
+                "ALU Register Result -> Flag S", "ALU Register Result -> Flag C",
+                "ALU Register Result -> Flag Z", "ALU Register Result -> Flag O",
                 "ALU Register Result -> Register A", " -> Flag E", " -> Flag F" }));
             CHECK(contains(transfers, {                                    // 103 STA 100
                 "Register IR -> Register MAR", "Register A -> Register MBR", "Register MAR -> " + address, rw,

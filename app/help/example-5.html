@@ -1,0 +1,42 @@
+<html><body>
+<h2>An interrupt ends a loop</h2>
+<p>The program repeats the same thing as long as cell 99 is greater than cell 98.
+It would never end. But interrupt 1 changes cell 98, and the program gets out.</p>
+<p><a href="example:open"><b>Open in the editor</b></a></p>
+<pre>; Interrupt 1 ends an endless loop
+; start address
+100
+; number of lines
+12
+
+; the procedure for interrupt 1
+1   105
+
+; the numbers that are compared
+98  0
+99  1
+
+; the loop: while cell 99 is greater
+100 LDA 99
+101 CMP 98
+102 JG 100
+103 HLT
+
+; the procedure: first save A
+105 STA 97
+; make cell 98 equal to cell 99
+106 LDA 99
+107 STA 98
+; return the saved A
+108 LDA 97
+; go back to the program
+109 IRET</pre>
+<h3>How to do it</h3>
+<ol>
+<li>Press Run and watch the loop.</li>
+<li>Click row 1 in the table <a href="register-int.html">INT</a>.</li>
+<li>The current command ends, the procedure works, and the program stops.</li>
+</ol>
+<h3>What to look at</h3>
+<p>Before the procedure, the address of the next command goes to cell 256. <a href="command-iret.html">IRET</a> takes it from there.</p>
+</body></html>

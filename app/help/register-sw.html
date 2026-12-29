@@ -1,0 +1,25 @@
+<html><body>
+<h2>Flags M, Z, O, C and S</h2>
+<p><b>What the last calculation was like.</b></p>
+<p>A program must be able to decide: go on, or repeat? The flags remember what kind of result there was,
+and the commands <a href="command-je.html">JE</a>, <a href="command-jg.html">JG</a> and <a href="command-jl.html">JL</a> look at them.</p>
+<table>
+<tr><td><b>S</b></td><td>Sign</td><td>the result is negative</td></tr>
+<tr><td><b>C</b></td><td>Carry</td><td>a bit went out of the register on the left; in a subtraction, it had to borrow</td></tr>
+<tr><td><b>O</b></td><td>Overflow</td><td>the exact result does not fit into 24 bits</td></tr>
+<tr><td><b>Z</b></td><td>Zero</td><td>the result is 0</td></tr>
+<tr><td><b>M</b></td><td></td><td>an <a href="register-int.html">interrupt</a> procedure works now, the other interrupts must wait</td></tr>
+</table>
+<p>S, C, O and Z are changed by the commands of the <a href="alu.html">ALU</a>:
+<a href="command-add.html">ADD</a>, <a href="command-sub.html">SUB</a>, <a href="command-cmp.html">CMP</a>,
+<a href="command-shl.html">SHL</a>, <a href="command-and.html">AND</a>, <a href="command-or.html">OR</a>.
+M does not belong to calculations: the CPU sets it when an interrupt begins, and IRET clears it.</p>
+<p><b>Size:</b> 1 bit each. A flag only says yes (1) or no (0).</p>
+<h3>Register SW</h3>
+<p>To save all five flags at once, they are put together into one number of 5 bits, the status word SW:</p>
+<table>
+<tr><td>Bit</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td></tr>
+<tr><td>Flag</td><td>M</td><td>Z</td><td>O</td><td>C</td><td>S</td></tr>
+</table>
+<p><a href="command-stsw.html">STSW</a> saves it in the memory, <a href="command-ldsw.html">LDSW</a> loads it back.</p>
+</body></html>

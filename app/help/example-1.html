@@ -1,0 +1,24 @@
+<html><body>
+<h2>Add two numbers</h2>
+<p>The program adds the numbers from cells 98 and 99 and puts the result, 3000, into cell 100.</p>
+<p><a href="example:open"><b>Open in the editor</b></a></p>
+<pre>; Adds two numbers
+; start address
+101
+; number of lines
+5
+
+; the numbers
+98  2000
+99  1000
+
+; take the first number to A
+101 LDA 98
+; add the second one
+102 ADD 99
+; put the result into cell 100
+103 STA 100</pre>
+<h3>What to look at</h3>
+<p>Press Forward next to Tick. The numbers travel over the buses, and the <a href="alu.html">ALU</a> adds them.
+Something went by too fast? Press Back.</p>
+</body></html>

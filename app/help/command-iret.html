@@ -1,0 +1,13 @@
+<html><body>
+<h2>IRET</h2>
+<p><b>Ends an <a href="register-int.html">interrupt</a> procedure and returns to the program.</b></p>
+<p>The program did not know that it was interrupted. It must go on exactly from where it stopped.</p>
+<table>
+<tr><td>IRET</td><td>PC = cell 256, M = 0</td></tr>
+<tr><td>Flags</td><td>only <a href="register-sw.html">M</a> is changed</td></tr>
+</table>
+<p>The address of the next command was saved in cell 256 when the interrupt began.
+M = 0 means that the next interrupt may come.</p>
+<p><b>Note:</b> IRET returns only the address. If the procedure has changed A, X or the other flags, it must return them itself.</p>
+<p>Try it in the example <a href="example-5.html">An interrupt ends a loop</a>.</p>
+</body></html>

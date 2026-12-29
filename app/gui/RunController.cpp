@@ -124,6 +124,12 @@ void RunController::changeInterrupt(int number, bool isWaiting)
 }
 
 
+void RunController::askOrigin(const QString &element)
+{
+  send<SendOriginCommand>(element.toStdString());
+}
+
+
 void RunController::remember(const std::vector<AssemblerLine> &cells)
 {
   std::map<int, Word> memory;

@@ -6,6 +6,8 @@
 #include "check.hpp"
 #include "tests.hpp"
 
+#include <string>
+
 int main(int argc, char* argv[])
 {
     test_word();
@@ -15,8 +17,12 @@ int main(int argc, char* argv[])
     test_queue();
     test_simulator();
     test_history();
+    test_origin();
     test_errors();
-    test_reference(argc > 1 ? argv[1] : "reference");
+
+    const std::string reference = argc > 1 ? argv[1] : "reference";
+    test_help(reference + "/../../app/help");
+    test_reference(reference);
 
     return pemic::test::report("pemic_tests");
 }

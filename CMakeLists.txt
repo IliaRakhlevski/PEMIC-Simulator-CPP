@@ -55,6 +55,8 @@ add_library(pemic_core STATIC
     "Computer Logic Elements/ControlUnit.cpp"
     "Computer Logic Elements/Word.cpp"
     "Simulator/History.cpp"
+    "Simulator/Origin.cpp"
+    "Simulator/Origins.cpp"
     "Simulator/Simulator.cpp"
 )
 target_link_libraries(pemic_core PUBLIC Threads::Threads)
@@ -73,7 +75,9 @@ add_executable(pemic_tests
     tests/test_reference.cpp
     tests/test_commands.cpp
     tests/test_errors.cpp
+    tests/test_help.cpp
     tests/test_history.cpp
+    tests/test_origin.cpp
     tests/test_queue.cpp
     tests/test_running.cpp
     tests/test_simulator.cpp

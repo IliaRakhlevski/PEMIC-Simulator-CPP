@@ -1,0 +1,27 @@
+<html><body>
+<h2>Register INT</h2>
+<p><b>The interrupts that wait.</b></p>
+<p>Something can happen outside at any moment, for example somebody presses a key. The program should not have to ask
+about it all the time. So the outside world sets a bit here, and the CPU itself leaves the program,
+does the urgent work and comes back.</p>
+<table>
+<tr><td>Size</td><td>256 bits, one for every interrupt</td></tr>
+<tr><td>1</td><td>this interrupt waits</td></tr>
+</table>
+<h3>What happens</h3>
+<p><img src="pictures/interrupt.png" width="330"></p>
+<ol>
+<li>The CPU finishes the current command. If no other interrupt is being served (<a href="register-sw.html">M</a> is 0),
+it takes the lowest number that waits.</li>
+<li>The address of the next command, PC, is saved in cell 256. M becomes 1.</li>
+<li>The cell with the number of the interrupt holds the address of its procedure. This address goes to
+<a href="register-pc.html">PC</a>.</li>
+<li>The procedure works, and <a href="command-iret.html">IRET</a> returns to the program.</li>
+</ol>
+<p><b>Important:</b> a procedure may change A, X and the flags. If the program needs them,
+the procedure must save them first and return them at the end.</p>
+<h3>To set an interrupt</h3>
+<p>Click its row in the table. Click again to cancel it. This works also while the program is running.</p>
+<h3>Try it</h3>
+<p>Open the example <a href="example-5.html">An interrupt ends a loop</a>.</p>
+</body></html>

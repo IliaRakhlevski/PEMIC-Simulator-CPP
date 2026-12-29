@@ -1,0 +1,31 @@
+<html><body>
+<h2>Count to 20</h2>
+<p>The program adds 1 to the number in cell 106 until it is 20. A loop like this is in almost every program.</p>
+<p><a href="example:open"><b>Open in the editor</b></a></p>
+<pre>; Counts from 10 to 20
+; start address
+100
+; number of lines
+9
+
+; how much to add
+99  1
+
+; the loop: compare with the limit
+100 LDA 106
+101 CMP 107
+; equal: leave the loop
+102 JE 108
+; add 1 and put the number back
+103 ADD 99
+104 STA 106
+; once more
+105 JMP 100
+
+; the number and the limit
+106 10
+107 20</pre>
+<h3>What to look at</h3>
+<p>Go to <a href="command-je.html">JE</a> step by step. As long as the flag Z is 0, nothing happens there.
+When A is 20, Z becomes 1, and the program ends: cell 108 is empty.</p>
+</body></html>

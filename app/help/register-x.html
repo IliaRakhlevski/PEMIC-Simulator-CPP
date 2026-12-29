@@ -1,0 +1,20 @@
+<html><body>
+<h2>Register X</h2>
+<p><b>A number that is added to an address.</b></p>
+<p>Without X, a command always works with the same cell. To go through a hundred cells you would need a hundred commands.
+With X one command is enough: change X, and the command works with another cell.</p>
+<table>
+<tr><td>LDA 0 50</td><td>takes cell 50</td></tr>
+<tr><td>LDA 1 50</td><td>takes cell 50 + X</td></tr>
+</table>
+<p><img src="pictures/index.png" width="330"></p>
+<p>The digit before the address is the addressing mode: 0 is direct, 1 is indexed. LDA 50 is the same as LDA 0 50.</p>
+<table>
+<tr><td>Size</td><td>15 bits, like an address</td></tr>
+<tr><td>Values</td><td>0 to 32767</td></tr>
+<tr><td>Changed by</td><td><a href="command-ldx.html">LDX</a></td></tr>
+<tr><td>Read by</td><td><a href="command-stx.html">STX</a> and every command with mode 1</td></tr>
+</table>
+<h3>Try it</h3>
+<p>Open the example <a href="example-6.html">Fill an array</a>.</p>
+</body></html>

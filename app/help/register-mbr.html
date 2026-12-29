@@ -1,0 +1,13 @@
+<html><body>
+<h2>Register MBR</h2>
+<p><b>The gate of the CPU. Everything that comes in or goes out passes here.</b></p>
+<p>The memory does not know what it sends: a command or a number. So the CPU first takes the value here,
+and then decides where it goes.</p>
+<p>MBR is short for Memory Buffer Register.</p>
+<table>
+<tr><td>Size</td><td>24 bits, like a cell of the <a href="memory.html">memory</a></td></tr>
+<tr><td>A command goes to</td><td><a href="register-ir.html">IR</a></td></tr>
+<tr><td>A number goes to</td><td><a href="register-a.html">A</a>, <a href="register-x.html">X</a> or the <a href="alu.html">ALU</a></td></tr>
+</table>
+<p>On the way out it is the same: <a href="command-sta.html">STA</a> first copies A to MBR, and then MBR goes to the memory.</p>
+</body></html>

@@ -1,0 +1,21 @@
+<html><body>
+<h2>Buses</h2>
+<p><b>The roads between the CPU and the rest of the computer.</b></p>
+<p>The CPU cannot look into the memory or into a port. It can only send a question over the buses and wait for the answer.</p>
+<p>There are three buses to the <a href="memory.html">memory</a>, and three to the <a href="ports.html">ports</a>:</p>
+<table>
+<tr><td>Address</td><td>15 bits</td><td>which cell, or which port</td></tr>
+<tr><td>Read/Write</td><td>1 bit</td><td>1: read, 0: write</td></tr>
+<tr><td>Data</td><td>24 bits</td><td>the value itself</td></tr>
+</table>
+<p>A bus is as wide as the value it carries: an address has 15 bits, a cell of the memory has 24.
+A port is smaller, it uses only the lowest 8 bits of its data bus.</p>
+<h3>What happens</h3>
+<p><img src="pictures/buses.png" width="330"></p>
+<ol>
+<li>The address goes from <a href="register-mar.html">MAR</a> to the address bus.</li>
+<li>The CPU puts 1 or 0 on the read/write bus.</li>
+<li>The value goes over the data bus: to <a href="register-mbr.html">MBR</a> if it is read, from MBR if it is written.</li>
+</ol>
+<p><b>Note:</b> a bus keeps its last value until the next one comes.</p>
+</body></html>

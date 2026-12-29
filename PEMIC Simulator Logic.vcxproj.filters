@@ -51,6 +51,12 @@
     <ClCompile Include="Simulator\History.cpp">
       <Filter>Source Files\Simulator</Filter>
     </ClCompile>
+    <ClCompile Include="Simulator\Origin.cpp">
+      <Filter>Source Files\Simulator</Filter>
+    </ClCompile>
+    <ClCompile Include="Simulator\Origins.cpp">
+      <Filter>Source Files\Simulator</Filter>
+    </ClCompile>
     <ClCompile Include="Simulator\Simulator.cpp">
       <Filter>Source Files\Simulator</Filter>
     </ClCompile>
@@ -123,6 +129,12 @@
       <Filter>Header Files\Simulator</Filter>
     </ClInclude>
     <ClInclude Include="Simulator\History.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="Simulator\Origin.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="Simulator\Origins.h">
       <Filter>Header Files\Simulator</Filter>
     </ClInclude>
     <ClInclude Include="Simulator\Simulator.h">

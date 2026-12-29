@@ -1,0 +1,25 @@
+<html><body>
+<h2>Double a number in a loop</h2>
+<p>The program doubles 10 until it is not less than 60: 20, 40, 80. The result, 80, stays in <a href="register-a.html">A</a>.</p>
+<p><a href="example:open"><b>Open in the editor</b></a></p>
+<pre>; Doubles a number until it is big enough
+; start address
+100
+; number of lines
+6
+
+; the number and the limit
+98  10
+99  60
+
+100 LDA 98
+; multiply by 2
+101 SHL
+; compare with the limit
+102 CMP 99
+; still less than 60: once more
+103 JL 101</pre>
+<h3>What to look at</h3>
+<p>Switch to Bits and watch A: the same bits move to the left, one place every time.
+That is all that <a href="command-shl.html">SHL</a> does.</p>
+</body></html>

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../Simulator/Events.h"
+#include "HelpTopics.h"
 
 #include <QMultiHash>
 #include <QRectF>
@@ -34,6 +35,7 @@ signals:
   void cellEdited(int address, const QString &text);
   void portEdited(int port, int value);
   void interruptClicked(int number, bool isWaiting);   // the new value
+  void helpRequested(const HelpTopic &topic);
 
 protected:
   bool event(QEvent *event) override;    // the tooltips of the cells
@@ -41,6 +43,7 @@ protected:
   void resizeEvent(QResizeEvent *event) override;
   void mouseMoveEvent(QMouseEvent *event) override;
   void mouseDoubleClickEvent(QMouseEvent *event) override;
+  void contextMenuEvent(QContextMenuEvent *event) override;    // also for the two tables
   bool eventFilter(QObject *object, QEvent *event) override;   // of the port editor
 
 private:
@@ -64,6 +67,7 @@ private:
   static QString getValue(const Cell &cell, const QString &value);
   static QString getBitLines(const Cell &cell);
   QString getToolTip(const QPointF &position) const;
+  QVector<HelpTopic> getHelpTopics(const QPoint &position) const;   // about what is in this place
 
   void createCells();
   void createPortEditor();

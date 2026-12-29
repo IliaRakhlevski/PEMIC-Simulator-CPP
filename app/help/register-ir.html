@@ -1,0 +1,17 @@
+<html><body>
+<h2>Register IR</h2>
+<p><b>The command that is performed now.</b></p>
+<p>A command takes several ticks. All this time the CPU must remember what it is doing, and the command is kept here.</p>
+<p><img src="pictures/command-bits.png" width="330"></p>
+<p>IR is short for Instruction Register. It is shown in three parts:</p>
+<table>
+<tr><td>Command</td><td>8 bits</td><td>what to do</td></tr>
+<tr><td>Mode</td><td>1 bit</td><td>1: add <a href="register-x.html">X</a> to the address</td></tr>
+<tr><td>Address</td><td>15 bits</td><td>where the number is, where to jump, or which port</td></tr>
+</table>
+<p><b>Size:</b> together it is 24 bits, one cell of the <a href="memory.html">memory</a>. The command and the mode take 9 of them,
+so 15 are left for the address. This is why the memory has 32768 cells: 15 bits cannot count more.</p>
+<p>Not every command uses all the parts:
+HLT needs no address, and JMP has no mode.</p>
+<p>The command comes here from <a href="register-mbr.html">MBR</a> at the end of every fetch.</p>
+</body></html>

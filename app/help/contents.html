@@ -1,0 +1,41 @@
+<html><body>
+<h2>PEMIC Simulator Help</h2>
+<p>PEMIC is a small computer made for learning. Here you can see every movement inside it, forward and back.</p>
+<p>It has the <a href="architecture.html">von Neumann architecture</a>, like most computers:
+the program and its numbers are in the same memory. The computer is described in the textbook by Dr. Arie Pikaz,
+<i>Computer Organization and Programming</i>, The Open University of Israel, 1999.</p>
+<p><b>Right-click any part of the computer to read what it is, what it holds now, and why.</b></p>
+<h3>To begin</h3>
+<ul>
+<li><a href="architecture.html">Where PEMIC comes from</a></li>
+<li><a href="window.html">The window</a></li>
+<li><a href="program.html">How to write a program</a></li>
+</ul>
+<h3>The computer</h3>
+<ul>
+<li><a href="cpu.html">CPU</a>, <a href="alu.html">ALU</a></li>
+<li><a href="memory.html">Memory</a>, <a href="bus.html">buses</a>, <a href="ports.html">I/O ports</a></li>
+<li>Registers for numbers: <a href="register-a.html">A</a>, <a href="register-x.html">X</a>, <a href="register-mbr.html">MBR</a></li>
+<li>Registers for commands: <a href="register-pc.html">PC</a>, <a href="register-ir.html">IR</a>, <a href="register-mar.html">MAR</a></li>
+<li>Interrupts: <a href="register-int.html">INT</a>, <a href="register-icode.html">ICODE</a></li>
+<li>Flags: <a href="flags-e-f.html">E, F</a>, <a href="register-sw.html">M, Z, O, C, S</a></li>
+</ul>
+<h3>Commands</h3>
+<table>
+<tr><td>Calculate</td><td><a href="command-add.html">ADD</a> <a href="command-sub.html">SUB</a> <a href="command-cmp.html">CMP</a> <a href="command-shl.html">SHL</a> <a href="command-and.html">AND</a> <a href="command-or.html">OR</a></td></tr>
+<tr><td>Memory</td><td><a href="command-lda.html">LDA</a> <a href="command-sta.html">STA</a> <a href="command-ldx.html">LDX</a> <a href="command-stx.html">STX</a> <a href="command-ldsw.html">LDSW</a> <a href="command-stsw.html">STSW</a></td></tr>
+<tr><td>Jumps</td><td><a href="command-jmp.html">JMP</a> <a href="command-je.html">JE</a> <a href="command-jg.html">JG</a> <a href="command-jl.html">JL</a></td></tr>
+<tr><td>Ports</td><td><a href="command-in.html">IN</a> <a href="command-out.html">OUT</a></td></tr>
+<tr><td>Other</td><td><a href="command-hlt.html">HLT</a> <a href="command-iret.html">IRET</a></td></tr>
+</table>
+<h3>Examples</h3>
+<ul>
+<li><a href="example-1.html">Add two numbers</a></li>
+<li><a href="example-2.html">Subtract with register X</a></li>
+<li><a href="example-3.html">Double a number in a loop</a></li>
+<li><a href="example-4.html">Count to 20</a></li>
+<li><a href="example-5.html">An interrupt ends a loop</a></li>
+<li><a href="example-6.html">Fill an array</a></li>
+<li><a href="example-7.html">Ports and interrupts</a></li>
+</ul>
+</body></html>

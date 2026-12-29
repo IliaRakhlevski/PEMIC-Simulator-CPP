@@ -1,0 +1,12 @@
+<html><body>
+<h2>LDA</h2>
+<p><b>Takes a number from the memory to <a href="register-a.html">register A</a>.</b></p>
+<p>Almost every calculation begins with it: the <a href="alu.html">ALU</a> takes its first number from A.</p>
+<table>
+<tr><td>LDA 99</td><td>A = cell 99</td></tr>
+<tr><td>LDA 1 99</td><td>A = cell (99 + <a href="register-x.html">X</a>)</td></tr>
+<tr><td>Flags</td><td>not changed</td></tr>
+</table>
+<p>The cell does not change, only a copy of the number is taken. The way back is <a href="command-sta.html">STA</a>.</p>
+<p>Try it in the example <a href="example-1.html">Add two numbers</a>.</p>
+</body></html>

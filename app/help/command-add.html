@@ -1,0 +1,18 @@
+<html><body>
+<h2>ADD</h2>
+<p><b>Adds a number from the memory to <a href="register-a.html">register A</a>.</b></p>
+<table>
+<tr><td>ADD 99</td><td>A = A + cell 99</td></tr>
+<tr><td>ADD 0 99</td><td>the same</td></tr>
+<tr><td>ADD 1 99</td><td>A = A + cell (99 + <a href="register-x.html">X</a>)</td></tr>
+<tr><td>Flags</td><td><a href="register-sw.html">S, C, Z and O</a> are changed</td></tr>
+</table>
+<h3>What happens</h3>
+<ol>
+<li>The address goes to the memory.</li>
+<li>The number comes back to <a href="register-mbr.html">MBR</a>.</li>
+<li>The <a href="alu.html">ALU</a> gets both numbers and adds them.</li>
+<li>The result goes to A. The flags tell what kind of result it is.</li>
+</ol>
+<p>Try it in the example <a href="example-1.html">Add two numbers</a>.</p>
+</body></html>

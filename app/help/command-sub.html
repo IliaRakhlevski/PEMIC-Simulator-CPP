@@ -1,0 +1,12 @@
+<html><body>
+<h2>SUB</h2>
+<p><b>Subtracts a number in the memory from <a href="register-a.html">register A</a>.</b></p>
+<table>
+<tr><td>SUB 99</td><td>A = A - cell 99</td></tr>
+<tr><td>SUB 1 99</td><td>A = A - cell (99 + <a href="register-x.html">X</a>)</td></tr>
+<tr><td>Flags</td><td><a href="register-sw.html">S, C, Z and O</a> are changed</td></tr>
+</table>
+<p>It works like <a href="command-add.html">ADD</a>, only the <a href="alu.html">ALU</a> subtracts.
+If you do not need the difference, but only want to know which number is greater, use <a href="command-cmp.html">CMP</a>: it does not change A.</p>
+<p>Try it in the example <a href="example-2.html">Subtract with register X</a>.</p>
+</body></html>

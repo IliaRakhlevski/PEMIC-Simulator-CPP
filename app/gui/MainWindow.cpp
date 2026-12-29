@@ -3,6 +3,7 @@
 #include "ComputerView.h"
 #include "ControlPanel.h"
 #include "EditorPanel.h"
+#include "HelpPanel.h"
 #include "LogView.h"
 #include "RunController.h"
 #include "SaveFile.h"
@@ -22,6 +23,8 @@ namespace
     "; start address\n100\n; number of lines\n9\n\n"
     "96  1\n97  5\n98  0\n\n"
     "100 LDA 0 98\n101 ADD 0 96\n102 STA 0 98\n103 OUT 0\n104 CMP 0 97\n105 JL 100\n";
+
+  const char *const DOCK_STYLE = "QDockWidget::title { background: lightsteelblue; padding: 5px; }";
 }
 
 
@@ -33,6 +36,7 @@ MainWindow::MainWindow(RunController &usedController, QWidget *parent) :
 
   createEditor();
   createCentre();
+  createHelp();
   createMenu();
   connectController();
 
@@ -46,7 +50,7 @@ void MainWindow::createEditor()
   m_editor = new EditorPanel;
 
   m_editorDock = new QDockWidget("Assembly Editor", this);
-  m_editorDock->setStyleSheet("QDockWidget::title { background: lightsteelblue; padding: 5px; }");
+  m_editorDock->setStyleSheet(DOCK_STYLE);
   m_editorDock->setObjectName("editorDock");
   m_editorDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
   m_editorDock->setWidget(m_editor);
@@ -56,6 +60,30 @@ void MainWindow::createEditor()
 
   addDockWidget(Qt::LeftDockWidgetArea, m_editorDock);
   resizeDocks({m_editorDock}, {360}, Qt::Horizontal);
+}
+
+
+// Hidden until somebody asks for it
+void MainWindow::createHelp()
+{
+  m_help = new HelpPanel;
+
+  m_helpDock = new QDockWidget("Help", this);
+  m_helpDock->setStyleSheet(DOCK_STYLE);
+  m_helpDock->setObjectName("helpDock");
+  m_helpDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+  m_helpDock->setWidget(m_help);
+  addDockWidget(Qt::RightDockWidgetArea, m_helpDock);
+  resizeDocks({m_helpDock}, {380}, Qt::Horizontal);
+  m_helpDock->hide();
+
+  connect(m_help, &HelpPanel::exampleClicked, this, &MainWindow::openExample);
+  connect(m_computer, &ComputerView::helpRequested, this, [this](const HelpTopic &topic)
+  {
+    m_help->showTopic(topic);
+    m_helpDock->show();
+    m_helpDock->raise();
+  });
 }
 
 
@@ -99,7 +127,14 @@ void MainWindow::createMenu()
   connect(m_log, &LogView::textChanged, this, &MainWindow::updateSaveReport);
   updateSaveReport();
 
-  menuBar()->addAction("Help")->setEnabled(false);   // gets its work later
+  QAction *help = menuBar()->addAction("Help");
+  help->setShortcut(QKeySequence("F1"));
+  connect(help, &QAction::triggered, this, [this]
+  {
+    m_help->showContents();
+    m_helpDock->show();
+    m_helpDock->raise();
+  });
 
   connect(m_editorDock, &QDockWidget::visibilityChanged, m_control, [this]
   {
@@ -135,6 +170,10 @@ void MainWindow::connectController()
   connect(&controller, &RunController::statusChanged, m_computer, &ComputerView::setStatus);
   connect(&controller, &RunController::changedByHand, m_computer, &ComputerView::showChangeByHand);
   connect(&controller, &RunController::moved, m_computer, &ComputerView::showMovement);
+  connect(&controller, &RunController::moved, m_help, &HelpPanel::showMovement);
+  connect(&controller, &RunController::changedByHand, m_help, &HelpPanel::showChangeByHand);
+  connect(m_help, &HelpPanel::originNeeded, &controller, &RunController::askOrigin);
+  connect(&controller, &RunController::originReceived, m_help, &HelpPanel::showOrigin);
   connect(&controller, &RunController::operationChanged, m_computer, &ComputerView::setOperation);
   connect(&controller, &RunController::programLoaded, m_log, &LogView::removeAll);
   connect(&controller, &RunController::logged, m_log, &LogView::add);
@@ -147,6 +186,7 @@ void MainWindow::connectController()
   connect(&controller, &RunController::stateReceived, this, [this](const StateEvent &state)
   {
     m_computer->setState(state);
+    m_help->setState(state);
     m_control->setTickCount(state.tickCount);
   });
 }
@@ -168,6 +208,16 @@ void MainWindow::updateSaveReport()
 void MainWindow::saveReport()
 {
   saveToFile(this, "Save Report", "Text files (*.txt);;All files (*)", "Report.txt", m_log->toPlainText() + '\n');
+}
+
+
+// The example is loaded at once, so Run and the steps work
+void MainWindow::openExample(const QString &program)
+{
+  m_editorDock->show();
+  m_editorDock->raise();
+  if (m_editor->openExample(program))
+    compile();
 }
 
 

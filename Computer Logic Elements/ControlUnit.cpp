@@ -109,27 +109,28 @@ void ControlUnit::setF(int value)
 }
 
 
+// Z, S, C and O tell about the last result of the ALU
 void ControlUnit::setZ(int value)
 {
-  setNumber("Set value " + std::to_string(value) + " in register 'Z'", {}, computer.m_RegZ, value);
+  setNumber("Set value " + std::to_string(value) + " in register 'Z'", { &computer.m_ALURegRes }, computer.m_RegZ, value);
 }
 
 
 void ControlUnit::setS(int value)
 {
-  setNumber("Set value " + std::to_string(value) + " in register 'S'", {}, computer.m_RegS, value);
+  setNumber("Set value " + std::to_string(value) + " in register 'S'", { &computer.m_ALURegRes }, computer.m_RegS, value);
 }
 
 
 void ControlUnit::setC(int value)
 {
-  setNumber("Set value " + std::to_string(value) + " in register 'C'", {}, computer.m_RegC, value);
+  setNumber("Set value " + std::to_string(value) + " in register 'C'", { &computer.m_ALURegRes }, computer.m_RegC, value);
 }
 
 
 void ControlUnit::setO(int value)
 {
-  setNumber("Set value " + std::to_string(value) + " in register 'O'", {}, computer.m_RegO, value);
+  setNumber("Set value " + std::to_string(value) + " in register 'O'", { &computer.m_ALURegRes }, computer.m_RegO, value);
 }
 
 

@@ -32,6 +32,18 @@ std::vector<const ComputerLogicElement*> Computer::getElements() const
 }
 
 
+const ComputerLogicElement* Computer::findElement(const std::string &name) const
+{
+  for (const ComputerLogicElement *element : getElements())
+    if (element->getElementName() == name)
+      return element;
+  for (const ComputerLogicBuffer &cell : m_Memory.getCells())
+    if (cell.getElementName() == name)
+      return &cell;
+  return nullptr;
+}
+
+
 ComputerState Computer::getState() const
 {
   ComputerState state;

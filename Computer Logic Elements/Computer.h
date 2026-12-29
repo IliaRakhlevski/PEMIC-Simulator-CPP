@@ -97,6 +97,9 @@ public:
   // everything except the memory
   std::vector<const ComputerLogicElement*> getElements() const;
 
+  // also a memory cell; null if there is no such name
+  const ComputerLogicElement* findElement(const std::string &name) const;
+
   ComputerState getState() const;
   void setState(const ComputerState &state);
 

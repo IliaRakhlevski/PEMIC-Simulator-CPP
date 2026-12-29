@@ -1,0 +1,12 @@
+<html><body>
+<h2>Register PC</h2>
+<p><b>Where the next command is.</b></p>
+<p>PC is short for Program Counter. It holds an address in the <a href="memory.html">memory</a>.
+The CPU takes the command from this address, and PC grows by 1. This is why commands are performed one after another.</p>
+<p>A jump, for example <a href="command-jmp.html">JMP</a> 100, simply writes another address here.</p>
+<table>
+<tr><td>Size</td><td>15 bits, enough for the address of any cell</td></tr>
+<tr><td>Values</td><td>0 to 32767</td></tr>
+</table>
+<p><b>Note:</b> while a command is performed, PC already shows the next one.</p>
+</body></html>

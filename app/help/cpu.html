@@ -1,0 +1,34 @@
+<html><body>
+<h2>CPU</h2>
+<p><b>The part that performs the program.</b></p>
+<p>The memory only keeps commands, it cannot do anything with them. The CPU takes them one by one and does what they say.</p>
+<h3>Cycles</h3>
+<p>All the work is made of three cycles. The flags <a href="flags-e-f.html">E and F</a> say which one is going on.</p>
+<table>
+<tr><td>FETCH</td><td>take the next command from the <a href="memory.html">memory</a></td></tr>
+<tr><td>EXECUTE</td><td>do what the command says</td></tr>
+<tr><td>INTERRUPT</td><td>leave the program for a while, only if an <a href="register-int.html">interrupt</a> waits</td></tr>
+</table>
+<p><img src="pictures/cycles.png" width="330"></p>
+<h3>Ticks</h3>
+<p>Every cycle has four ticks: t0, t1, t2 and t3. In one tick there can be several movements, or none.
+This is how a command is fetched:</p>
+<table>
+<tr><td>t0</td><td>the address goes from <a href="register-pc.html">PC</a> to <a href="register-mar.html">MAR</a></td></tr>
+<tr><td>t1</td><td>the command comes from the memory to <a href="register-mbr.html">MBR</a>, and PC grows by 1</td></tr>
+<tr><td>t2</td><td>the command goes to <a href="register-ir.html">IR</a></td></tr>
+<tr><td>t3</td><td>the cycle changes to EXECUTE</td></tr>
+</table>
+<h3>How many bits</h3>
+<p>Every register is as large as the value it holds:</p>
+<table>
+<tr><td>24 bits</td><td>a number or a command</td><td><a href="register-a.html">A</a>, <a href="register-mbr.html">MBR</a>, <a href="register-ir.html">IR</a>, <a href="alu.html">ALU</a></td></tr>
+<tr><td>15 bits</td><td>an address</td><td><a href="register-pc.html">PC</a>, <a href="register-mar.html">MAR</a>, <a href="register-x.html">X</a></td></tr>
+<tr><td>8 bits</td><td>the number of an interrupt</td><td><a href="register-icode.html">ICODE</a></td></tr>
+<tr><td>1 bit</td><td>yes or no</td><td><a href="flags-e-f.html">E, F</a>, <a href="register-sw.html">M, Z, O, C, S</a></td></tr>
+<tr><td>256 bits</td><td>one for every interrupt</td><td><a href="register-int.html">INT</a></td></tr>
+</table>
+<h3>Try it</h3>
+<p>Open the example <a href="example-1.html">Add two numbers</a> and press Forward next to Tick.</p>
+<p>Why is a computer built like this? See <a href="architecture.html">Where PEMIC comes from</a>.</p>
+</body></html>

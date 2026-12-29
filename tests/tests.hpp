@@ -27,8 +27,14 @@ void test_simulator();
 /** @brief Steps back. */
 void test_history();
 
+/** @brief Why an element holds its value. */
+void test_origin();
+
 /** @brief Mistakes that were fixed and must not come back. */
 void test_errors();
+
+/** @brief The programs from the pages of Help. */
+void test_help(const std::string& directory);
 
 /** @brief Whole programs, compared with the C# version. */
 void test_reference(const std::string& directory);

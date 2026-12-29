@@ -38,6 +38,7 @@ public:
   void clearMemory(int from, int to);
   void changePort(int port, int value);
   void changeInterrupt(int number, bool isWaiting);
+  void askOrigin(const QString &element);   // originReceived is the answer
 
 signals:
   void statusChanged(RunStatus status);
@@ -49,6 +50,7 @@ signals:
   void logged(const QList<LogLine> &lines);
   void ticksCancelled(std::uint64_t firstTick);
   void changedByHand(const ChangedByHand &change);
+  void originReceived(const OriginEvent &origin);
 
 private:
   template <typename T, typename... Arguments>
@@ -78,6 +80,7 @@ private:
   void show(const ChangedByHand &event);
   void show(const TicksCancelled &event);
   void show(const HistoryEnded &event);
+  void show(const OriginEvent &event) { emit originReceived(event); }
 
   Channel &channel;
   QTimer timer;

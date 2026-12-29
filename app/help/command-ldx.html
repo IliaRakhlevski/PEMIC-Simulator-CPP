@@ -1,0 +1,12 @@
+<html><body>
+<h2>LDX</h2>
+<p><b>Takes a number from the memory to <a href="register-x.html">register X</a>.</b></p>
+<p>X is added to an address. So with LDX a program chooses which cell it works with.</p>
+<table>
+<tr><td>LDX 99</td><td>X = cell 99</td></tr>
+<tr><td>LDX 1 99</td><td>X = cell (99 + the old X)</td></tr>
+<tr><td>Flags</td><td>not changed</td></tr>
+</table>
+<p><b>Note:</b> X has only 15 bits. Of a greater number only the lowest 15 bits are taken.</p>
+<p>Try it in the example <a href="example-6.html">Fill an array</a>.</p>
+</body></html>

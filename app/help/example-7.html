@@ -1,0 +1,49 @@
+<html><body>
+<h2>Ports and interrupts</h2>
+<p>The program only waits. Two interrupts read ports 0 and 1, add the numbers and show the answer in port 3.
+This is how a computer talks to devices.</p>
+<p><a href="example:open"><b>Open in the editor</b></a></p>
+<pre>; Adds the numbers from two ports
+; start address
+100
+; number of lines
+16
+
+; procedures for interrupts 2 and 3
+2   200
+3   210
+
+; wait: jump to itself
+100 JMP 100
+
+; the numbers from the ports
+102 0
+103 0
+
+; add, show the answer in port 3
+110 LDA 102
+111 ADD 103
+112 OUT 3
+113 JMP 213
+
+; interrupt 2: port 0 to cell 102
+200 IN 0
+201 STA 102
+202 IRET
+
+; interrupt 3: port 1 to 103, then add
+210 IN 1
+211 STA 103
+212 JMP 110
+213 IRET</pre>
+<h3>How to do it</h3>
+<ol>
+<li>Double-click port 0 and write 100. Double-click port 1 and write 200.</li>
+<li>Press Run.</li>
+<li>Click rows 2 and 3 in the table <a href="register-int.html">INT</a>.</li>
+<li>Port 3 shows 44. Press Pause: this program never ends.</li>
+</ol>
+<h3>Why 44, and not 300?</h3>
+<p>A <a href="ports.html">port</a> has only 8 bits, the greatest number is 255. The program calculated 300,
+but only the lowest 8 bits fit: 300 - 256 = 44.</p>
+</body></html>

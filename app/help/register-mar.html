@@ -1,0 +1,18 @@
+<html><body>
+<h2>Register MAR</h2>
+<p><b>The address the CPU asks for.</b></p>
+<p>The CPU works with two kinds of addresses: where the next command is, and where its number is.
+But the address <a href="bus.html">bus</a> is only one. So every address first comes here, and from here it goes to the bus.</p>
+<p>MAR is short for Memory Address Register.</p>
+<table>
+<tr><td>Size</td><td>15 bits, enough for the address of any cell</td></tr>
+<tr><td>Values</td><td>0 to 32767</td></tr>
+</table>
+<h3>Where the address comes from</h3>
+<table>
+<tr><td>When a command is fetched</td><td><a href="register-pc.html">PC</a></td></tr>
+<tr><td>When it is performed</td><td><a href="register-ir.html">IR</a>, and <a href="register-x.html">X</a> if the mode is 1</td></tr>
+<tr><td>In an <a href="register-int.html">interrupt</a></td><td>256, and then <a href="register-icode.html">ICODE</a></td></tr>
+</table>
+<p>For <a href="command-in.html">IN</a> and <a href="command-out.html">OUT</a> it is not a cell, but the number of a <a href="ports.html">port</a>.</p>
+</body></html>

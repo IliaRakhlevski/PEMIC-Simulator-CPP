@@ -5,6 +5,7 @@
 #include "Channel.h"
 #include "Clock.h"
 #include "History.h"
+#include "Origins.h"
 #include <cstddef>
 #include <deque>
 #include <memory>
@@ -46,6 +47,7 @@ private:
   void changeByHand(HandInput input) override;
   void setDelay(std::chrono::milliseconds delay) override;
   void sendState() override;
+  void sendOrigin(const std::string &element) override;
 
   // what the computer reports
   void onStep(const std::string &text) override;
@@ -64,6 +66,7 @@ private:
   bool leaveOnlyChanges(HandInput &input) const;   // false if nothing would change
   void writeByHand(HandInput input, bool isAfterStep);
   void replayChanges(bool isAfterStep);
+  void rememberOrigin(const ComputerLogicElement &element);
 
   bool isInterrupted() const { return isClosing || newProgram || target; }
   bool isCommandOver() const;
@@ -82,6 +85,7 @@ private:
   std::optional<HandInput> inputToWrite;       // by hand, when the target is reached
   Goal goalAfterReplay = Goal::NONE;           // to go on with a run that was going on
   History history;
+  Origins origins;
   int movementsToReplay = 0;
   bool isWholeStepReplayed = false;
   std::deque<HandChange> changesToReplay;
@@ -91,7 +95,7 @@ private:
   bool isSilent = false;                       // the changes of loading are not movements
 
   std::vector<Event> waitingEvents;            // are sent when the next movement begins
-  std::vector<std::string> sources;            // of the movement that is going on
+  std::vector<SourceValue> sources;            // of the movement that is going on
 
   std::thread thread;   // the last one: everything above is ready when it starts
 };

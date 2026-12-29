@@ -1,6 +1,7 @@
 #pragma once
 #include "../Assembler Program/ProgramRunning.h"
 #include "Commands.h"
+#include "Origins.h"
 #include <cstddef>
 #include <deque>
 #include <optional>
@@ -23,9 +24,11 @@ struct HistoryStep
   bool isPreparation;
   bool beginsCommand;               // or an interrupt cycle
   int commandAddress;               // the command the step belongs to, -1 if there is none yet
+  Cycle cycle;
   int movements = 0;                // done so far
   bool isOver = false;
   std::vector<HandChange> changes = {};   // by hand, in the order they were made
+  std::vector<Origins::Change> originChanges = {};   // to undo them
 
   bool isUntouched() const { return !isOver && movements == 0; }   // it only waits, nobody has seen it yet
 };

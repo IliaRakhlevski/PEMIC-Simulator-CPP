@@ -1,0 +1,12 @@
+<html><body>
+<h2>LDSW</h2>
+<p><b>Loads the <a href="register-sw.html">flags</a> from the memory.</b></p>
+<p>It returns the flags that <a href="command-stsw.html">STSW</a> has saved.</p>
+<table>
+<tr><td>LDSW 99</td><td>SW = cell 99</td></tr>
+<tr><td>LDSW 1 99</td><td>SW = cell (99 + <a href="register-x.html">X</a>)</td></tr>
+<tr><td>Flags</td><td>all five are changed: M, Z, O, C and S</td></tr>
+</table>
+<p><b>Note:</b> M is changed too. While M is 1, <a href="register-int.html">interrupts</a> wait.
+So with LDSW a program can forbid them for a while.</p>
+</body></html>

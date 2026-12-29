@@ -1,0 +1,11 @@
+<html><body>
+<h2>Register ICODE</h2>
+<p><b>The number of the interrupt that is accepted.</b></p>
+<p>Several interrupts can wait in <a href="register-int.html">INT</a> at the same time, but the CPU can serve only one.
+It chooses the lowest number and remembers it here.</p>
+<table>
+<tr><td>Size</td><td>8 bits, enough for the numbers of 256 interrupts</td></tr>
+<tr><td>Values</td><td>0 to 255</td></tr>
+</table>
+<p>The number is also an address: cell 5 of the <a href="memory.html">memory</a> holds the address of the procedure for interrupt 5.</p>
+</body></html>

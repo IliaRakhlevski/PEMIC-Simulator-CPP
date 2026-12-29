@@ -1,0 +1,14 @@
+<html><body>
+<h2>SHL</h2>
+<p><b>Moves all the bits of register A one place to the left. This multiplies A by 2.</b></p>
+<p>PEMIC has no command to multiply. SHL and <a href="command-add.html">ADD</a> together can do it.</p>
+<table>
+<tr><td>SHL</td><td>A = A * 2</td></tr>
+<tr><td>Flags</td><td><a href="register-sw.html">S, C, Z and O</a> are changed</td></tr>
+</table>
+<p><img src="pictures/shift.png" width="330"></p>
+<p>A 0 comes in on the right. The bit that goes out on the left is not lost: it goes to the flag C.
+If the result does not fit into 24 bits, the flag O becomes 1.</p>
+<p>SHL needs no number from the memory, so it has no address.</p>
+<p>Try it in the example <a href="example-3.html">Double a number in a loop</a>.</p>
+</body></html>

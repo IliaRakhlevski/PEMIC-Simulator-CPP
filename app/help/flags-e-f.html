@@ -1,0 +1,14 @@
+<html><body>
+<h2>Flags E and F</h2>
+<p><b>What the CPU is doing now.</b></p>
+<p>On every tick the CPU must know which <a href="cpu.html">cycle</a> it is in. Two bits are enough to remember this:</p>
+<table>
+<tr><td><b>E</b></td><td><b>F</b></td><td></td></tr>
+<tr><td>0</td><td>1</td><td>FETCH: a command is taken from the memory</td></tr>
+<tr><td>1</td><td>0</td><td>EXECUTE: the command is performed</td></tr>
+<tr><td>0</td><td>0</td><td>INTERRUPT: the CPU goes to an <a href="register-int.html">interrupt</a> procedure</td></tr>
+</table>
+<p><b>Size:</b> 1 bit each.</p>
+<p>E is short for Execute, F for Fetch. They change in the last tick of a cycle, t3.
+A program cannot read or change them.</p>
+</body></html>

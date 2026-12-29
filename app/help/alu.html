@@ -1,0 +1,21 @@
+<html><body>
+<h2>ALU</h2>
+<p><b>The calculator of the computer.</b></p>
+<p>The rest of the CPU only moves values from place to place. A new number can be made only here.</p>
+<p>ALU is short for Arithmetic Logic Unit. It has three registers:</p>
+<table>
+<tr><td>A</td><td>the first number, a copy of <a href="register-a.html">register A</a></td></tr>
+<tr><td>MBR</td><td>the second number, a copy of <a href="register-mbr.html">register MBR</a></td></tr>
+<tr><td>Result</td><td>what the ALU has calculated</td></tr>
+</table>
+<p><img src="pictures/alu.png" width="330"></p>
+<p><b>Size:</b> 24 bits each, like <a href="register-a.html">register A</a>.
+They are always shown as bits, because the ALU works with bits.</p>
+<table>
+<tr><td><a href="command-add.html">ADD</a>, <a href="command-sub.html">SUB</a></td><td>add and subtract</td></tr>
+<tr><td><a href="command-cmp.html">CMP</a></td><td>compares two numbers</td></tr>
+<tr><td><a href="command-shl.html">SHL</a></td><td>moves the bits to the left</td></tr>
+<tr><td><a href="command-and.html">AND</a>, <a href="command-or.html">OR</a></td><td>work with every bit separately</td></tr>
+</table>
+<p>The result goes to register A. CMP is different: it changes only the <a href="register-sw.html">flags</a>.</p>
+</body></html>

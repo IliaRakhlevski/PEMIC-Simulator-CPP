@@ -93,13 +93,17 @@
     <ClCompile Include="..\Computer Logic Elements\ControlUnit.cpp" />
     <ClCompile Include="..\Computer Logic Elements\Word.cpp" />
     <ClCompile Include="..\Simulator\History.cpp" />
+    <ClCompile Include="..\Simulator\Origin.cpp" />
+    <ClCompile Include="..\Simulator\Origins.cpp" />
     <ClCompile Include="..\Simulator\Simulator.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="test_queue.cpp" />
     <ClCompile Include="test_reference.cpp" />
     <ClCompile Include="test_commands.cpp" />
     <ClCompile Include="test_errors.cpp" />
+    <ClCompile Include="test_help.cpp" />
     <ClCompile Include="test_history.cpp" />
+    <ClCompile Include="test_origin.cpp" />
     <ClCompile Include="test_running.cpp" />
     <ClCompile Include="test_simulator.cpp" />
     <ClCompile Include="test_ticks.cpp" />
@@ -133,6 +137,8 @@
     <ClInclude Include="..\Simulator\Commands.h" />
     <ClInclude Include="..\Simulator\Events.h" />
     <ClInclude Include="..\Simulator\History.h" />
+    <ClInclude Include="..\Simulator\Origin.h" />
+    <ClInclude Include="..\Simulator\Origins.h" />
     <ClInclude Include="..\Simulator\Simulator.h" />
     <ClInclude Include="..\Threads\ThreadSafeQueue.h" />
   </ItemGroup>

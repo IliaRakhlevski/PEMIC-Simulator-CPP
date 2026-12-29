@@ -2,6 +2,7 @@
 #include "../Assembler Program/CompiledProgram.h"
 #include "HandInput.h"
 #include <chrono>
+#include <string>
 #include <utility>
 
 
@@ -28,6 +29,7 @@ public:
   virtual void changeByHand(HandInput input) = 0;   // the memory is not changed while the program runs
   virtual void setDelay(std::chrono::milliseconds delay) = 0;
   virtual void sendState() = 0;
+  virtual void sendOrigin(const std::string &element) = 0;
 };
 
 
@@ -112,4 +114,15 @@ class SendStateCommand : public Command
 {
 public:
   void execute(ICommandTarget &target) override { target.sendState(); }
+};
+
+
+// Asks why an element holds what it holds. Works at any time, also during a run.
+class SendOriginCommand : public Command
+{
+  std::string element;
+
+public:
+  explicit SendOriginCommand(std::string elementName) : element(std::move(elementName)) {}
+  void execute(ICommandTarget &target) override { target.sendOrigin(element); }
 };

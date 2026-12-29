@@ -1,0 +1,12 @@
+<html><body>
+<h2>STX</h2>
+<p><b>Puts <a href="register-x.html">register X</a> into the memory.</b></p>
+<p>The ALU cannot work with X. To change it by a calculation, put it into the memory with STX,
+take it to <a href="register-a.html">A</a>, calculate, and load it back with <a href="command-ldx.html">LDX</a>.</p>
+<table>
+<tr><td>STX 99</td><td>cell 99 = X</td></tr>
+<tr><td>STX 1 99</td><td>cell (99 + X) = X</td></tr>
+<tr><td>Flags</td><td>not changed</td></tr>
+</table>
+<p>An <a href="register-int.html">interrupt</a> procedure that needs X also begins with it, to save the X of the program.</p>
+</body></html>

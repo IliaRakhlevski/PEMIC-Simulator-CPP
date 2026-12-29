@@ -1,0 +1,30 @@
+<html><body>
+<h2>Subtract with register X</h2>
+<p>The program subtracts 200 from 300 and puts the result, 100, into cell 112.
+The numbers are neighbours, so one address in <a href="register-x.html">X</a> is enough for all three cells.</p>
+<p><a href="example:open"><b>Open in the editor</b></a></p>
+<pre>; Subtracts two numbers, uses X
+; start address
+100
+; number of lines
+7
+
+; where the numbers begin
+99  110
+
+; X = 110
+100 LDX 99
+; take the number from cell 110 + 0
+101 LDA 1 0
+; subtract the number from cell 110 + 1
+102 SUB 1 1
+; put the result into cell 110 + 2
+103 STA 1 2
+
+; the numbers
+110 300
+111 200</pre>
+<h3>What to look at</h3>
+<p>Watch <a href="register-mar.html">MAR</a>: in the commands there are only 0, 1 and 2, but MAR gets 110, 111 and 112.
+Right-click it, and it will explain why.</p>
+</body></html>

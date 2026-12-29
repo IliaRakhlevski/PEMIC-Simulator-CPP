@@ -2,10 +2,12 @@
 
 #include "MemoryModel.h"
 
+#include <QContextMenuEvent>
 #include <QHeaderView>
 #include <QHelpEvent>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QRegularExpressionValidator>
 #include <QPainter>
@@ -48,6 +50,7 @@ namespace
   const QColor OPERATION_TEXT("darkred");
 
   const QString INTERRUPT_REGISTER = "Register INT";
+  const QString HELP_HINT = "Right-click for help";
 
   // The fields of a command: 8 bits of the opcode, 1 of the addressing mode, 15 of the address
   const int COMMAND_BITS = 8;
@@ -80,10 +83,10 @@ namespace
 
 ComputerView::ComputerView(QWidget *parent) : QWidget(parent)
 {
-  setMinimumSize(620, 360);
+  setMinimumSize(600, 360);   // with the editor and Help the window still fits in 1280
 
-  m_memory = new MemoryModel(MEMORY_SIZE, QString(), "Double-click to change the cell", this);
-  m_interrupts = new MemoryModel(INTERRUPT_COUNT, "0", "Click to set or to cancel the interrupt", this);
+  m_memory = new MemoryModel(MEMORY_SIZE, QString(), "Double-click to change the cell\n" + HELP_HINT, this);
+  m_interrupts = new MemoryModel(INTERRUPT_COUNT, "0", "Click to set or to cancel the interrupt\n" + HELP_HINT, this);
   m_memoryTable = createTable(m_memory);
   m_interruptTable = createTable(m_interrupts);
 
@@ -193,6 +196,71 @@ void ComputerView::mouseDoubleClickEvent(QMouseEvent *event)
   m_portEditor->selectAll();
   m_portEditor->show();
   m_portEditor->setFocus();
+}
+
+
+// Several topics are possible: in a cell of the memory there is also a command
+QVector<HelpTopic> ComputerView::getHelpTopics(const QPoint &position) const
+{
+  QVector<HelpTopic> topics;
+  const auto addCommand = [&topics](const QString &text)
+  {
+    if (!text.isEmpty() && text.front().isLetter())   // not a number
+      topics += getCommandTopic(text.section(' ', 0, 0));
+  };
+
+  if (toWidget(MEMORY).contains(position))
+  {
+    const QModelIndex cell = m_memoryTable->indexAt(m_memoryTable->viewport()->mapFrom(this, position));
+    addCommand(cell.siblingAtColumn(1).data(Qt::EditRole).toString());
+    if (cell.isValid())
+      topics += getCellTopic(cell.row());
+    else
+      topics += { QString(), "the memory", "memory" };
+    return topics;
+  }
+
+  if (toWidget(INTERRUPTS).contains(position))
+    return { getElementTopic(INTERRUPT_REGISTER) };
+
+  for (const Cell &cell : m_cells)
+  {
+    if (!toWidget(cell.place).contains(position))
+      continue;
+    if (cell.part == Part::COMMAND)
+      addCommand(cell.value);
+    topics += getElementTopic(cell.element);
+    return topics;
+  }
+
+  if (toWidget(ALU).contains(position))
+    topics += { QString(), "the ALU", "alu" };
+  else if (toWidget(CPU).contains(position))
+    topics += { QString(), "the CPU", "cpu" };
+  else if (toWidget(PORTS).contains(position))
+    topics += { QString(), "the I/O device", "ports" };
+  return topics;
+}
+
+
+void ComputerView::contextMenuEvent(QContextMenuEvent *event)
+{
+  const QVector<HelpTopic> topics = getHelpTopics(event->pos());
+  if (topics.isEmpty())
+    return;
+
+  auto *menu = new QMenu(this);
+  menu->setAttribute(Qt::WA_DeleteOnClose);
+  for (const HelpTopic &topic : topics)
+  {
+    // Without a page there is still the value of the element and its reason
+    const bool isUseful = topic.isWritten() || !topic.element.isEmpty();
+    const QString question = QString("What is %1?").arg(topic.title);
+    QAction *action = menu->addAction(isUseful ? question : question + "  (not written yet)");
+    action->setEnabled(isUseful);
+    connect(action, &QAction::triggered, this, [this, topic] { emit helpRequested(topic); });
+  }
+  menu->popup(event->globalPos());
 }
 
 
@@ -496,19 +564,21 @@ bool ComputerView::event(QEvent *event)
 }
 
 
-// How to change a port, and why some fields of IR are empty
+// How to change a port, why some fields of IR are empty, and where the help is
 QString ComputerView::getToolTip(const QPointF &position) const
 {
   if (findPort(position) >= 0)
-    return "Double-click to change the port";
+    return "Double-click to change the port\n" + HELP_HINT;
 
   for (const Cell &cell : m_cells)
   {
-    if (cell.value != NO_FIELD || !toWidget(cell.place).contains(position))
+    if (!toWidget(cell.place).contains(position))
       continue;
+    if (cell.value != NO_FIELD)
+      return HELP_HINT;
     if (cell.part == Part::MODE)
-      return m_showBits ? "This command does not use this bit" : "This command has no addressing mode";
-    return m_showBits ? "This command does not use these bits" : "This command has no address";
+      return (m_showBits ? "This command does not use this bit\n" : "This command has no addressing mode\n") + HELP_HINT;
+    return (m_showBits ? "This command does not use these bits\n" : "This command has no address\n") + HELP_HINT;
   }
   return QString();
 }

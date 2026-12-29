@@ -1,0 +1,41 @@
+<html><body>
+<h2>Fill an array</h2>
+<p>The program writes the numbers 1, 2, 3 ... 10 into cells 111 to 120.
+One command <a href="command-sta.html">STA</a> fills all ten cells, because <a href="register-x.html">X</a> is different every time.</p>
+<p><a href="example:open"><b>Open in the editor</b></a></p>
+<pre>; Writes 1, 2, 3 ... 10 into an array
+; start address
+100
+; number of lines
+15
+
+; how much to add
+94  1
+; the last number that was written
+95  0
+; the next free cell of the array
+96  111
+; how many numbers to write
+97  10
+
+; X = the next free cell
+100 LDX 96
+; the next number
+101 LDA 95
+102 ADD 94
+; greater than 10: the end
+103 CMP 97
+104 JG 120
+; put it into the array, remember it
+105 STA 1 0
+106 STA 95
+; the next free cell
+107 LDA 96
+108 ADD 94
+109 STA 96
+; once more
+110 JMP 100</pre>
+<h3>What to look at</h3>
+<p>Turn on Fast Run, and the array is filled at once. Then go back command by command: the cells become empty again.</p>
+<p>At the end the program jumps to cell 120. There is a number, not a command, so it stops.</p>
+</body></html>

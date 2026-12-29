@@ -42,29 +42,32 @@ namespace
 
   // These put the input into the computer and return the elements that have changed
 
-  std::vector<ElementValue> write(Computer &computer, const std::vector<AssemblerLine> &cells)
+  using Elements = std::vector<const ComputerLogicElement*>;
+
+
+  Elements write(Computer &computer, const std::vector<AssemblerLine> &cells)
   {
-    std::vector<ElementValue> values;
+    Elements elements;
     for (const AssemblerLine &cell : cells)
     {
       computer.m_Memory.setCellValue(cell.location, cell.content);
-      values.push_back(copyElement(computer.m_Memory.getCell(cell.location)));
+      elements.push_back(&computer.m_Memory.getCell(cell.location));
     }
-    return values;
+    return elements;
   }
 
 
-  std::vector<ElementValue> write(Computer &computer, const PortInput &input)
+  Elements write(Computer &computer, const PortInput &input)
   {
     computer.getPort(input.port).setValue(Word::fromNumber(input.value));
-    return { copyElement(computer.getPort(input.port)) };
+    return { &computer.getPort(input.port) };
   }
 
 
-  std::vector<ElementValue> write(Computer &computer, const InterruptInput &input)
+  Elements write(Computer &computer, const InterruptInput &input)
   {
     computer.m_RegINT.setValue(input.number, input.isWaiting);
-    return { copyElement(computer.m_RegINT) };
+    return { &computer.m_RegINT };
   }
 }
 
@@ -108,6 +111,7 @@ void Simulator::work()
       goalAfterReplay = Goal::NONE;
       changesToReplay.clear();
       history.clear();
+      origins.clear();
       program.reset();
       stopAt(RunStatus::EMPTY);
     }
@@ -225,7 +229,7 @@ void Simulator::remember(bool isPreparation)
   if (!isPreparation && cpu.getCounter() == 0 && cpu.getCycle() == Cycle::FETCH)
     commandAddress = computer.m_RegPC.getNumber();
 
-  history.add({ program->createMemento(), isPreparation, isPreparation || isCommandOver(), commandAddress });
+  history.add({ program->createMemento(), isPreparation, isPreparation || isCommandOver(), commandAddress, cpu.getCycle() });
 }
 
 
@@ -250,6 +254,7 @@ void Simulator::goBack()
   while (history.getSize() > moment.step)
   {
     program->restore(history.getLast().before);
+    origins.undo(history.getLast().originChanges);
     history.removeLast();
   }
   isSilent = false;
@@ -290,8 +295,17 @@ void Simulator::finishReplay()
 void Simulator::writeByHand(HandInput input, bool isAfterStep)
 {
   isSilent = true;
-  std::vector<ElementValue> values = std::visit([this](const auto &concrete) { return write(computer, concrete); }, input);
+  const Elements elements = std::visit([this](const auto &concrete) { return write(computer, concrete); }, input);
   isSilent = false;
+
+  std::vector<ElementValue> values;
+  for (const ComputerLogicElement *element : elements)
+  {
+    values.push_back(copyElement(*element));
+    Origins::Change change = origins.set(*element, { OriginKind::HAND });
+    if (!history.isEmpty())
+      history.getLast().originChanges.push_back(std::move(change));
+  }
 
   std::string text = std::visit([](const auto &concrete) { return describe(concrete); }, input);
   channel.events.push(ChangedByHand{ std::move(text), std::move(values), input });
@@ -348,6 +362,7 @@ void Simulator::loadNewProgram()
   goalAfterReplay = Goal::NONE;
   changesToReplay.clear();
   history.clear();
+  origins.clear();
   isSilent = true;
   program.reset();   // before the new one: it removes its observers from the computer
   program = std::make_unique<ProgramRunning>(computer, std::move(*newProgram));
@@ -472,6 +487,21 @@ void Simulator::sendState()
 }
 
 
+void Simulator::sendOrigin(const std::string &name)
+{
+  const ComputerLogicElement *element = computer.findElement(name);
+  if (element == nullptr)
+    return;
+
+  OriginEvent answer{ copyElement(*element), {} };
+  if (const Origin *origin = origins.find(*element))
+    answer.origin = *origin;
+  else if (element->getElementType() == ElementType::MEM_CELL && !answer.element.value.empty())
+    answer.origin.kind = OriginKind::PROGRAM;   // only a program could fill it before the run
+  channel.events.push(std::move(answer));
+}
+
+
 // --- the reports of the computer ---
 
 void Simulator::onStep(const std::string &text)
@@ -490,7 +520,22 @@ void Simulator::onTransfer(const std::vector<const ComputerLogicElement*> &from,
 
   sources.clear();
   for (const ComputerLogicElement *element : from)
-    sources.push_back(element->getElementName());
+    sources.push_back({ element->getElementName(), element->getValueText() });
+}
+
+
+void Simulator::rememberOrigin(const ComputerLogicElement &element)
+{
+  HistoryStep &step = history.getLast();
+  Origin origin;
+  origin.kind = step.isPreparation ? OriginKind::START : OriginKind::COMPUTER;
+  origin.from = std::exchange(sources, {});
+  origin.cycle = step.cycle;
+  if (!step.isPreparation && step.cycle == Cycle::EXECUTE)
+    origin.command = computer.m_RegIR.getValue();
+  origin.commandAddress = step.commandAddress;
+  origin.tick = program->getControlUnit().getTickCount() + 1;
+  step.originChanges.push_back(origins.set(element, std::move(origin)));
 }
 
 
@@ -500,7 +545,11 @@ void Simulator::onElementChanged(const ComputerLogicElement &element)
     return;
 
   sendWaitingEvents();
-  channel.events.push(MovementEvent{ std::exchange(sources, {}), copyElement(element) });
+  MovementEvent movement{ {}, copyElement(element) };
+  for (const SourceValue &source : sources)
+    movement.from.push_back(source.name);
+  channel.events.push(std::move(movement));
+  rememberOrigin(element);
   history.getLast().movements++;
   clock.movementDone();
   replayChanges(false);

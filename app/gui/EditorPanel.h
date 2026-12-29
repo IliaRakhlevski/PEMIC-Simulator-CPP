@@ -21,6 +21,7 @@ public:
 
   QString getProgram() const;
   void setProgram(const QString &text);
+  bool openExample(const QString &text);   // false: the user keeps the old program
 
   // The answer of the compiler; no errors means that the program is loaded
   void showResult(const std::vector<CompileError> &errors);
@@ -38,6 +39,7 @@ signals:
 private:
   void open();
   bool save();   // false if nothing was saved
+  void replaceProgram(const QString &text, const QString &path);
   void setFile(const QString &path);
   void showFileName();
   void markLines(const std::vector<CompileError> &errors);

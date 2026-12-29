@@ -1,0 +1,14 @@
+<html><body>
+<h2>JG</h2>
+<p><b>Jumps if A was greater.</b></p>
+<p>It is used after <a href="command-cmp.html">CMP</a>. JG is short for Jump if Greater.</p>
+<table>
+<tr><td>JG 100</td><td>goes to cell 100 if <a href="register-a.html">A</a> was greater than the number in the memory</td></tr>
+<tr><td><a href="register-sw.html">Condition</a></td><td>Z = 0 and O = S</td></tr>
+<tr><td>Flags</td><td>not changed</td></tr>
+</table>
+<p>If A was less or equal, the next command is performed.</p>
+<p><b>Why O = S?</b> A minus a smaller number gives a positive result, S = 0. But if the result is too big for 24 bits,
+its sign is wrong, and O is 1. Then S is 1 too.</p>
+<p>Try it in the example <a href="example-6.html">Fill an array</a>.</p>
+</body></html>

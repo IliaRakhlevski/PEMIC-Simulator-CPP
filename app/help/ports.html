@@ -1,0 +1,20 @@
+<html><body>
+<h2>I/O ports</h2>
+<p><b>The doors to the outside world.</b></p>
+<p>A computer without them could calculate, but nobody could give it a number or see an answer.
+A keyboard or a lamp would be connected to a port.</p>
+<table>
+<tr><td>Ports</td><td>4, from 0 to 3</td></tr>
+<tr><td>Size of a port</td><td>8 bits</td></tr>
+<tr><td>Values</td><td>0 to 255</td></tr>
+<tr><td>Read by</td><td><a href="command-in.html">IN</a></td></tr>
+<tr><td>Changed by</td><td><a href="command-out.html">OUT</a>, and by you</td></tr>
+</table>
+<h3>To change a port</h3>
+<p>Double-click it, write a number and press Enter. This works also while the program is running:
+the outside world does not ask the program first.</p>
+<p>The program does not notice a new value by itself. It must read the port, or an
+<a href="register-int.html">interrupt</a> must call it.</p>
+<h3>Try it</h3>
+<p>Open the example <a href="example-7.html">Ports and interrupts</a>.</p>
+</body></html>
