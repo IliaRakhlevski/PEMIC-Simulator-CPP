@@ -7,7 +7,7 @@ von Neumann computer. It compiles a program written in PEMIC assembly language, 
 simulated memory and executes it tick by tick, as the clock of a real machine would. In the window you see every
 value move between the registers, the buses, the memory and the ALU, forward **and back**.
 
-**[Download for Windows](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/releases/latest)** · [How to start](#download-and-start)
+**[Download for Windows](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/releases/latest)** · [Get started](#get-started)
 
 ![The window: the assembly editor, the buttons, the computer with a value moving from the ALU to register A, the log, and Help that explains why register A holds 3000](docs/images/window.png)
 
@@ -38,19 +38,41 @@ language are described in the textbook by Dr. Arie Pikaz, *Computer Organization
 
 ---
 
-## Download and start
+## Get started
+
+### Install
 
 1. Open the [latest release](https://github.com/IliaRakhlevski/PEMIC-Simulator-CPP/releases/latest) and download the zip whose name
    begins with `PEMIC-Interactive`. ("Source code" there is the code, without the program.)
-2. Unzip it and run `PEMIC Interactive Computer Simulator.exe`. Nothing has to be installed.
-3. Press F1, choose the example "Add two numbers" at the end of the contents and press "Open in the editor".
-4. Press Forward next to Tick and watch the numbers travel over the buses.
+2. Unzip it and run `PEMIC Interactive Computer Simulator.exe`. Nothing else has to be installed.
 
 It needs 64-bit Windows 10 or 11 and was checked on Windows 11. The program has no digital signature, so Windows may
 show "Windows protected your PC": press **More info**, then **Run anyway**.
 
 There is no ready program for Linux and macOS. The core and the tests are built on Linux at every push, the window was
-never built there.
+never built there. To build the program yourself, see [Building](#building).
+
+### Run the first program
+
+1. Press F1. At the end of the contents choose "Add two numbers" and press "Open in the editor". The program is already in
+   the memory.
+2. Press Forward next to Tick a few times and watch the numbers travel over the buses. Back undoes a tick.
+3. Right-click register A and choose "What is A?": Help says what it is and why it holds this value.
+4. Press Run. The program goes to its end, and cell 100 holds the result, 3000.
+
+### Change it
+
+    101            address of the first instruction
+    5              number of lines that follow
+    98  2000       a number in cell 98
+    99  1000       a number in cell 99
+    101 LDA 98     take the number from cell 98 to register A
+    102 ADD 99     add the number from cell 99
+    103 STA 100    put the result into cell 100
+
+Write 7 instead of 2000, press Compile and then Run: now cell 100 holds 1007. If there is a mistake in the program,
+Compile marks the line and says what is wrong. All 20 instructions are in Help, and the format is in
+[Program format](#program-format).
 
 ---
 
