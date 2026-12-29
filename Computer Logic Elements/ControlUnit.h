@@ -33,10 +33,19 @@ enum class Cycle
 // The other functions are the micro-operations the ticks are made of.
 class ControlUnit
 {
+public:
+
+  struct State
+  {
+    int counter = 0;               // CTR, two bits: the number of the next tick, 0 - 3
+    std::uint64_t tickCount = 0;   // all ticks since the start, only to be shown
+    bool halted = false;           // HLT has stopped CTR
+  };
+
+private:
+
   Computer &computer;
-  int counter = 0;               // CTR, two bits: the number of the next tick, 0 - 3
-  std::uint64_t tickCount = 0;   // all ticks since the start, only to be shown
-  bool halted = false;           // HLT has stopped CTR
+  State state;
 
   void fetch(int time);
   void execute(int time);
@@ -54,11 +63,14 @@ public:
   void tick();    // does nothing after HLT
 
   Cycle getCycle() const;
-  int getCounter() const { return counter; }
-  std::uint64_t getTickCount() const { return tickCount; }
+  int getCounter() const { return state.counter; }
+  std::uint64_t getTickCount() const { return state.tickCount; }
 
-  void halt() { halted = true; }
-  bool isHalted() const { return halted; }
+  void halt() { state.halted = true; }
+  bool isHalted() const { return state.halted; }
+
+  const State& getState() const { return state; }
+  void setState(const State &newState) { state = newState; }
 
   // the command in IR
   const Word& getCurrentCommand() const;

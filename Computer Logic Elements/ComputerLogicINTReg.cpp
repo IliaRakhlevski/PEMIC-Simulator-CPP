@@ -35,6 +35,16 @@ void ComputerLogicINTReg::clearValue()
 }
 
 
+void ComputerLogicINTReg::setAllBits(const std::vector<bool> &newBits)
+{
+  if (bits == newBits)
+    return;
+
+  bits = newBits;
+  notifyChanged();
+}
+
+
 int ComputerLogicINTReg::getMinOneBit() const
 {
   const auto found = std::find(bits.begin(), bits.end(), true);

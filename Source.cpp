@@ -27,8 +27,8 @@ int main()
   CompiledProgram cp = Compiler::getCompiledProgram(str);
   if (!cp.errors.empty())
   {
-    for (const std::string &error : cp.errors)
-      std::cerr << error << std::endl;
+    for (const CompileError &error : cp.errors)
+      std::cerr << error.text << std::endl;
     return 1;
   }
 

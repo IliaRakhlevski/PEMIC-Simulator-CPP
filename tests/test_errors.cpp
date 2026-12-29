@@ -12,6 +12,7 @@
 #include "../Assembler Program/ProgramRunning.h"
 
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -69,7 +70,7 @@ namespace {
     {
         const CompiledProgram compiled = Compiler::getCompiledProgram("100\n1\n" + line);
         CHECK(compiled.errors.size() <= 1);
-        return compiled.errors.empty() ? "" : compiled.errors[0];
+        return compiled.errors.empty() ? "" : compiled.errors[0].text;
     }
 
     /** @brief Every wrong line is rejected with an explanation. */
@@ -101,6 +102,29 @@ namespace {
 
         CHECK(error_of("100 LDA 1 99").empty());
         CHECK(error_of("100 SHL").empty());
+    }
+
+    /** @brief Every error knows its line in the text, empty lines and comments are counted. */
+    void test_error_lines()
+    {
+        const auto lines_of = [](const std::string& program)
+        {
+            std::vector<int> lines;
+            for (const CompileError& error : Compiler::getCompiledProgram(program).errors)
+                lines.push_back(error.line);
+            return lines;
+        };
+        using Lines = std::vector<int>;
+
+        CHECK((lines_of("; start\n100\n\n; count\n3\n\n99 1\n100 LDA 0 v99\n; end\n101 LDQ 5") == Lines{ 8, 10 }));
+        CHECK((lines_of("; start\r\n100\r\n\r\n1\r\n100 LDQ 5\r\n") == Lines{ 5 }));   // a file of Windows
+        CHECK((lines_of("100\r1\r100 LDQ 5") == Lines{ 3 }));
+        CHECK((lines_of("\nstart\n1\n100 HLT") == Lines{ 2 }));
+        CHECK((lines_of("\n100\n\ncount\n100 HLT") == Lines{ 4 }));
+        CHECK((lines_of("100\n\n7\n100 HLT") == Lines{ 3 }));                            // the number of lines is wrong
+        CHECK((lines_of("100\n1") == Lines{ 0 }));                                        // no line is to blame
+        CHECK((lines_of("") == Lines{ 0 }));
+        CHECK(lines_of("100\n1\n100 HLT\n").empty());
     }
 
     /** @brief How many operands each of the 20 commands accepts, as in the C# version. */
@@ -154,11 +178,11 @@ namespace {
         const auto rejected = [](const char* program, const std::string& reason)
         {
             const CompiledProgram compiled = Compiler::getCompiledProgram(program);
-            const bool ok = compiled.errors.size() == 1 && compiled.errors[0] == "Error: " + reason;
+            const bool ok = compiled.errors.size() == 1 && compiled.errors[0].text == "Error: " + reason;
             CHECK(ok);
             if (!ok)
                 std::cout << "  " << program << " -> "
-                          << (compiled.errors.empty() ? "no errors" : compiled.errors[0]) << '\n';
+                          << (compiled.errors.empty() ? "no errors" : compiled.errors[0].text) << '\n';
         };
 
         const std::string start = "First line of program must be start address";
@@ -297,6 +321,7 @@ void test_errors()
     test_ldx_keeps_15_bits();
     test_jump_messages();
     test_compiler_errors();
+    test_error_lines();
     test_operand_formats();
     test_jump_reasons();
     test_number_range();

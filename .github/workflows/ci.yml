@@ -26,6 +26,10 @@ jobs:
             os: ubuntu-latest
             cxx: g++
             options: -DPEMIC_SANITIZE=ON
+          - name: Linux GCC + thread sanitizer
+            os: ubuntu-latest
+            cxx: g++
+            options: -DPEMIC_THREAD_SANITIZE=ON
           - name: Windows MSVC
             os: windows-latest
             cxx: ""
@@ -33,6 +37,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+
+      # ThreadSanitizer cannot work with the more random addresses of new kernels
+      - name: Prepare for the thread sanitizer
+        if: contains(matrix.options, 'THREAD')
+        run: sudo sysctl vm.mmap_rnd_bits=28
 
       - name: Configure
         shell: bash

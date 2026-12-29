@@ -12,9 +12,7 @@ ControlUnit::ControlUnit(Computer &usedComputer) : computer(usedComputer)
 
 void ControlUnit::reset()
 {
-  counter = 0;
-  tickCount = 0;
-  halted = false;
+  state = State();
   setE(0);
   setF(1);
 }
@@ -30,19 +28,19 @@ Cycle ControlUnit::getCycle() const
 
 void ControlUnit::tick()
 {
-  if (halted)
+  if (state.halted)
     return;
 
   switch (getCycle())
   {
-    case Cycle::FETCH:     fetch(counter);     break;
-    case Cycle::EXECUTE:   execute(counter);   break;
-    case Cycle::INTERRUPT: interrupt(counter); break;
+    case Cycle::FETCH:     fetch(state.counter);     break;
+    case Cycle::EXECUTE:   execute(state.counter);   break;
+    case Cycle::INTERRUPT: interrupt(state.counter); break;
   }
 
-  tickCount++;
-  if (!halted)
-    counter = (counter + 1) % 4;   // two bits: 0 comes after 3
+  state.tickCount++;
+  if (!state.halted)
+    state.counter = (state.counter + 1) % 4;   // two bits: 0 comes after 3
 }
 
 

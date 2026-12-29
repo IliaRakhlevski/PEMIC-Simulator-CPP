@@ -28,6 +28,20 @@ class ProgramRunning
 
 public:
 
+  // All that is needed to return to a moment of the run. Only ProgramRunning
+  // can look inside; whoever keeps a memento can only give it back.
+  class Memento
+  {
+    friend class ProgramRunning;
+
+    ComputerState computer;
+    ControlUnit::State cpu;
+    const RunState *state = nullptr;
+    std::vector<CellChange> cellChanges;   // made after this moment, before the next memento
+
+    Memento() = default;
+  };
+
   // The computer must live at least as long as this object
   ProgramRunning(Computer &usedComputer, CompiledProgram compiledProgram);
   ~ProgramRunning();
@@ -51,6 +65,12 @@ public:
   bool isRunning() const { return state == &RunState::running(); }
   bool isPaused() const { return state == &RunState::paused(); }
   bool isStopped() const { return state == &RunState::stopped(); }
+
+  // The mementos are a chain: complete the last one before the next is created or
+  // before going back, and restore them one after another, beginning with the last.
+  Memento createMemento();
+  void completeMemento(Memento &memento);
+  void restore(const Memento &memento);
 
   const ControlUnit& getControlUnit() const { return cpu; }   // the cycle and the tick
 };

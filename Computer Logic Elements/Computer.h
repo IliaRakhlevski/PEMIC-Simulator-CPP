@@ -4,6 +4,9 @@
 #include "ComputerLogicINTReg.h"
 #include "ComputerLogicMemory.h"
 #include "Word.h"
+#include <array>
+#include <cstddef>
+#include <vector>
 
 
 inline constexpr int MEMORY_SIZE = Word::MAX_ADDRESS + 1;
@@ -19,9 +22,24 @@ inline constexpr int SW_REG_SIZE = 5;
 inline constexpr int ICODE_REG_SIZE = 8;
 
 
+// The values of everything except the memory
+struct ComputerState
+{
+  static constexpr std::size_t BUFFER_COUNT = 29;
+
+  std::array<Word, BUFFER_COUNT> buffers;
+  std::vector<bool> interrupts;
+};
+
+
 class Computer
 {
   Notifier m_Notifier;   // the observers of the whole machine
+
+  // The list of all registers, flags, buses and ports is written only once.
+  // A pointer to a member says which one, without saying of which computer.
+  using BufferPointer = ComputerLogicBuffer Computer::*;
+  static const std::array<BufferPointer, ComputerState::BUFFER_COUNT> buffers;
 
 public:
 
@@ -75,6 +93,12 @@ public:
   ComputerLogicBuffer m_ALURegRes{ m_Notifier, ElementType::REGISTER, DATA_REG_SIZE, "ALU Register Result" };
 
   ComputerLogicBuffer& getPort(int number);   // a wrong number causes std::out_of_range
+
+  // everything except the memory
+  std::vector<const ComputerLogicElement*> getElements() const;
+
+  ComputerState getState() const;
+  void setState(const ComputerState &state);
 
   void resetAll();
 

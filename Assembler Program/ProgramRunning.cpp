@@ -106,6 +106,34 @@ void ProgramRunning::performStep()
 }
 
 
+ProgramRunning::Memento ProgramRunning::createMemento()
+{
+  Memento memento;
+  memento.computer = computer.getState();
+  memento.cpu = cpu.getState();
+  memento.state = state;
+  computer.m_Memory.startRecording();
+  return memento;
+}
+
+
+void ProgramRunning::completeMemento(Memento &memento)
+{
+  // Added, not replaced: after going back this memento is the last one again and is completed again
+  const std::vector<CellChange> changes = computer.m_Memory.takeChanges();
+  memento.cellChanges.insert(memento.cellChanges.end(), changes.begin(), changes.end());
+}
+
+
+void ProgramRunning::restore(const Memento &memento)
+{
+  computer.m_Memory.undo(memento.cellChanges);
+  computer.setState(memento.computer);
+  cpu.setState(memento.cpu);
+  state = memento.state;
+}
+
+
 void ProgramRunning::run()
 {
   start();

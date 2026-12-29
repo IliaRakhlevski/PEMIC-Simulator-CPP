@@ -19,6 +19,9 @@ public:
   bool getValue(int index) const;
   void clearValue();
 
+  const std::vector<bool>& getAllBits() const { return bits; }
+  void setAllBits(const std::vector<bool> &newBits);   // of the same size
+
   bool isAllElementsFalse() const { return getMinOneBit() == -1; }
   int getMinOneBit() const;                // the lowest waiting interrupt, -1 if there is none
   std::string getValueText() const override;   // 256 characters, 0 or 1, interrupt 0 first

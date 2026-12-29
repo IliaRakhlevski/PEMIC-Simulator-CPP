@@ -92,16 +92,22 @@
     <ClCompile Include="..\Computer Logic Elements\ComputerLogicMemory.cpp" />
     <ClCompile Include="..\Computer Logic Elements\ControlUnit.cpp" />
     <ClCompile Include="..\Computer Logic Elements\Word.cpp" />
+    <ClCompile Include="..\Simulator\History.cpp" />
+    <ClCompile Include="..\Simulator\Simulator.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="test_queue.cpp" />
     <ClCompile Include="test_reference.cpp" />
     <ClCompile Include="test_commands.cpp" />
     <ClCompile Include="test_errors.cpp" />
+    <ClCompile Include="test_history.cpp" />
     <ClCompile Include="test_running.cpp" />
+    <ClCompile Include="test_simulator.cpp" />
     <ClCompile Include="test_ticks.cpp" />
     <ClCompile Include="test_word.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="check.hpp" />
+    <ClInclude Include="remote.hpp" />
     <ClInclude Include="run.hpp" />
     <ClInclude Include="tests.hpp" />
     <ClInclude Include="..\ALU Operations\Data.h" />
@@ -122,6 +128,13 @@
     <ClInclude Include="..\Computer Logic Elements\Word.h" />
     <ClInclude Include="..\Observer\ISimulatorObserver.h" />
     <ClInclude Include="..\Observer\Notifier.h" />
+    <ClInclude Include="..\Simulator\Channel.h" />
+    <ClInclude Include="..\Simulator\Clock.h" />
+    <ClInclude Include="..\Simulator\Commands.h" />
+    <ClInclude Include="..\Simulator\Events.h" />
+    <ClInclude Include="..\Simulator\History.h" />
+    <ClInclude Include="..\Simulator\Simulator.h" />
+    <ClInclude Include="..\Threads\ThreadSafeQueue.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,6 +1,7 @@
 #include "Compiler.h"
 #include "InstructionTable.h"
 #include "StringUtils.h"
+#include <algorithm>
 #include <utility>
 
 
@@ -20,10 +21,35 @@ namespace
   }
 
 
+  struct SourceLine
+  {
+    std::string text;
+    int number;   // from 1
+  };
+
+
   bool isEmptyOrComment(const std::string &line)
   {
     const std::size_t first = line.find_first_not_of(' ');
     return first == std::string::npos || line[first] == ';';
+  }
+
+
+  // The lines with code. The others are skipped, but they are counted.
+  std::vector<SourceLine> getCodeLines(const std::string &program)
+  {
+    std::vector<SourceLine> lines;
+    std::size_t start = 0;
+    for (int number = 1; start <= program.size(); number++)
+    {
+      const std::size_t end = std::min(program.find_first_of("\r\n", start), program.size());
+      std::string text = program.substr(start, end - start);
+      if (!isEmptyOrComment(text))
+        lines.push_back({ std::move(text), number });
+
+      start = program.compare(end, 2, "\r\n") == 0 ? end + 2 : end + 1;
+    }
+    return lines;
   }
 }
 
@@ -38,45 +64,40 @@ CompiledProgram Compiler::compileProgram(const std::string &program)
 {
   CompiledProgram compiled;
 
-  std::vector<std::string> lines;
-  for (std::string &line : StringUtils::split(program, "\r\n"))
-  {
-    if (!isEmptyOrComment(line))
-      lines.push_back(std::move(line));
-  }
+  const std::vector<SourceLine> lines = getCodeLines(program);
 
   if (lines.size() < 3)
   {
-    compiled.errors.push_back("Error: Program must have at least 3 lines of code");
+    compiled.errors.push_back({ "Error: Program must have at least 3 lines of code", 0 });
     return compiled;
   }
 
-  const std::string start = StringUtils::trim(lines[0]);
+  const std::string start = StringUtils::trim(lines[0].text);
   if (!StringUtils::isAddress(start))
   {
-    compiled.errors.push_back("Error: First line of program must be start address");
+    compiled.errors.push_back({ "Error: First line of program must be start address", lines[0].number });
     return compiled;
   }
   compiled.startAddress = toNumber(start);
 
-  const std::string count = StringUtils::trim(lines[1]);
+  const std::string count = StringUtils::trim(lines[1].text);
   if (!StringUtils::isAddress(count))
   {
-    compiled.errors.push_back("Error: Second line of program must be number of lines in program");
+    compiled.errors.push_back({ "Error: Second line of program must be number of lines in program", lines[1].number });
     return compiled;
   }
 
   for (std::size_t i = 2; i < lines.size(); i++)
   {
-    if (!compileLine(lines[i], compiled.lines))
-      compiled.errors.push_back("Error, line '" + lines[i] + "': " + error);
+    if (!compileLine(lines[i].text, compiled.lines))
+      compiled.errors.push_back({ "Error, line '" + lines[i].text + "': " + error, lines[i].number });
   }
 
   if (!compiled.errors.empty())
     compiled.lines.clear();
 
   if (static_cast<std::size_t>(toNumber(count)) != lines.size() - 2)
-    compiled.errors.push_back("Error: Number of lines doesn't match the second line parameter");
+    compiled.errors.push_back({ "Error: Number of lines doesn't match the second line parameter", lines[1].number });
 
   return compiled;
 }

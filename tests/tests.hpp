@@ -18,6 +18,15 @@ void test_commands();
 /** @brief The cycles tick by tick, pause and step. */
 void test_ticks();
 
+/** @brief The queue between threads. */
+void test_queue();
+
+/** @brief The computer in its own thread. */
+void test_simulator();
+
+/** @brief Steps back. */
+void test_history();
+
 /** @brief Mistakes that were fixed and must not come back. */
 void test_errors();
 

@@ -13,6 +13,15 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Header Files\Simulator">
+      <UniqueIdentifier>{9e1d3a52-7c48-4f0a-8b36-d15f2e907ab4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Simulator">
+      <UniqueIdentifier>{c4b87f16-02de-4a93-b5e1-6f3a9d8c1702}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Threads">
+      <UniqueIdentifier>{5b0c7f0e-6a51-4c0b-9d7e-2f4a8c1be973}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Header Files\Observer">
       <UniqueIdentifier>{ad1122b5-9658-4b5f-8c02-9a2a6ab0105a}</UniqueIdentifier>
     </Filter>
@@ -39,6 +48,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Simulator\History.cpp">
+      <Filter>Source Files\Simulator</Filter>
+    </ClCompile>
+    <ClCompile Include="Simulator\Simulator.cpp">
+      <Filter>Source Files\Simulator</Filter>
+    </ClCompile>
     <ClCompile Include="Source.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -91,6 +106,27 @@
   <ItemGroup>
     <ClInclude Include="Observer\ISimulatorObserver.h">
       <Filter>Header Files\Observer</Filter>
+    </ClInclude>
+    <ClInclude Include="Simulator\Channel.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="Simulator\Clock.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="Simulator\Commands.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="Simulator\Events.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="Simulator\History.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="Simulator\Simulator.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="Threads\ThreadSafeQueue.h">
+      <Filter>Header Files\Threads</Filter>
     </ClInclude>
     <ClInclude Include="Observer\Notifier.h">
       <Filter>Header Files\Observer</Filter>
