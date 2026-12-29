@@ -1,5 +1,6 @@
 #pragma once
 #include "../Assembler Program/CompiledProgram.h"
+#include "HandInput.h"
 #include <chrono>
 #include <utility>
 
@@ -24,6 +25,7 @@ public:
   virtual void pause() = 0;
   virtual void forward(StepSize size) = 0;          // ignored while the program runs
   virtual void back(StepSize size) = 0;             // the same
+  virtual void changeByHand(HandInput input) = 0;   // the memory is not changed while the program runs
   virtual void setDelay(std::chrono::milliseconds delay) = 0;
   virtual void sendState() = 0;
 };
@@ -81,6 +83,17 @@ class BackCommand : public Command
 public:
   explicit BackCommand(StepSize stepSize) : size(stepSize) {}
   void execute(ICommandTarget &target) override { target.back(size); }
+};
+
+
+// Memory cells, a port or an interrupt
+class ChangeByHandCommand : public Command
+{
+  HandInput input;
+
+public:
+  explicit ChangeByHandCommand(HandInput newInput) : input(std::move(newInput)) {}
+  void execute(ICommandTarget &target) override { target.changeByHand(std::move(input)); }
 };
 
 

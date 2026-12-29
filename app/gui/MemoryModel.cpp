@@ -3,8 +3,8 @@
 #include <utility>
 
 
-MemoryModel::MemoryModel(int size, const QString &emptyText, QObject *parent)
-  : QAbstractTableModel(parent), m_size(size), m_emptyText(emptyText)
+MemoryModel::MemoryModel(int size, const QString &emptyText, const QString &toolTip, QObject *parent)
+  : QAbstractTableModel(parent), m_size(size), m_emptyText(emptyText), m_toolTip(toolTip)
 {
 }
 
@@ -16,10 +16,17 @@ void MemoryModel::updateRows(int first, int last)
 }
 
 
-void MemoryModel::setCell(int address, const QString &text)
+void MemoryModel::setCell(int address, const QString &text, const QString &bits)
 {
-  m_cells[address] = text;
+  m_cells[address] = { text, bits };
   updateRows(address, address);
+}
+
+
+void MemoryModel::setShowBits(bool showBits)
+{
+  m_showBits = showBits;
+  updateRows(0, m_size - 1);
 }
 
 
@@ -76,7 +83,16 @@ QVariant MemoryModel::data(const QModelIndex &index, int role) const
   switch (role)
   {
     case Qt::DisplayRole:
-      return index.column() == 0 ? QVariant(row) : QVariant(m_cells.value(row, m_emptyText));
+    case Qt::EditRole:
+    {
+      if (index.column() == 0)
+        return row;
+      const Cell cell = m_cells.value(row, { m_emptyText, QString() });
+      const bool isEmpty = cell.text.isEmpty() || cell.bits.isEmpty();   // an empty cell has no number to show
+      return m_showBits && role == Qt::DisplayRole && !isEmpty ? cell.bits : cell.text;
+    }
+    case Qt::ToolTipRole:
+      return m_toolTip;
     case Qt::TextAlignmentRole:
       return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
     case Qt::BackgroundRole:
@@ -90,4 +106,27 @@ QVariant MemoryModel::data(const QModelIndex &index, int role) const
     default:
       return QVariant();
   }
+}
+
+
+void MemoryModel::setEditable(bool isEditable)
+{
+  m_isEditable = isEditable;
+}
+
+
+Qt::ItemFlags MemoryModel::flags(const QModelIndex &index) const
+{
+  const Qt::ItemFlags result = QAbstractTableModel::flags(index);
+  return m_isEditable && index.column() == 1 ? result | Qt::ItemIsEditable : result;
+}
+
+
+bool MemoryModel::setData(const QModelIndex &index, const QVariant &value, int role)
+{
+  if (role != Qt::EditRole || !m_isEditable || value.toString() == data(index, role).toString())
+    return false;
+
+  emit edited(index.row(), value.toString());
+  return true;
 }

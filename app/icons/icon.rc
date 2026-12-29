@@ -1,0 +1,2 @@
+// The icon of the .exe file, only for Windows
+IDI_ICON1 ICON "computer.ico"

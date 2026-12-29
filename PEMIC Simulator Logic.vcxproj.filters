@@ -119,6 +119,9 @@
     <ClInclude Include="Simulator\Events.h">
       <Filter>Header Files\Simulator</Filter>
     </ClInclude>
+    <ClInclude Include="Simulator\HandInput.h">
+      <Filter>Header Files\Simulator</Filter>
+    </ClInclude>
     <ClInclude Include="Simulator\History.h">
       <Filter>Header Files\Simulator</Filter>
     </ClInclude>

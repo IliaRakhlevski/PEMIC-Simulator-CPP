@@ -60,6 +60,20 @@ CompiledProgram Compiler::getCompiledProgram(const std::string &program)
 }
 
 
+CompiledCell Compiler::getCompiledCell(const std::string &text)
+{
+  const std::vector<std::string> parts = StringUtils::split(text, " ");
+  if (parts.empty())
+    return {};
+
+  Compiler compiler;
+  const Content content = compiler.compileContent(getOperands(parts, 0));
+  if (!content)
+    return { Word(), compiler.error };
+  return { *content, "" };
+}
+
+
 CompiledProgram Compiler::compileProgram(const std::string &program)
 {
   CompiledProgram compiled;
@@ -113,16 +127,21 @@ bool Compiler::compileLine(const std::string &line, std::vector<AssemblerLine> &
     return false;
   }
 
-  Operands operands;
-  for (std::size_t i = 1; i < parts.size(); i++)
-    operands.push_back({ getOperandType(parts[i]), parts[i] });
-
-  Content content = compileContent(operands);
+  Content content = compileContent(getOperands(parts, 1));
   if (!content)
     return false;
 
   lines.push_back({ toNumber(parts[0]), *content });
   return true;
+}
+
+
+Compiler::Operands Compiler::getOperands(const std::vector<std::string> &parts, std::size_t first)
+{
+  Operands operands;
+  for (std::size_t i = first; i < parts.size(); i++)
+    operands.push_back({ getOperandType(parts[i]), parts[i] });
+  return operands;
 }
 
 

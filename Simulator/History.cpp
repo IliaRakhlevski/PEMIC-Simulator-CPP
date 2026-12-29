@@ -18,9 +18,8 @@ std::optional<History::Moment> History::findPrevious(StepSize size) const
   if (size == StepSize::MOVEMENT)
     return findPreviousMovement();
 
-  // A pause may come before the first movement of a tick. Nobody has seen this tick yet.
   std::size_t step = steps.size() - 1;
-  if (step > 0 && !steps[step].isOver && steps[step].movements == 0)
+  if (step > 0 && steps[step].isUntouched())
     step--;
 
   if (size == StepSize::COMMAND)
@@ -31,18 +30,48 @@ std::optional<History::Moment> History::findPrevious(StepSize size) const
 }
 
 
+std::optional<History::Moment> History::findCurrent() const
+{
+  if (steps.empty())
+    return std::nullopt;
+  if (!steps.back().isUntouched())
+    return getEndOf(steps.size() - 1);
+  return steps.size() > 1 ? getEndOf(steps.size() - 2) : getBeginning();
+}
+
+
+// A change by hand counts as a movement: it is cancelled alone
 std::optional<History::Moment> History::findPreviousMovement() const
 {
-  bool isLastFound = false;   // the movement to cancel
-  for (std::size_t step = steps.size(); step-- > 0; )
+  std::size_t step = steps.size();
+  while (step > 0 && steps[step - 1].movements == 0 && steps[step - 1].changes.empty())
+    step--;
+  if (step == 0)
+    return getBeginning();
+  step--;
+
+  Moment moment = getEndOf(step);
+  const std::vector<HandChange> &changes = steps[step].changes;
+  if (!changes.empty() && (changes.back().isAfterStep || changes.back().movementsBefore == moment.movements))
   {
-    const int movements = steps[step].movements - (isLastFound ? 0 : 1);
-    if (movements > 0)
-      return Moment{ step, movements };
-    if (steps[step].movements > 0)
-      isLastFound = true;
+    moment.changes--;
+    return moment;
   }
-  return getBeginning();
+
+  moment.movements--;
+  if (moment.movements > 0)
+    return moment;
+
+  // It was the first movement of the step, so the moment belongs to an earlier step
+  while (step > 0 && steps[step - 1].movements == 0 && steps[step - 1].changes.empty())
+    step--;
+  return step > 0 ? getEndOf(step - 1) : getBeginning();
+}
+
+
+History::Moment History::getEndOf(std::size_t step) const
+{
+  return { step, steps[step].movements, steps[step].changes.size() };
 }
 
 
@@ -51,7 +80,7 @@ std::optional<History::Moment> History::getEndOfStepBefore(std::size_t step) con
 {
   if (step == 0 || steps[step - 1].isPreparation)
     return getBeginning();
-  return Moment{ step - 1, steps[step - 1].movements };
+  return getEndOf(step - 1);
 }
 
 
@@ -59,5 +88,5 @@ std::optional<History::Moment> History::getBeginning() const
 {
   if (!steps.front().isPreparation)
     return std::nullopt;
-  return Moment{ 0, 0 };
+  return Moment{ 0, 0, 0 };
 }

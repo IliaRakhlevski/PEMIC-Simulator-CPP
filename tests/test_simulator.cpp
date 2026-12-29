@@ -307,6 +307,21 @@ namespace {
         CHECK(remote.wait_for(RunStatus::FINISHED));
     }
 
+    /** @brief The next question comes right after the answer, and the program still ends. */
+    void endless_questions_do_not_stop_the_run()
+    {
+        Remote remote("100\n3\n100 IN 1\n101 OUT 2\n102 HLT");
+        remote.send<RunCommand>();
+        const auto end = std::chrono::steady_clock::now() + patience;
+        StateEvent state;
+        do
+        {
+            remote.events.clear();
+            state = remote.state();
+        } while (state.status != RunStatus::FINISHED && std::chrono::steady_clock::now() < end);
+        CHECK(state.status == RunStatus::FINISHED);
+    }
+
     void two_computers_do_not_disturb_each_other()
     {
         Remote first(sum);
@@ -340,5 +355,6 @@ void test_simulator()
     the_thread_always_ends();
     the_state_helps_after_lost_events();
     a_mistake_in_a_program_ends_only_the_run();
+    endless_questions_do_not_stop_the_run();
     two_computers_do_not_disturb_each_other();
 }

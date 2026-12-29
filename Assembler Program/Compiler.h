@@ -1,5 +1,6 @@
 #pragma once
 #include "CompiledProgram.h"
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
@@ -32,6 +33,7 @@ class Compiler
   std::string error;   // why the last line is wrong
 
   CompiledProgram compileProgram(const std::string &program);
+  static Operands getOperands(const std::vector<std::string> &parts, std::size_t first);
   bool compileLine(const std::string &line, std::vector<AssemblerLine> &lines);
   Content compileContent(const Operands &operands);
   Content compileOneOperand(const Operands &operands);
@@ -45,4 +47,7 @@ class Compiler
 public:
 
   static CompiledProgram getCompiledProgram(const std::string &program);
+
+  // What is written in one cell: a command, a number or nothing
+  static CompiledCell getCompiledCell(const std::string &text);
 };

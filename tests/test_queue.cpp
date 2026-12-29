@@ -41,7 +41,9 @@ namespace {
         CHECK(queue.push(3));
         CHECK(queue.tryPop() == 1);
         CHECK(queue.waitPop() == 2);
+        CHECK(queue.getSize() == 1);
         CHECK(queue.waitPopFor(1ms) == 3);
+        CHECK(queue.getSize() == 0);
         CHECK(!queue.tryPop());
     }
 

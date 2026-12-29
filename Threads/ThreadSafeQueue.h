@@ -101,6 +101,13 @@ public:
     valueAddedOrClosed.notify_all();
   }
 
+  // At this moment. Other threads may change it at once.
+  std::size_t getSize() const
+  {
+    const std::lock_guard<std::mutex> lock(queueMutex);
+    return values.size();
+  }
+
   bool isClosed() const
   {
     const std::lock_guard<std::mutex> lock(queueMutex);

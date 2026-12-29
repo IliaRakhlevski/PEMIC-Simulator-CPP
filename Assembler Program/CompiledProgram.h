@@ -12,6 +12,13 @@ struct AssemblerLine
 };
 
 
+struct CompiledCell
+{
+  Word content;
+  std::string error;   // empty if the text is right
+};
+
+
 struct CompileError
 {
   std::string text;

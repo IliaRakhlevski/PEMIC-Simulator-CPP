@@ -119,6 +119,7 @@
     <ClInclude Include="Simulator\Clock.h" />
     <ClInclude Include="Simulator\Commands.h" />
     <ClInclude Include="Simulator\Events.h" />
+    <ClInclude Include="Simulator\HandInput.h" />
     <ClInclude Include="Simulator\History.h" />
     <ClInclude Include="Simulator\Simulator.h" />
     <ClInclude Include="Threads\ThreadSafeQueue.h" />

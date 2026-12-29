@@ -3,29 +3,40 @@
 #include "MemoryModel.h"
 
 #include <QHeaderView>
+#include <QHelpEvent>
+#include <QKeyEvent>
+#include <QLineEdit>
+#include <QMouseEvent>
+#include <QRegularExpressionValidator>
 #include <QPainter>
+#include <QScrollBar>
 #include <QTableView>
+#include <QToolTip>
 
 #include <algorithm>
 #include <optional>
+#include <utility>
+#include <variant>
 
 
 namespace
 {
   // The size of the drawing
-  const double WIDTH = 1200;
+  const double WIDTH = 1253;
   const double HEIGHT = 690;
 
   const int MEMORY_SIZE = 32768;
   const int INTERRUPT_COUNT = 256;
+  const int PORT_COUNT_ON_SCREEN = 4;
   const int TICKS_IN_CYCLE = 4;
 
   const QRectF PORTS(8, 60, 125, 440);
   const QRectF CPU(258, 40, 570, 570);
   const QRectF ALU(446, 262, 372, 200);
-  const QRectF MEMORY(945, 40, 247, 570);
+  const QRectF MEMORY(945, 40, 300, 570);
   const QRectF INTERRUPTS(668, 492, 150, 108);
-  const QRectF OPERATION(8, 632, 1184, 44);
+  const QRectF IR(276, 548, 262, 28);
+  const QRectF OPERATION(8, 632, 1237, 44);
 
   // The colours of the C# version
   const QColor BACKGROUND("lavender");
@@ -37,6 +48,11 @@ namespace
   const QColor OPERATION_TEXT("darkred");
 
   const QString INTERRUPT_REGISTER = "Register INT";
+
+  // The fields of a command: 8 bits of the opcode, 1 of the addressing mode, 15 of the address
+  const int COMMAND_BITS = 8;
+  const int MODE_BITS = 1;
+  const QString NO_FIELD = QChar(0x2013);   // a dash: the command does not have this field
 
 
   // "MemoryCell_100" gives 100, the names of other elements give nothing
@@ -66,10 +82,23 @@ ComputerView::ComputerView(QWidget *parent) : QWidget(parent)
 {
   setMinimumSize(620, 360);
 
-  m_memory = new MemoryModel(MEMORY_SIZE, QString(), this);
-  m_interrupts = new MemoryModel(INTERRUPT_COUNT, "0", this);
+  m_memory = new MemoryModel(MEMORY_SIZE, QString(), "Double-click to change the cell", this);
+  m_interrupts = new MemoryModel(INTERRUPT_COUNT, "0", "Click to set or to cancel the interrupt", this);
   m_memoryTable = createTable(m_memory);
   m_interruptTable = createTable(m_interrupts);
+
+  connect(m_memory, &MemoryModel::edited, this, &ComputerView::cellEdited);
+
+  // Qt reports a double click as one click, so it does not set and cancel at once
+  m_interruptTable->viewport()->setCursor(Qt::PointingHandCursor);
+  connect(m_interruptTable, &QTableView::clicked, this, [this](const QModelIndex &index)
+  {
+    if (m_status != RunStatus::EMPTY)
+      emit interruptClicked(index.row(), index.siblingAtColumn(1).data().toString() != "1");
+  });
+
+  setMouseTracking(true);   // for the cursor over the ports
+  createPortEditor();
 
   createCells();
 }
@@ -89,6 +118,84 @@ QTableView* ComputerView::createTable(MemoryModel *model)
 }
 
 
+// One field for all the ports, it is put over the port that is edited
+void ComputerView::createPortEditor()
+{
+  m_portEditor = new QLineEdit(this);
+  m_portEditor->setAccessibleName("Port value");
+  m_portEditor->setAlignment(Qt::AlignCenter);
+  // Only digits. If the number is too big, the controller explains it, as with the memory.
+  m_portEditor->setValidator(new QRegularExpressionValidator(QRegularExpression("[0-9]{1,3}"), m_portEditor));
+  m_portEditor->installEventFilter(this);
+  m_portEditor->hide();
+  connect(m_portEditor, &QLineEdit::returnPressed, this, [this] { closePortEditor(true); });
+}
+
+
+void ComputerView::closePortEditor(bool isAccepted)
+{
+  const int port = std::exchange(m_editedPort, -1);   // hiding takes the focus away and leads here again
+  if (port < 0)
+    return;
+
+  const QString text = m_portEditor->text();
+  const bool isRight = m_portEditor->hasAcceptableInput();
+  m_portEditor->hide();
+  if (isAccepted && isRight)
+    emit portEdited(port, text.toInt());
+}
+
+
+// Escape cancels the new value, a click somewhere else accepts it, as in the memory
+bool ComputerView::eventFilter(QObject *object, QEvent *event)
+{
+  if (object == m_portEditor && event->type() == QEvent::FocusOut)
+    closePortEditor(true);
+  if (object == m_portEditor && event->type() == QEvent::KeyPress && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape)
+  {
+    closePortEditor(false);
+    return true;
+  }
+  return QWidget::eventFilter(object, event);
+}
+
+
+// The number of the port, -1 if there is no port
+int ComputerView::findPort(const QPointF &position) const
+{
+  for (int port = 0; port < PORT_COUNT_ON_SCREEN; ++port)
+    if (toWidget(m_cells[m_cellsOfElement.value(QString("Port %1").arg(port))].place).contains(position))
+      return port;
+  return -1;
+}
+
+
+void ComputerView::mouseMoveEvent(QMouseEvent *event)
+{
+  const Qt::CursorShape shape = findPort(event->position()) >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor;
+  if (cursor().shape() != shape)
+    setCursor(shape);
+  QWidget::mouseMoveEvent(event);
+}
+
+
+void ComputerView::mouseDoubleClickEvent(QMouseEvent *event)
+{
+  const int port = findPort(event->position());
+  if (port < 0 || m_status == RunStatus::EMPTY)
+    return;
+
+  const Cell &cell = m_cells[m_cellsOfElement.value(QString("Port %1").arg(port))];
+  m_editedPort = port;
+  m_portEditor->setGeometry(toWidget(cell.place).toRect());
+  m_portEditor->setFont(getFont(16));
+  m_portEditor->setText(cell.value);
+  m_portEditor->selectAll();
+  m_portEditor->show();
+  m_portEditor->setFocus();
+}
+
+
 void ComputerView::createCells()
 {
   const auto add = [this](const QString &element, const QString &label, const QRectF &place, Part part = Part::VALUE)
@@ -97,7 +204,7 @@ void ComputerView::createCells()
     m_cells.push_back({ element, label, place, part });
   };
 
-  for (int port = 0; port < 4; ++port)
+  for (int port = 0; port < PORT_COUNT_ON_SCREEN; ++port)
   {
     const QString name = QString("Port %1").arg(port);
     add(name, name, QRectF(25, 118 + port * 100, 91, 28));
@@ -107,29 +214,30 @@ void ComputerView::createCells()
   {
     const QRectF bus(from.right(), 0, to.left() - from.right(), 28);
     add(name + " Bus RW", "Read/Write", bus.translated(0, 190));
-    add(name + " Bus Add", "Address", bus.translated(0, 280));
-    add(name + " Bus Data", "Data", bus.translated(0, 370));
+    // higher, because the bits take two lines
+    add(name + " Bus Add", "Address", bus.translated(0, 271).adjusted(0, 0, 0, 18));
+    add(name + " Bus Data", "Data", bus.translated(0, 361).adjusted(0, 0, 0, 18));
   };
   addBuses("IO", PORTS, CPU);
   addBuses("Memory", CPU, MEMORY);
 
   add("Flag E", "E", QRectF(276, 98, 24, 28));
   add("Flag F", "F", QRectF(300, 98, 24, 28));
-  add("Register MBR", "MBR", QRectF(688, 98, 130, 28));
-  add("Register A", "A", QRectF(567, 194, 130, 28));
-  add("Register PC", "PC", QRectF(276, 194, 100, 28));
+  add("Register MBR", "MBR", QRectF(594, 98, 224, 28));
+  add("Register A", "A", QRectF(520, 194, 224, 28));
+  add("Register PC", "PC", QRectF(276, 194, 146, 28));
 
   // The flags are the bits of SW, which has no cell of its own
   int flag = 0;
   for (const char *name : {"M", "Z", "O", "C", "S"})
     add(QString("Flag ") + name, name, QRectF(276 + 24 * flag++, 276, 24, 28));
 
-  add("Register X", "X", QRectF(276, 358, 100, 28));
-  add("Register MAR", "MAR", QRectF(276, 440, 100, 28));
-  add("Register IR", "", QRectF(276, 540, 60, 28), Part::COMMAND);
-  add("Register IR", "IR", QRectF(336, 540, 24, 28), Part::INDEX);
-  add("Register IR", "", QRectF(360, 540, 70, 28), Part::ADDRESS);
-  add("Register ICODE", "ICODE", QRectF(530, 540, 70, 28));
+  add("Register X", "X", QRectF(276, 358, 146, 28));
+  add("Register MAR", "MAR", QRectF(276, 440, 146, 28));
+  add("Register IR", "Command", QRectF(IR.x(), IR.y(), 80, 28), Part::COMMAND);
+  add("Register IR", "Mode", QRectF(IR.x() + 80, IR.y(), 40, 28), Part::MODE);
+  add("Register IR", "Address", QRectF(IR.x() + 120, IR.y(), 142, 28), Part::ADDRESS);
+  add("Register ICODE", "ICODE", QRectF(560, 548, 84, 28));
 
   add("ALU Register A", "A", QRectF(486, 306, 292, 26), Part::BITS);
   add("ALU Register MBR", "MBR", QRectF(486, 362, 292, 26), Part::BITS);
@@ -157,7 +265,6 @@ void ComputerView::setState(const StateEvent &state)
 
   if (state.status == RunStatus::READY)   // a new program, or back at its beginning
   {
-
     const auto first = std::find_if(state.values.begin(), state.values.end(), [](const ElementValue &element)
     {
       return getAddress(QString::fromStdString(element.name)).has_value();
@@ -204,6 +311,35 @@ void ComputerView::setOperation(const QString &text)
 }
 
 
+void ComputerView::setShowBits(bool showBits)
+{
+  m_showBits = showBits;
+  m_memory->setShowBits(showBits);
+  update();
+}
+
+
+void ComputerView::setStatus(RunStatus status)
+{
+  m_status = status;
+  m_memory->setEditable(status != RunStatus::EMPTY && status != RunStatus::RUNNING);
+}
+
+
+void ComputerView::showChangeByHand(const ChangedByHand &change)
+{
+  removeLights();
+  for (const ElementValue &element : change.elements)
+    setValue(element);
+
+  if (const auto *interrupt = std::get_if<InterruptInput>(&change.input))
+    m_interrupts->setLight(interrupt->number, interrupt->number, TARGET);   // not the whole register
+  else if (change.elements.size() == 1)
+    setLight(change.elements.front().name, Light::TARGET);
+  update();
+}
+
+
 void ComputerView::setValue(const ElementValue &element)
 {
   const QString name = QString::fromStdString(element.name);
@@ -211,7 +347,7 @@ void ComputerView::setValue(const ElementValue &element)
 
   if (const auto address = getAddress(name))
   {
-    m_memory->setCell(*address, value);
+    m_memory->setCell(*address, value, QString::fromStdString(element.bits));
     return;
   }
 
@@ -223,19 +359,42 @@ void ComputerView::setValue(const ElementValue &element)
     return;
   }
 
-  // "LDA 0 98", "JMP 100", "HLT", or a number before the first command
-  const QStringList words = value.split(' ');
+  const QString bits = QString::fromStdString(element.bits);
   for (int index : m_cellsOfElement.values(name))
   {
     Cell &cell = m_cells[index];
     switch (cell.part)
     {
-      case Part::VALUE:   cell.value = value; break;
-      case Part::BITS:    cell.value = QString::fromStdString(element.bits); break;
-      case Part::COMMAND: cell.value = words.first(); break;
-      case Part::INDEX:   cell.value = words.size() > 2 ? words[1] : QString(); break;
-      case Part::ADDRESS: cell.value = words.size() > 1 ? words.last() : QString(); break;
+      case Part::VALUE:   cell.bits = bits; break;
+      case Part::BITS:    cell.bits = bits; break;
+      case Part::COMMAND: cell.bits = bits.left(COMMAND_BITS); break;
+      case Part::MODE:    cell.bits = bits.mid(COMMAND_BITS, MODE_BITS); break;
+      case Part::ADDRESS: cell.bits = bits.mid(COMMAND_BITS + MODE_BITS); break;
     }
+    cell.value = getValue(cell, value);
+  }
+}
+
+
+// What a cell shows when the bits are switched off
+QString ComputerView::getValue(const Cell &cell, const QString &value)
+{
+  if (cell.part == Part::VALUE)
+    return value;
+  if (cell.part == Part::BITS)
+    return cell.bits;
+
+  bool isNumber = false;
+  value.toInt(&isNumber);
+  if (isNumber)   // before the first command
+    return QString::number(cell.bits.toInt(nullptr, 2));
+
+  const QStringList words = value.split(' ');   // "LDA 0 98", "JMP 100" or "HLT"
+  switch (cell.part)
+  {
+    case Part::COMMAND: return words.first();
+    case Part::MODE:    return words.size() > 2 ? words[1] : NO_FIELD;
+    default:            return words.size() > 1 ? words.last() : NO_FIELD;
   }
 }
 
@@ -278,6 +437,18 @@ QRectF ComputerView::toWidget(const QRectF &place) const
 }
 
 
+// In a small window it is smaller than the others, so that all the bits of a cell fit
+QFont ComputerView::getTableFont(const QTableView *table) const
+{
+  QFont result = getFont(15);
+  const QString widest = "32767" + QString(24, '0');
+  const int space = table->width() - table->verticalScrollBar()->sizeHint().width() - 24;   // 24 for the margins
+  while (table == m_memoryTable && result.pixelSize() > 6 && QFontMetrics(result).horizontalAdvance(widest) > space)
+    result.setPixelSize(result.pixelSize() - 1);
+  return result;
+}
+
+
 QFont ComputerView::getFont(double height, bool bold) const
 {
   QFont result = font();
@@ -291,17 +462,55 @@ QFont ComputerView::getFont(double height, bool bold) const
 void ComputerView::resizeEvent(QResizeEvent *event)
 {
   QWidget::resizeEvent(event);
+  closePortEditor(false);
 
   m_memoryTable->setGeometry(toWidget(MEMORY).toRect());
   m_interruptTable->setGeometry(toWidget(INTERRUPTS).toRect());
 
   for (QTableView *table : {m_memoryTable, m_interruptTable})
   {
-    table->setFont(getFont(15));
+    table->setFont(getTableFont(table));
     table->verticalHeader()->setMinimumSectionSize(1);
     table->verticalHeader()->setDefaultSectionSize(table->fontMetrics().height() + 4);
-    table->setColumnWidth(0, table->width() * 2 / 5);
+    table->setColumnWidth(0, table->fontMetrics().horizontalAdvance("32767") + 10);
   }
+}
+
+
+bool ComputerView::event(QEvent *event)
+{
+  if (event->type() != QEvent::ToolTip)
+    return QWidget::event(event);
+
+  const auto *help = static_cast<QHelpEvent*>(event);
+  const QString text = getToolTip(help->pos());
+  if (!text.isEmpty())
+  {
+    QToolTip::showText(help->globalPos(), text, this);
+    return true;
+  }
+
+  QToolTip::hideText();
+  event->ignore();
+  return true;
+}
+
+
+// How to change a port, and why some fields of IR are empty
+QString ComputerView::getToolTip(const QPointF &position) const
+{
+  if (findPort(position) >= 0)
+    return "Double-click to change the port";
+
+  for (const Cell &cell : m_cells)
+  {
+    if (cell.value != NO_FIELD || !toWidget(cell.place).contains(position))
+      continue;
+    if (cell.part == Part::MODE)
+      return m_showBits ? "This command does not use this bit" : "This command has no addressing mode";
+    return m_showBits ? "This command does not use these bits" : "This command has no address";
+  }
+  return QString();
 }
 
 
@@ -319,6 +528,10 @@ void ComputerView::paintEvent(QPaintEvent *)
 
   for (const Cell &cell : m_cells)
     drawCell(painter, cell);
+
+  painter.setPen(Qt::black);
+  painter.setFont(getFont(16, true));
+  painter.drawText(toWidget(IR.translated(0, -52)), Qt::AlignHCenter | Qt::AlignBottom, "IR");
 
   painter.setPen(OPERATION_TEXT);
   painter.setFont(getFont(24, true));
@@ -347,15 +560,26 @@ void ComputerView::drawCell(QPainter &painter, const Cell &cell) const
   painter.setBrush(color);
   painter.drawRect(toWidget(cell.place));
 
-  painter.setPen(isLit ? Qt::white : Qt::black);
+  const bool isNoField = !m_showBits && cell.value == NO_FIELD;
+  painter.setPen(isLit ? QColor("white") : isNoField ? QColor("slategray") : QColor("black"));
   painter.setFont(getFont(16, isLit));
-  painter.drawText(toWidget(cell.place), Qt::AlignCenter, cell.value);
+  painter.drawText(toWidget(cell.place), Qt::AlignCenter, m_showBits ? getBitLines(cell) : cell.value);
 
   // The label may be wider than the cell
   painter.setPen(Qt::black);
   painter.setFont(getFont(15));
   painter.drawText(toWidget(cell.place.adjusted(-30, -24, 30, -cell.place.height())),
     Qt::AlignHCenter | Qt::AlignBottom, cell.label);
+}
+
+
+// A bus is too narrow for all its bits, so they take two lines
+QString ComputerView::getBitLines(const Cell &cell)
+{
+  if (!cell.element.contains(" Bus ") || cell.bits.size() == 1)
+    return cell.bits;
+  const int half = static_cast<int>(cell.bits.size() + 1) / 2;
+  return cell.bits.left(half) + '\n' + cell.bits.mid(half);
 }
 
 

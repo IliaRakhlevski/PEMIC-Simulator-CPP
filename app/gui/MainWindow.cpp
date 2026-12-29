@@ -5,6 +5,7 @@
 #include "EditorPanel.h"
 #include "LogView.h"
 #include "RunController.h"
+#include "SaveFile.h"
 
 #include <QAction>
 #include <QCloseEvent>
@@ -12,6 +13,7 @@
 #include <QHBoxLayout>
 #include <QMenuBar>
 #include <QSplitter>
+#include <QTextDocument>
 
 
 namespace
@@ -43,7 +45,8 @@ void MainWindow::createEditor()
 {
   m_editor = new EditorPanel;
 
-  m_editorDock = new QDockWidget("Assembler Editor", this);
+  m_editorDock = new QDockWidget("Assembly Editor", this);
+  m_editorDock->setStyleSheet("QDockWidget::title { background: lightsteelblue; padding: 5px; }");
   m_editorDock->setObjectName("editorDock");
   m_editorDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
   m_editorDock->setWidget(m_editor);
@@ -83,17 +86,20 @@ void MainWindow::createCentre()
 
 void MainWindow::createMenu()
 {
-  // Checked while the editor is visible, shows and hides it
+  // Shows and hides the editor. Not in the menu: the button Edit Code does the same.
   QAction *editor = m_editorDock->toggleViewAction();
-  editor->setText("Assembly Editor");
   editor->setShortcut(QKeySequence("Ctrl+E"));
-  menuBar()->addAction(editor);
+  addAction(editor);
 
   connect(menuBar()->addAction("New Run"), &QAction::triggered, &controller, &RunController::restart);
 
-  // These get their work later
-  for (const char *name : {"Save Report", "Set Events", "Help"})
-    menuBar()->addAction(name)->setEnabled(false);
+  m_saveReport = menuBar()->addAction("Save Report");
+  connect(m_saveReport, &QAction::triggered, this, &MainWindow::saveReport);
+  connect(&controller, &RunController::statusChanged, this, &MainWindow::updateSaveReport);
+  connect(m_log, &LogView::textChanged, this, &MainWindow::updateSaveReport);
+  updateSaveReport();
+
+  menuBar()->addAction("Help")->setEnabled(false);   // gets its work later
 
   connect(m_editorDock, &QDockWidget::visibilityChanged, m_control, [this]
   {
@@ -117,10 +123,17 @@ void MainWindow::connectController()
   connect(m_control, &ControlPanel::forwardClicked, &controller, &RunController::forward);
   connect(m_control, &ControlPanel::backClicked, &controller, &RunController::back);
   connect(m_control, &ControlPanel::delayChanged, &controller, &RunController::setDelay);
+  connect(m_control, &ControlPanel::clearMemoryClicked, &controller, &RunController::clearMemory);
+  connect(m_computer, &ComputerView::cellEdited, &controller, &RunController::changeCell);
+  connect(m_computer, &ComputerView::portEdited, &controller, &RunController::changePort);
+  connect(m_computer, &ComputerView::interruptClicked, &controller, &RunController::changeInterrupt);
   controller.setDelay(m_control->getDelay());
+  connect(m_control, &ControlPanel::showBitsToggled, m_computer, &ComputerView::setShowBits);
 
   // from the simulator to the window
   connect(&controller, &RunController::statusChanged, m_control, &ControlPanel::setStatus);
+  connect(&controller, &RunController::statusChanged, m_computer, &ComputerView::setStatus);
+  connect(&controller, &RunController::changedByHand, m_computer, &ComputerView::showChangeByHand);
   connect(&controller, &RunController::moved, m_computer, &ComputerView::showMovement);
   connect(&controller, &RunController::operationChanged, m_computer, &ComputerView::setOperation);
   connect(&controller, &RunController::programLoaded, m_log, &LogView::removeAll);
@@ -142,6 +155,19 @@ void MainWindow::connectController()
 void MainWindow::closeEvent(QCloseEvent *event)
 {
   event->setAccepted(m_editor->canLeaveProgram());
+}
+
+
+// The report is the log under the computer. During a run it is not complete yet.
+void MainWindow::updateSaveReport()
+{
+  m_saveReport->setEnabled(controller.getStatus() != RunStatus::RUNNING && !m_log->document()->isEmpty());
+}
+
+
+void MainWindow::saveReport()
+{
+  saveToFile(this, "Save Report", "Text files (*.txt);;All files (*)", "Report.txt", m_log->toPlainText() + '\n');
 }
 
 

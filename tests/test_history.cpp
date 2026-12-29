@@ -139,6 +139,11 @@ namespace {
                 }
                 if (const auto* movement = std::get_if<MovementEvent>(&event))
                     last_target = movement->to.name;
+                if (const auto* change = std::get_if<ChangedByHand>(&event))
+                {
+                    log.emplace_back(tick, change->text);
+                    last_target = change->elements.size() == 1 ? change->elements[0].name : "";
+                }
                 if (const auto* cancelled = std::get_if<TicksCancelled>(&event))
                 {
                     while (!log.empty() && log.back().first >= cancelled->firstTick)
@@ -215,6 +220,14 @@ namespace {
         Place back(StepSize size)
         {
             remote.send<BackCommand>(size);
+            return place();
+        }
+
+        Place write(std::vector<AssemblerLine> cells) { return input(std::move(cells)); }
+
+        Place input(HandInput what)
+        {
+            remote.send<ChangeByHandCommand>(std::move(what));
             return place();
         }
 
@@ -354,6 +367,250 @@ namespace {
         CHECK(walker.back(StepSize::COMMAND).state.commandAddress == 102);
     }
 
+    AssemblerLine cell(int address, const std::string& text)
+    {
+        const CompiledCell compiled = Compiler::getCompiledCell(text);
+        CHECK(compiled.error.empty());
+        return { address, compiled.content };
+    }
+
+    /** @brief After every movement a cell is changed; then everything is cancelled one by one. */
+    void changes_by_hand_belong_to_the_history()
+    {
+        for (const char* command : { "ADD 0 200", "STA 0 200", "SHL", "JMP 105", "HLT" })
+        {
+            Walker walker(program_with(command));
+            for (int i = 0; i < 3; ++i)
+                walker.forward(StepSize::COMMAND);
+
+            std::vector<Place> places = { walker.place() };
+            for (int i = 1; places.back().state.status != RunStatus::FINISHED && i < 100; ++i)
+            {
+                places.push_back(walker.write({ cell(200, std::to_string(i)) }));
+                CHECK(value_of(places.back().state, "MemoryCell_200") == std::to_string(i));
+                CHECK(places.back().state.tickCount == places[places.size() - 2].state.tickCount);
+                places.push_back(walker.forward(StepSize::MOVEMENT));
+            }
+            // The end may come without a movement. Then a step back cancels what was before it.
+            if (places.back().screen.last_target.empty())
+                places.erase(places.end() - 2);
+            places.push_back(walker.write({ cell(200, "-1"), cell(201, "HLT") }));
+            places.push_back(walker.write({ cell(200, "") }));
+            CHECK(places.back().state.status == RunStatus::FINISHED);
+
+            bool same = true;
+            for (std::size_t i = places.size() - 1; i-- > 0; )
+                same = same && walker.back(StepSize::MOVEMENT) == places[i];
+            CHECK(same);
+            if (!same)
+                std::cout << "  " << command << '\n';
+        }
+    }
+
+    /** @brief The next movement uses the new value, although it was already prepared with the old one. */
+    void a_change_in_the_middle_of_a_tick()
+    {
+        Walker walker(program_with("SHL"));
+        walker.forward(StepSize::COMMAND);
+        for (int i = 0; i < 5; ++i)
+            walker.forward(StepSize::TICK);              // the fetch and t0 of LDA 0 90
+        walker.forward(StepSize::MOVEMENT);
+        const Place before = walker.forward(StepSize::MOVEMENT);
+        const Place changed = walker.write({ cell(90, "77") });
+        CHECK(changed.state.tickCount == before.state.tickCount && changed.state.time == before.state.time);
+
+        const Place after = walker.forward(StepSize::MOVEMENT);
+        CHECK(value_of(after.state, "Memory Bus Data") == "77");
+        CHECK(after.screen.log.back().second.find("77") != std::string::npos);
+        CHECK(walker.back(StepSize::MOVEMENT) == changed);
+        CHECK(walker.back(StepSize::MOVEMENT) == before);
+    }
+
+    /** @brief A change stays if one goes back only to the place where it was made. */
+    void a_change_survives_steps_back()
+    {
+        Walker walker(program_with("SHL"));
+        walker.forward(StepSize::COMMAND);
+        const Place changed = walker.write({ cell(90, "8") });
+        walker.forward(StepSize::COMMAND);
+        CHECK(walker.back(StepSize::COMMAND) == changed);
+        walker.forward(StepSize::TICK);
+        CHECK(walker.back(StepSize::TICK) == changed);
+        CHECK(value_of(walker.back(StepSize::COMMAND).state, "MemoryCell_90") == "5");
+    }
+
+    void a_change_while_a_tick_only_waits()
+    {
+        Walker walker(program_with("SHL"));
+        walker.forward(StepSize::COMMAND);
+        walker.remote.send<SetDelayCommand>(endless);
+        walker.remote.send<RunCommand>();                // t0 at once, then t1 waits
+        CHECK(walker.remote.wait([](const Event& event) { return std::holds_alternative<MovementEvent>(event); }));
+        walker.remote.send<PauseCommand>();
+        const Place paused = walker.place();
+        const Place changed = walker.write({ cell(101, "LDA 0 91") });
+        CHECK(changed.state.tickCount == 9 && changed.state.status == RunStatus::PAUSED);
+        CHECK(value_of(changed.state, "MemoryCell_101") == "LDA 0 91");
+        walker.remote.send<SetDelayCommand>(0ms);
+        CHECK(value_of(walker.forward(StepSize::COMMAND).state, "Register A") == "-3");
+        walker.back(StepSize::COMMAND);
+        CHECK(value_of(walker.place().state, "MemoryCell_101") == "LDA 0 90");
+        CHECK(paused.state.tickCount == 9);
+    }
+
+    void a_change_before_the_start_and_during_a_run()
+    {
+        Walker walker(program_with("SHL"));
+        const Place ready = walker.write({ cell(90, "8") });
+        CHECK(ready.state.status == RunStatus::READY);
+        CHECK(value_of(walker.forward(StepSize::COMMAND).state, "MemoryCell_90") == "8");
+        CHECK(value_of(walker.back(StepSize::COMMAND).state, "MemoryCell_90") == "8");
+
+        // nothing changes: no event at all
+        walker.write({ cell(90, "8"), cell(300, "") });
+        CHECK(only<ChangedByHand>(walker.remote.events).empty());
+
+        walker.remote.send<SetDelayCommand>(endless);
+        walker.remote.send<RunCommand>();
+        CHECK(value_of(walker.write({ cell(90, "9") }).state, "MemoryCell_90") == "8");
+    }
+
+    void clearing_many_cells()
+    {
+        Walker walker(program_with("SHL"));
+        const Place before = walker.forward(StepSize::COMMAND);
+        std::vector<AssemblerLine> cells;
+        for (int address = 101; address < MEMORY_SIZE; ++address)
+            cells.push_back({ address, Word() });
+        const Place cleared = walker.write(cells);
+        CHECK(value_of(cleared.state, "MemoryCell_256") == "(empty)");
+        CHECK(cleared.screen.log.back().second == "6 cells are cleared by hand");
+        CHECK(walker.forward(StepSize::COMMAND).state.status == RunStatus::FINISHED);
+        CHECK(walker.back(StepSize::COMMAND) == cleared);
+        CHECK(walker.back(StepSize::MOVEMENT) == before);
+    }
+
+    /** @brief A port and an interrupt between all the movements, and everything is cancelled one by one. */
+    void ports_and_interrupts_belong_to_the_history()
+    {
+        Walker walker("100\n5\n5 200\n100 IN 1\n101 OUT 2\n102 HLT\n200 IRET");
+        std::vector<Place> places = { walker.forward(StepSize::MOVEMENT) };
+        for (int i = 1; places.back().state.status != RunStatus::FINISHED && i < 200; ++i)
+        {
+            places.push_back(walker.input(PortInput{ 1, i }));
+            CHECK(value_of(places.back().state, "Port 1") == std::to_string(i));
+            if (i == 3)
+                places.push_back(walker.input(InterruptInput{ 5, true }));
+            places.push_back(walker.forward(StepSize::MOVEMENT));
+        }
+        CHECK(places.back().state.status == RunStatus::FINISHED);
+        CHECK(value_of(places.back().state, "Register ICODE") == "5");   // the interrupt was performed
+        if (places.back().screen.last_target.empty())
+            places.erase(places.end() - 2);
+
+        bool same = true;
+        for (std::size_t i = places.size() - 1; i-- > 0; )
+            same = same && walker.back(StepSize::MOVEMENT) == places[i];
+        CHECK(same);
+        CHECK(value_of(walker.place().state, "Port 1") == "0");
+    }
+
+    void a_port_and_an_interrupt()
+    {
+        Walker walker(program_with("SHL"));
+        const auto text_of = [&walker](const HandInput& input) {
+            walker.remote.events.clear();
+            walker.remote.send<ChangeByHandCommand>(input);
+            walker.remote.state();
+            const auto changes = only<ChangedByHand>(walker.remote.events);
+            return changes.empty() ? std::string() : changes[0].text;
+        };
+        CHECK(text_of(PortInput{ 3, 255 }) == "Port 3 is changed by hand: 255");
+        CHECK(value_of(walker.remote.state(), "Port 3") == "255");
+        CHECK(text_of(InterruptInput{ 7, true }) == "Interrupt 7 is set by hand");
+        CHECK(value_of(walker.remote.state(), "Register INT") == std::string(7, '0') + "1" + std::string(248, '0'));
+        CHECK(text_of(InterruptInput{ 7, false }) == "Interrupt 7 is cancelled by hand");
+        CHECK(value_of(walker.remote.state(), "Register INT") == std::string(256, '0'));
+
+        // wrong ones and those that change nothing are ignored
+        for (const HandInput& input : std::vector<HandInput>{ PortInput{ 4, 1 }, PortInput{ -1, 1 }, PortInput{ 0, 256 },
+                PortInput{ 0, -1 }, PortInput{ 3, 255 }, InterruptInput{ 256, true }, InterruptInput{ -1, true }, InterruptInput{ 7, false } })
+            CHECK(text_of(input).empty());
+
+        walker.forward(StepSize::COMMAND);
+        CHECK(value_of(walker.back(StepSize::COMMAND).state, "Port 3") == "255");   // it was before the start
+    }
+
+    /** @brief They come while the program runs, and the run goes on. */
+    void ports_and_interrupts_during_a_run()
+    {
+        Walker walker("100\n4\n5 200\n100 IN 1\n101 JMP 100\n200 IRET");
+        walker.forward(StepSize::COMMAND);
+        walker.remote.send<SetDelayCommand>(endless);
+        walker.remote.events.clear();
+        walker.remote.send<RunCommand>();
+        CHECK(walker.remote.wait([](const Event& event) { return std::holds_alternative<MovementEvent>(event); }));
+        walker.screen.show(walker.remote.events);
+        const Place before = walker.place();
+        Place place = walker.input(PortInput{ 1, 9 });
+        CHECK(place.state.status == RunStatus::RUNNING && value_of(place.state, "Port 1") == "9");
+        CHECK(place.state.tickCount == before.state.tickCount && place.screen.tick == before.screen.tick);
+        place = walker.input(InterruptInput{ 5, true });
+        CHECK(place.state.status == RunStatus::RUNNING);
+
+        walker.remote.send<PauseCommand>();
+        CHECK(walker.back(StepSize::MOVEMENT).state.status == RunStatus::PAUSED);
+        CHECK(value_of(walker.place().state, "Register INT") == std::string(256, '0'));
+        CHECK(value_of(walker.back(StepSize::MOVEMENT).state, "Port 1") == "0");
+
+        // at full speed, a program that never ends. The queue is short, so that it is read quickly.
+        Remote fast("100\n4\n5 200\n100 IN 1\n101 JMP 100\n200 IRET", 1000);
+        fast.send<RunCommand>();
+        for (int i = 1; i <= 50; ++i)
+        {
+            fast.send<ChangeByHandCommand>(PortInput{ 1, i });
+            fast.send<ChangeByHandCommand>(InterruptInput{ 5, true });
+        }
+        const auto end = std::chrono::steady_clock::now() + patience;
+        StateEvent state;
+        do
+        {
+            fast.events.clear();
+            state = fast.state();
+        } while ((value_of(state, "Register A") != "50" || value_of(state, "Register ICODE") != "5") && std::chrono::steady_clock::now() < end);
+        CHECK(state.status == RunStatus::RUNNING);
+        CHECK(value_of(state, "Port 1") == "50" && value_of(state, "Register A") == "50" && value_of(state, "Register ICODE") == "5");
+    }
+
+    /** @brief A step that is going on still ends where it should. */
+    void an_input_during_a_step()
+    {
+        for (StepSize size : { StepSize::TICK, StepSize::COMMAND })
+            for (int before = 0; before < 8; ++before)
+            {
+                Walker model(program_with("SHL"));
+                Walker walker(program_with("SHL"));
+                for (Walker* each : { &model, &walker })
+                {
+                    each->forward(StepSize::COMMAND);
+                    for (int i = 0; i < before; ++i)
+                        each->forward(StepSize::TICK);
+                }
+                const Place expected = model.forward(size);
+
+                walker.remote.send<SetDelayCommand>(20ms);
+                walker.remote.send<ForwardCommand>(size);
+                walker.remote.send<ChangeByHandCommand>(PortInput{ 2, 77 });
+                walker.remote.send<ChangeByHandCommand>(PortInput{ 3, 78 });
+                StateEvent state;
+                do
+                    state = walker.remote.state();
+                while (state.status == RunStatus::RUNNING);
+                CHECK(state.tickCount == expected.state.tickCount && state.time == expected.state.time);
+                CHECK(value_of(state, "Port 2") == "77" && value_of(state, "Port 3") == "78");
+            }
+    }
+
     void run_after_going_back()
     {
         Walker walker(program_with("STA 0 200"));
@@ -399,6 +656,16 @@ void test_history()
     a_pause_between_ticks();
     not_while_it_runs();
     the_address_of_the_command();
+    changes_by_hand_belong_to_the_history();
+    a_change_in_the_middle_of_a_tick();
+    a_change_survives_steps_back();
+    a_change_while_a_tick_only_waits();
+    a_change_before_the_start_and_during_a_run();
+    clearing_many_cells();
+    ports_and_interrupts_belong_to_the_history();
+    a_port_and_an_interrupt();
+    ports_and_interrupts_during_a_run();
+    an_input_during_a_step();
     run_after_going_back();
     only_the_last_ticks_are_kept();
 }

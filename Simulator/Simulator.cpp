@@ -1,4 +1,6 @@
 #include "Simulator.h"
+#include "../Assembler Program/InstructionTable.h"
+#include <algorithm>
 #include <cstdint>
 #include <exception>
 #include <utility>
@@ -9,6 +11,60 @@ namespace
   ElementValue copyElement(const ComputerLogicElement &element)
   {
     return { element.getElementName(), element.getValueText(), element.getBitsText() };
+  }
+
+
+  // For the log: "Cell 98 is changed by hand: LDA 0 5"
+  std::string describe(const std::vector<AssemblerLine> &cells)
+  {
+    const bool isCleared = std::all_of(cells.begin(), cells.end(),
+      [](const AssemblerLine &cell) { return cell.content.isEmpty(); });
+    const std::string change = isCleared ? "cleared by hand" : "changed by hand";
+
+    if (cells.size() > 1)
+      return std::to_string(cells.size()) + " cells are " + change;
+    return "Cell " + std::to_string(cells[0].location) + " is " + change +
+      (isCleared ? "" : ": " + InstructionTable::getText(cells[0].content));
+  }
+
+
+  std::string describe(const PortInput &input)
+  {
+    return "Port " + std::to_string(input.port) + " is changed by hand: " + std::to_string(input.value);
+  }
+
+
+  std::string describe(const InterruptInput &input)
+  {
+    return "Interrupt " + std::to_string(input.number) + (input.isWaiting ? " is set by hand" : " is cancelled by hand");
+  }
+
+
+  // These put the input into the computer and return the elements that have changed
+
+  std::vector<ElementValue> write(Computer &computer, const std::vector<AssemblerLine> &cells)
+  {
+    std::vector<ElementValue> values;
+    for (const AssemblerLine &cell : cells)
+    {
+      computer.m_Memory.setCellValue(cell.location, cell.content);
+      values.push_back(copyElement(computer.m_Memory.getCell(cell.location)));
+    }
+    return values;
+  }
+
+
+  std::vector<ElementValue> write(Computer &computer, const PortInput &input)
+  {
+    computer.getPort(input.port).setValue(Word::fromNumber(input.value));
+    return { copyElement(computer.getPort(input.port)) };
+  }
+
+
+  std::vector<ElementValue> write(Computer &computer, const InterruptInput &input)
+  {
+    computer.m_RegINT.setValue(input.number, input.isWaiting);
+    return { copyElement(computer.m_RegINT) };
   }
 }
 
@@ -48,6 +104,9 @@ void Simulator::work()
       isSilent = false;
       newProgram.reset();
       target.reset();
+      inputToWrite.reset();
+      goalAfterReplay = Goal::NONE;
+      changesToReplay.clear();
       history.clear();
       program.reset();
       stopAt(RunStatus::EMPTY);
@@ -72,15 +131,31 @@ bool Simulator::executeCommand(std::unique_ptr<Command> command)
 
 // Commands are executed as soon as they come, also during a delay. So they
 // never gather in the queue, and a pause does not wait for its turn.
+// But when the time has come, only those that are already here are executed: the
+// other side may send without a break, and that must not stop the computer.
 void Simulator::waitForTurn()
 {
+  std::optional<std::size_t> commandsLeft;   // is counted when the time has come
+
   while (!isInterrupted() && goal != Goal::REPLAY)
   {
-    if (goal == Goal::NONE)
-      executeCommand(channel.commands.waitPop().value_or(nullptr));
-    else if (!executeCommand(channel.commands.waitPopFor(clock.getTimeLeft()).value_or(nullptr)) &&
-             clock.getTimeLeft().count() == 0)
+    const std::chrono::milliseconds timeLeft = clock.getTimeLeft();
+    if (goal == Goal::NONE || timeLeft.count() > 0)
+    {
+      commandsLeft.reset();
+      executeCommand((goal == Goal::NONE ? channel.commands.waitPop() : channel.commands.waitPopFor(timeLeft)).value_or(nullptr));
+      continue;
+    }
+
+    if (!commandsLeft)
+      commandsLeft = channel.commands.getSize();
+    if (*commandsLeft == 0)
+    {
+      isClosing = channel.commands.isClosed();
       return;
+    }
+    --*commandsLeft;
+    executeCommand(channel.commands.tryPop().value_or(nullptr));
   }
 }
 
@@ -90,6 +165,8 @@ void Simulator::performTick()
   if (program->isStopped())
   {
     prepare();
+    if (goal == Goal::REPLAY && !isInterrupted())
+      finishReplay();
     if (isInterrupted() || goal == Goal::NONE)
       return;
   }
@@ -110,10 +187,14 @@ void Simulator::performTick()
 
   if (program->isStopped())
     stopAt(RunStatus::FINISHED);
-  else if (goal == Goal::TICK || goal == Goal::REPLAY || (goal == Goal::COMMAND && isCommandOver()))
+  else if (goal == Goal::REPLAY)
+    finishReplay();
+  else if (goal == Goal::TICK || (goal == Goal::COMMAND && isCommandOver()))
     stopAt(RunStatus::PAUSED);
   else
     sendWaitingEvents();
+
+  replayChanges(true);
 }
 
 
@@ -122,8 +203,11 @@ void Simulator::prepare()
 {
   remember(true);
   program->start();
-  if (!isInterrupted())
-    history.getLast().isOver = true;
+  if (isInterrupted())
+    return;
+
+  history.getLast().isOver = true;
+  replayChanges(true);
 }
 
 
@@ -150,6 +234,15 @@ void Simulator::remember(bool isPreparation)
 void Simulator::goBack()
 {
   const History::Moment moment = *std::exchange(target, std::nullopt);
+  const HistoryStep &step = history.getStep(moment.step);
+  const bool isBeginning = step.isPreparation && moment.movements == 0;
+  changesToReplay.assign(step.changes.begin(), step.changes.begin() + moment.changes);
+  isWholeStepReplayed = step.isOver && moment.movements == step.movements;
+  if (inputToWrite && !isBeginning)
+  {
+    changesToReplay.push_back({ std::move(*inputToWrite), moment.movements, step.isOver });
+    inputToWrite.reset();
+  }
 
   waitingEvents.clear();
   isSilent = true;
@@ -161,18 +254,82 @@ void Simulator::goBack()
   }
   isSilent = false;
 
-  if (moment.movements == 0 && program->isStopped())   // the beginning, there is nothing to repeat
+  if (isBeginning)   // there is nothing to repeat
   {
     setStatus(RunStatus::READY);
     sendState();
+    if (inputToWrite)
+      writeByHand(*std::exchange(inputToWrite, std::nullopt), true);
+    if (goalAfterReplay != Goal::NONE)
+      setGoal(std::exchange(goalAfterReplay, Goal::NONE));
     return;
   }
 
   channel.events.push(TicksCancelled{ program->isStopped() ? 0 : program->getControlUnit().getTickCount() + 1 });
-  setStatus(RunStatus::PAUSED);
+  if (goalAfterReplay == Goal::NONE)
+    setStatus(RunStatus::PAUSED);
   sendState();
   movementsToReplay = moment.movements;
   goal = Goal::REPLAY;
+}
+
+
+// A run that was going on goes on
+void Simulator::finishReplay()
+{
+  if (goalAfterReplay == Goal::NONE)
+    stopAt(RunStatus::PAUSED);
+  else
+  {
+    sendWaitingEvents();
+    goal = std::exchange(goalAfterReplay, Goal::NONE);
+  }
+}
+
+
+void Simulator::writeByHand(HandInput input, bool isAfterStep)
+{
+  isSilent = true;
+  std::vector<ElementValue> values = std::visit([this](const auto &concrete) { return write(computer, concrete); }, input);
+  isSilent = false;
+
+  std::string text = std::visit([](const auto &concrete) { return describe(concrete); }, input);
+  channel.events.push(ChangedByHand{ std::move(text), std::move(values), input });
+  if (!history.isEmpty())
+    history.getLast().changes.push_back({ std::move(input), history.getLast().movements, isAfterStep });
+}
+
+
+bool Simulator::leaveOnlyChanges(HandInput &input) const
+{
+  if (const auto *port = std::get_if<PortInput>(&input))
+    return port->port >= 0 && port->port < PORT_COUNT && port->value >= 0 && port->value < (1 << PORT_VALUE_SIZE) &&
+           computer.getPort(port->port).getNumber() != port->value;
+
+  if (const auto *interrupt = std::get_if<InterruptInput>(&input))
+    return interrupt->number >= 0 && interrupt->number < INT_REG_SIZE &&
+           computer.m_RegINT.getValue(interrupt->number) != interrupt->isWaiting;
+
+  auto &cells = std::get<std::vector<AssemblerLine>>(input);
+  const auto isSame = [this](const AssemblerLine &cell)
+  {
+    return computer.m_Memory.getCell(cell.location).getValue() == cell.content;
+  };
+  cells.erase(std::remove_if(cells.begin(), cells.end(), isSame), cells.end());
+  return !cells.empty();
+}
+
+
+// The changes that were made at this place when the step was done for the first time
+void Simulator::replayChanges(bool isAfterStep)
+{
+  while (!changesToReplay.empty() && changesToReplay.front().isAfterStep == isAfterStep &&
+         changesToReplay.front().movementsBefore == history.getLast().movements)
+  {
+    HandChange change = std::move(changesToReplay.front());
+    changesToReplay.pop_front();
+    writeByHand(std::move(change.input), isAfterStep);
+  }
 }
 
 
@@ -187,6 +344,9 @@ void Simulator::loadNewProgram()
 {
   waitingEvents.clear();
   target.reset();
+  inputToWrite.reset();
+  goalAfterReplay = Goal::NONE;
+  changesToReplay.clear();
   history.clear();
   isSilent = true;
   program.reset();   // before the new one: it removes its observers from the computer
@@ -254,6 +414,32 @@ void Simulator::back(StepSize size)
 }
 
 
+void Simulator::changeByHand(HandInput input)
+{
+  // Ports and interrupts come from the outside, so they may come at any time
+  const bool isMemory = std::holds_alternative<std::vector<AssemblerLine>>(input);
+  if (status == RunStatus::EMPTY || (status == RunStatus::RUNNING && isMemory) || !leaveOnlyChanges(input))
+    return;
+
+  if (history.isEmpty() || history.getLast().isOver)
+  {
+    writeByHand(std::move(input), true);
+    return;
+  }
+
+  // In the middle of a tick the next movement is already prepared with the old values.
+  // So the tick begins again, and the change is made at the same place of it.
+  target = history.findCurrent();
+  if (target)
+  {
+    inputToWrite = std::move(input);
+    goalAfterReplay = goal;
+  }
+  else
+    channel.events.push(HistoryEnded{ history.getSize() });
+}
+
+
 void Simulator::setDelay(std::chrono::milliseconds delay)
 {
   clock.setDelay(delay);
@@ -317,9 +503,12 @@ void Simulator::onElementChanged(const ComputerLogicElement &element)
   channel.events.push(MovementEvent{ std::exchange(sources, {}), copyElement(element) });
   history.getLast().movements++;
   clock.movementDone();
+  replayChanges(false);
 
-  if (goal == Goal::MOVEMENT || (goal == Goal::REPLAY && history.getLast().movements == movementsToReplay))
+  if (goal == Goal::MOVEMENT)
     stopAt(RunStatus::PAUSED);
+  else if (goal == Goal::REPLAY && !isWholeStepReplayed && history.getLast().movements == movementsToReplay)
+    finishReplay();
 }
 
 

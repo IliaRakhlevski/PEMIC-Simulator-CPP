@@ -5,6 +5,7 @@
 class ComputerView;
 class ControlPanel;
 class EditorPanel;
+class QAction;
 class QDockWidget;
 class LogView;
 class RunController;
@@ -29,6 +30,8 @@ private:
   void createMenu();
   void connectController();
   void compile();
+  void updateSaveReport();
+  void saveReport();
 
   RunController &controller;
 
@@ -38,4 +41,5 @@ private:
   ControlPanel *m_control = nullptr;
   ComputerView *m_computer = nullptr;
   LogView *m_log = nullptr;
+  QAction *m_saveReport = nullptr;
 };

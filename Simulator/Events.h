@@ -1,5 +1,6 @@
 #pragma once
 #include "../Computer Logic Elements/ControlUnit.h"
+#include "HandInput.h"
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -76,7 +77,16 @@ struct StateEvent
 };
 
 
-// A step back. All that was told about this tick and the later ones does not count
+// The user has changed something by hand
+struct ChangedByHand
+{
+  std::string text;                     // for the log
+  std::vector<ElementValue> elements;   // the new values
+  HandInput input;                      // of the cells, only those that really changed
+};
+
+
+// A step back, or a change in the middle of a tick. All that was told about this tick and the later ones does not count
 // any more. A StateEvent follows, and then the tick is told again, up to the new place.
 struct TicksCancelled
 {
@@ -92,7 +102,7 @@ struct HistoryEnded
 
 
 using Event = std::variant<TextEvent, TickStarted, TickEnded, MovementEvent, StatusEvent, StateEvent,
-                           TicksCancelled, HistoryEnded>;
+                           ChangedByHand, TicksCancelled, HistoryEnded>;
 
 
 // At full speed there are millions of movements, and some of them may be lost.
@@ -100,5 +110,5 @@ using Event = std::variant<TextEvent, TickStarted, TickEnded, MovementEvent, Sta
 inline bool canBeLost(const Event &event)
 {
   return !std::holds_alternative<StatusEvent>(event) && !std::holds_alternative<StateEvent>(event) &&
-         !std::holds_alternative<TicksCancelled>(event);
+         !std::holds_alternative<ChangedByHand>(event) && !std::holds_alternative<TicksCancelled>(event);
 }

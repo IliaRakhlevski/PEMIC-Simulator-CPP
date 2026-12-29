@@ -1,9 +1,11 @@
 #include "RunController.h"
+#include "../../Computer Logic Elements/Computer.h"
 
 #include "../../Assembler Program/Compiler.h"
 
 #include <algorithm>
 #include <chrono>
+#include <map>
 #include <variant>
 
 
@@ -29,6 +31,9 @@ std::vector<CompileError> RunController::compile(const QString &text)
     return compiled.errors;
 
   program = std::move(compiled);
+  changesAfterEnd.clear();
+  ports.clear();
+  interrupts.clear();
   restart();
   return {};
 }
@@ -36,8 +41,17 @@ std::vector<CompileError> RunController::compile(const QString &text)
 
 void RunController::restart()
 {
-  if (program)
-    send<LoadCommand>(*program);
+  if (!program)
+    return;
+
+  for (const HandInput &input : std::exchange(changesAfterEnd, {}))
+    std::visit([this](const auto &concrete) { remember(concrete); }, input);
+
+  send<LoadCommand>(*program);
+  for (const auto &[port, value] : ports)
+    changePort(port, value);
+  for (const auto &[number, isWaiting] : interrupts)
+    changeInterrupt(number, isWaiting);
 }
 
 
@@ -70,6 +84,58 @@ void RunController::back(StepSize size)
 void RunController::setDelay(int milliseconds)
 {
   send<SetDelayCommand>(std::chrono::milliseconds(milliseconds));
+}
+
+
+void RunController::changeCell(int address, const QString &text)
+{
+  const CompiledCell cell = Compiler::getCompiledCell(text.toStdString());
+  if (cell.error.empty())
+    send<ChangeByHandCommand>(std::vector<AssemblerLine>{ { address, cell.content } });
+  else
+    emit operationChanged(QString("Cell %1 is not changed. '%2': %3").arg(address)
+      .arg(text.trimmed(), QString::fromStdString(cell.error)));
+}
+
+
+void RunController::clearMemory(int from, int to)
+{
+  std::vector<AssemblerLine> cells;
+  for (int address = std::min(from, to); address <= std::max(from, to); ++address)
+    cells.push_back({ address, Word() });
+  send<ChangeByHandCommand>(std::move(cells));
+}
+
+
+void RunController::changePort(int port, int value)
+{
+  const int largest = (1 << PORT_VALUE_SIZE) - 1;
+  if (value >= 0 && value <= largest)
+    send<ChangeByHandCommand>(PortInput{ port, value });
+  else
+    emit operationChanged(QString("Port %1 is not changed. %2: a port holds a number from 0 to %3")
+      .arg(port).arg(value).arg(largest));
+}
+
+
+void RunController::changeInterrupt(int number, bool isWaiting)
+{
+  send<ChangeByHandCommand>(InterruptInput{ number, isWaiting });
+}
+
+
+void RunController::remember(const std::vector<AssemblerLine> &cells)
+{
+  std::map<int, Word> memory;
+  for (const AssemblerLine &line : program->lines)
+    memory[line.location] = line.content;
+  for (const AssemblerLine &cell : cells)
+    memory[cell.location] = cell.content;
+
+  program->lines.clear();
+  for (const auto &[address, content] : memory)
+    if (!content.isEmpty())
+      program->lines.push_back({ address, content });
 }
 
 
@@ -106,6 +172,8 @@ void RunController::sendLog()
 void RunController::setStatus(RunStatus newStatus)
 {
   status = newStatus;
+  if (status != RunStatus::FINISHED)
+    changesAfterEnd.clear();
   emit statusChanged(status);
 }
 
@@ -174,6 +242,22 @@ void RunController::show(const StateEvent &event)
   }
   setStatus(event.status);
   emit stateReceived(event);
+}
+
+
+void RunController::show(const ChangedByHand &event)
+{
+  // Before the start and after the end the next run has the change too. During a run it is
+  // only an experiment with this run. After the end a step back can still cancel it.
+  if (status == RunStatus::READY)
+    std::visit([this](const auto &concrete) { remember(concrete); }, event.input);
+  else if (status == RunStatus::FINISHED)
+    changesAfterEnd.push_back(event.input);
+
+  const QString text = QString::fromStdString(event.text);
+  addToLog(text);
+  emit changedByHand(event);
+  emit operationChanged(text);
 }
 
 

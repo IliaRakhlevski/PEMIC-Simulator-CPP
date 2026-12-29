@@ -1,5 +1,7 @@
 #include "ControlPanel.h"
 
+#include "SwitchButton.h"
+
 #include <QCheckBox>
 #include <QFormLayout>
 #include <QGridLayout>
@@ -75,25 +77,35 @@ ControlPanel::ControlPanel(QWidget *parent) : QWidget(parent)
   speedLayout->addWidget(m_fastRun);
   speedLayout->addWidget(m_tickCount);
 
-  auto *memory = new QGroupBox("Memory");
-  auto *memoryLayout = new QFormLayout(memory);
-  memoryLayout->addRow("From", createAddressBox(100));
-  memoryLayout->addRow("To", createAddressBox(MAX_ADDRESS));
-  memoryLayout->addRow(createButton("Clear Memory", "Clear the cells From - To"));
-  memory->setEnabled(false);   // not connected yet
+  QSpinBox *from = createAddressBox(100);
+  QSpinBox *to = createAddressBox(MAX_ADDRESS);
+  QPushButton *clear = createButton("Clear Memory", "Clear the cells From - To");
+  connect(clear, &QPushButton::clicked, this, [this, from, to] { emit clearMemoryClicked(from->value(), to->value()); });
 
-  m_editCode = createButton("Edit Code", "Show the assembler editor");
+  m_memory = new QGroupBox("Memory");
+  auto *memoryLayout = new QFormLayout(m_memory);
+  memoryLayout->addRow("From", from);
+  memoryLayout->addRow("To", to);
+  memoryLayout->addRow(clear);
+
+  auto *showBits = new SwitchButton("Text", "Bits");
+  showBits->setAccessibleName("Show bits");
+  showBits->setToolTip("How to show registers, ports, buses and memory");
+  connect(showBits, &SwitchButton::toggled, this, &ControlPanel::showBitsToggled);
+
+  auto *view = new QGroupBox("Show values as");
+  auto *viewLayout = new QVBoxLayout(view);
+  viewLayout->addWidget(showBits, 0, Qt::AlignHCenter);
+
+  m_editCode = createButton("Edit Code", "Show the assembly editor (Ctrl+E)");
   connect(m_editCode, &QPushButton::clicked, this, &ControlPanel::editCodeClicked);
-
-  QPushButton *setEvents = createButton("Set Events", "Interrupts and values of the ports");
-  setEvents->setEnabled(false);   // not connected yet
 
   auto *layout = new QVBoxLayout(this);
   layout->addWidget(run);
   layout->addWidget(speed);
-  layout->addWidget(memory);
+  layout->addWidget(view);
+  layout->addWidget(m_memory);
   layout->addWidget(m_editCode);
-  layout->addWidget(setEvents);
   layout->addStretch(1);
 
   showDelay();
@@ -167,6 +179,7 @@ void ControlPanel::setStatus(RunStatus status)
   const bool canGo = status == RunStatus::READY || status == RunStatus::PAUSED;
   m_run->setEnabled(canGo || status == RunStatus::FINISHED);
   m_pause->setEnabled(status == RunStatus::RUNNING);
+  m_memory->setEnabled(canGo || status == RunStatus::FINISHED);
   for (QPushButton *forward : m_forward)
     forward->setEnabled(canGo);
   for (QPushButton *back : m_back)

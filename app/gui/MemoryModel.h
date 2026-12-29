@@ -12,9 +12,11 @@ class MemoryModel : public QAbstractTableModel
   Q_OBJECT
 
 public:
-  MemoryModel(int size, const QString &emptyText, QObject *parent = nullptr);
+  MemoryModel(int size, const QString &emptyText, const QString &toolTip, QObject *parent = nullptr);
 
-  void setCell(int address, const QString &text);
+  void setCell(int address, const QString &text, const QString &bits = QString());
+  void setShowBits(bool showBits);     // but a cell is always edited as text
+  void setEditable(bool isEditable);   // the second column
   void clear();
 
   void setCurrent(int address);   // the command that is performed
@@ -24,14 +26,29 @@ public:
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
   int columnCount(const QModelIndex &parent = QModelIndex()) const override;
   QVariant data(const QModelIndex &index, int role) const override;
+  Qt::ItemFlags flags(const QModelIndex &index) const override;
+  bool setData(const QModelIndex &index, const QVariant &value, int role) override;
+
+signals:
+  // The model does not change by itself: the new value comes from the computer
+  void edited(int address, const QString &text);
 
 private:
+  struct Cell
+  {
+    QString text;
+    QString bits;
+  };
+
   void updateRows(int first, int last);
 
   int m_size;
   QString m_emptyText;
-  QMap<int, QString> m_cells;
+  QString m_toolTip;
+  QMap<int, Cell> m_cells;
 
+  bool m_showBits = false;
+  bool m_isEditable = false;
   int m_current = -1;
   int m_firstLit = -1;
   int m_lastLit = -1;

@@ -1,5 +1,6 @@
 #include "EditorPanel.h"
 
+#include "SaveFile.h"
 #include "SyntaxHighlighter.h"
 
 #include <QDir>
@@ -12,7 +13,6 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QSaveFile>
 #include <QSplitter>
 #include <QTextBlock>
 #include <QTextDocument>
@@ -190,23 +190,10 @@ void EditorPanel::open()
 
 bool EditorPanel::save()
 {
-  QFileDialog dialog(this, "Save Program", QString(), FILE_FILTER);
-  dialog.setAcceptMode(QFileDialog::AcceptSave);   // asks before it replaces a file
-  dialog.setDefaultSuffix("asm");
-  if (!m_file.isEmpty())
-    dialog.setDirectory(QFileInfo(m_file).path());
-  dialog.selectFile(m_file.isEmpty() ? "Program.asm" : QFileInfo(m_file).fileName());
-  if (dialog.exec() != QDialog::Accepted)
+  const QString path = saveToFile(this, "Save Program", FILE_FILTER, m_file.isEmpty() ? "Program.asm" : m_file, getProgram());
+  if (path.isEmpty())
     return false;
 
-  // The old file is replaced only when the new one is completely written
-  const QString path = dialog.selectedFiles().first();
-  QSaveFile file(path);
-  if (!file.open(QIODevice::WriteOnly | QIODevice::Text) || file.write(getProgram().toUtf8()) < 0 || !file.commit())
-  {
-    QMessageBox::warning(this, "Save Program", "Cannot save the file:\n" + file.errorString());
-    return false;
-  }
   setFile(path);
   return true;
 }

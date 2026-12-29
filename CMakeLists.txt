@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.15)
 project(pemic_simulator LANGUAGES CXX)
+if(WIN32)
+    enable_language(RC)
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -59,6 +62,9 @@ target_link_libraries(pemic_core PUBLIC Threads::Threads)
 # --- the console program ---
 add_executable(pemic_simulator Source.cpp)
 target_link_libraries(pemic_simulator PRIVATE pemic_core)
+if(WIN32)
+    target_sources(pemic_simulator PRIVATE app/icons/icon.rc)
+endif()
 
 # --- tests ---
 enable_testing()

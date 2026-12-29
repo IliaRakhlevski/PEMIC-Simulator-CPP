@@ -11,7 +11,7 @@ class QPlainTextEdit;
 class QPushButton;
 
 
-// The assembler editor with the messages of the compiler under it
+// The assembly editor with the messages of the compiler under it
 class EditorPanel : public QWidget
 {
   Q_OBJECT

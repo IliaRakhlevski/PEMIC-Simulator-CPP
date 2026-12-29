@@ -127,6 +127,16 @@ namespace {
         CHECK(lines_of("100\n1\n100 HLT\n").empty());
     }
 
+    /** @brief One cell is compiled by the same rules, without its address. */
+    void test_compiled_cell()
+    {
+        CHECK(Compiler::getCompiledCell(" LDA  1 99 ").content == Word::fromCommand(Opcode::LDA, true, 99));
+        CHECK(Compiler::getCompiledCell("-5").content == Word::fromNumber(-5));
+        CHECK(Compiler::getCompiledCell("  ").content.isEmpty() && Compiler::getCompiledCell("").error.empty());
+        CHECK(Compiler::getCompiledCell("LDQ 5").error == "First operand must be command");
+        CHECK(!Compiler::getCompiledCell("8388608").error.empty());
+    }
+
     /** @brief How many operands each of the 20 commands accepts, as in the C# version. */
     void test_operand_formats()
     {
@@ -322,6 +332,7 @@ void test_errors()
     test_jump_messages();
     test_compiler_errors();
     test_error_lines();
+    test_compiled_cell();
     test_operand_formats();
     test_jump_reasons();
     test_number_range();

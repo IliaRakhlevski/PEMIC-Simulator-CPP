@@ -7,6 +7,7 @@
 
 class QCheckBox;
 class QGridLayout;
+class QGroupBox;
 class QLabel;
 class QPushButton;
 class QSlider;
@@ -33,6 +34,8 @@ signals:
   void backClicked(StepSize size);
   void delayChanged(int milliseconds);
   void editCodeClicked();
+  void showBitsToggled(bool showBits);
+  void clearMemoryClicked(int from, int to);
 
 private:
   QGridLayout* createSteps();
@@ -44,6 +47,7 @@ private:
   QVector<QPushButton*> m_forward;
   QVector<QPushButton*> m_back;
   QSlider *m_delay = nullptr;
+  QGroupBox *m_memory = nullptr;
   QCheckBox *m_fastRun = nullptr;
   QLabel *m_delayText = nullptr;
   QLabel *m_tickCount = nullptr;

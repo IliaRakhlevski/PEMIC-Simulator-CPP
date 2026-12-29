@@ -6,6 +6,7 @@
 #include "Clock.h"
 #include "History.h"
 #include <cstddef>
+#include <deque>
 #include <memory>
 #include <optional>
 #include <string>
@@ -42,6 +43,7 @@ private:
   void pause() override;
   void forward(StepSize size) override;
   void back(StepSize size) override;
+  void changeByHand(HandInput input) override;
   void setDelay(std::chrono::milliseconds delay) override;
   void sendState() override;
 
@@ -58,6 +60,10 @@ private:
   void loadNewProgram();
   void goBack();
   void remember(bool isPreparation);
+  void finishReplay();
+  bool leaveOnlyChanges(HandInput &input) const;   // false if nothing would change
+  void writeByHand(HandInput input, bool isAfterStep);
+  void replayChanges(bool isAfterStep);
 
   bool isInterrupted() const { return isClosing || newProgram || target; }
   bool isCommandOver() const;
@@ -73,8 +79,12 @@ private:
   std::unique_ptr<ProgramRunning> program;
   std::optional<CompiledProgram> newProgram;   // waits for the end of the current tick
   std::optional<History::Moment> target;       // where to go back to, waits for the same
+  std::optional<HandInput> inputToWrite;       // by hand, when the target is reached
+  Goal goalAfterReplay = Goal::NONE;           // to go on with a run that was going on
   History history;
   int movementsToReplay = 0;
+  bool isWholeStepReplayed = false;
+  std::deque<HandChange> changesToReplay;
   Goal goal = Goal::NONE;
   RunStatus status = RunStatus::EMPTY;
   bool isClosing = false;
