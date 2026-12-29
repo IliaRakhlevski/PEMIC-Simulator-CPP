@@ -593,15 +593,14 @@ void ComputerView::paintEvent(QPaintEvent *)
   drawBlock(painter, CPU, "CPU", BLOCK);
   drawBlock(painter, ALU, "ALU", ALU_BLOCK);
   drawBlock(painter, MEMORY, "MEMORY", BLOCK);
-  drawBlock(painter, INTERRUPTS, "INT", BLOCK);
   drawTicks(painter);
 
   for (const Cell &cell : m_cells)
     drawCell(painter, cell);
 
-  painter.setPen(Qt::black);
-  painter.setFont(getFont(16, true));
-  painter.drawText(toWidget(IR.translated(0, -52)), Qt::AlignHCenter | Qt::AlignBottom, "IR");
+  // These registers are not one cell: INT is a table, IR has three fields with their own names
+  drawName(painter, INTERRUPTS, "INT");
+  drawName(painter, IR.translated(0, -24), "IR");
 
   painter.setPen(OPERATION_TEXT);
   painter.setFont(getFont(24, true));
@@ -635,11 +634,17 @@ void ComputerView::drawCell(QPainter &painter, const Cell &cell) const
   painter.setFont(getFont(16, isLit));
   painter.drawText(toWidget(cell.place), Qt::AlignCenter, m_showBits ? getBitLines(cell) : cell.value);
 
-  // The label may be wider than the cell
+  drawName(painter, cell.place, cell.label);
+}
+
+
+// Only the big blocks have bold names, a register or a bus has a plain one
+void ComputerView::drawName(QPainter &painter, const QRectF &place, const QString &name) const
+{
+  // The name may be wider than the place
   painter.setPen(Qt::black);
   painter.setFont(getFont(15));
-  painter.drawText(toWidget(cell.place.adjusted(-30, -24, 30, -cell.place.height())),
-    Qt::AlignHCenter | Qt::AlignBottom, cell.label);
+  painter.drawText(toWidget(place.adjusted(-30, -24, 30, -place.height())), Qt::AlignHCenter | Qt::AlignBottom, name);
 }
 
 

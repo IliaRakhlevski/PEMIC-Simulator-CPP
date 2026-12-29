@@ -82,6 +82,7 @@ private:
   QFont getFont(double height, bool bold = false) const;
   QFont getTableFont(const QTableView *table) const;
   void drawBlock(QPainter &painter, const QRectF &place, const QString &title, const QColor &color) const;
+  void drawName(QPainter &painter, const QRectF &place, const QString &name) const;
   void drawCell(QPainter &painter, const Cell &cell) const;
   void drawTicks(QPainter &painter) const;
 
