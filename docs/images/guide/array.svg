@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" font-family="Segoe UI, Arial, sans-serif" font-size="18" text-anchor="middle">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d6002a"/></marker></defs>
+  <rect width="640" height="230" fill="white"/>
+  <g stroke="#4682b4" stroke-width="2" fill="lightskyblue">
+    <rect x="70" y="50" width="100" height="46"/><rect x="170" y="50" width="100" height="46"/><rect x="270" y="50" width="100" height="46"/><rect x="370" y="50" width="100" height="46"/><rect x="470" y="50" width="100" height="46"/>
+  </g>
+  <g fill="#555"><text x="120" y="38">120</text><text x="220" y="38">121</text><text x="320" y="38">122</text><text x="420" y="38">123</text><text x="520" y="38">124</text></g>
+  <text x="120" y="80">5</text><text x="220" y="80">8</text><text x="320" y="80">2</text><text x="420" y="80">10</text><text x="520" y="80">7</text>
+  <path d="M120 150V100" stroke="#d6002a" stroke-width="3" fill="none" marker-end="url(#a)"/>
+  <g stroke="#d6002a" stroke-width="2" stroke-dasharray="5 5" fill="none" marker-end="url(#a)"><path d="M135 150C160 125 215 135 219 101"/><path d="M235 150C260 125 315 135 319 101"/><path d="M335 150C360 125 415 135 419 101"/><path d="M435 150C460 125 515 135 519 101"/></g>
+  <text x="120" y="175" fill="#d6002a" font-weight="bold">X = 120</text>
+  <text x="380" y="175" fill="#555">then 121, 122, 123, 124</text>
+  <text x="320" y="214"><tspan font-weight="bold">ADD 1 0</tspan> takes the number from cell 0 + X</text>
+</svg>
