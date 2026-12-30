@@ -74,7 +74,7 @@ computers.
 
 ### 1.2 The whole machine
 
-<img src="../app/help/pictures/computer.png" width="600" alt="Three parts: I/O with four ports, the CPU with registers and the ALU, and the memory with commands and numbers. Buses connect them">
+<img src="../../app/help/pictures/computer.png" width="600" alt="Three parts: I/O with four ports, the CPU with registers and the ALU, and the memory with commands and numbers. Buses connect them">
 
 Think of a cook in a kitchen:
 
@@ -93,7 +93,7 @@ in 1945. Most computers are still built on this idea.
 
 ### 1.3 The memory
 
-<img src="images/guide/memory.png" width="540" alt="The memory: every cell has an address and holds a number, a command or nothing">
+<img src="../images/guide/memory.png" width="540" alt="The memory: every cell has an address and holds a number, a command or nothing">
 
 The memory has 32768 cells. Every cell has a number, its **address**, from 0 to 32767. In a cell there is one value: a
 number or a command.
@@ -101,7 +101,7 @@ number or a command.
 Everything in a computer is made of **bits**. A bit is the smallest piece of information: 0 or 1. A cell has 24 bits, which is
 enough for a number from -8388608 to 8388607, or for one command:
 
-<img src="../app/help/pictures/command-bits.png" width="600" alt="LDA 0 98 in bits: 8 bits for the command, 1 bit for the mode, 15 bits for the address">
+<img src="../../app/help/pictures/command-bits.png" width="600" alt="LDA 0 98 in bits: 8 bits for the command, 1 bit for the mode, 15 bits for the address">
 
 The memory itself does not know what is in a cell. For it both are just 24 bits.
 
@@ -130,7 +130,7 @@ one value together are called a **bus**. There are three of them:
 | **Read/Write** | 1 bit | 1: give me the value, 0: take this value |
 | **Data** | 24 bits | the value itself |
 
-<img src="../app/help/pictures/buses.png" width="600" alt="To read cell 98 the CPU sends the address 98 and 1, and the memory answers with 2000. To write, the CPU sends the address, 0 and the data">
+<img src="../../app/help/pictures/buses.png" width="600" alt="To read cell 98 the CPU sends the address 98 and 1, and the memory answers with 2000. To write, the CPU sends the address, 0 and the data">
 
 Three more buses lead to the ports. There the address is the number of a port, and only the lowest 8 bits of the data bus are
 used.
@@ -139,7 +139,7 @@ used.
 
 A register is a place for one value inside the CPU. There are only a few, and each has its own job.
 
-<img src="images/guide/registers.png" width="460" alt="The CPU with six numbered registers">
+<img src="../images/guide/registers.png" width="460" alt="The CPU with six numbered registers">
 
 | | Register | Size | What it is for |
 |---|---|---|---|
@@ -169,7 +169,7 @@ A program works only with **A** and **X**. The CPU uses the others by itself. Tw
 **ALU** is short for Arithmetic Logic Unit. It is the calculator of the computer. The rest of the CPU only moves values from
 place to place, and a new number can be made only here.
 
-<img src="../app/help/pictures/alu.png" width="600" alt="A = 2000 and MBR = 1000 go into the ALU, ADD makes Result = 3000 and the flags S, C, Z, O">
+<img src="../../app/help/pictures/alu.png" width="600" alt="A = 2000 and MBR = 1000 go into the ALU, ADD makes Result = 3000 and the flags S, C, Z, O">
 
 It has three registers of its own, 24 bits each:
 
@@ -189,7 +189,7 @@ In the window the ALU always shows bits, because it works with them.
 
 A flag is one bit that says **yes** (1) or **no** (0).
 
-<img src="images/guide/flags.png" width="320" alt="The flags: E and F above, M, Z, O, C and S below">
+<img src="../images/guide/flags.png" width="320" alt="The flags: E and F above, M, Z, O, C and S below">
 
 **1. What the last calculation was like.** The ALU changes four of them after every calculation:
 
@@ -223,7 +223,7 @@ end of FETCH E is already 1 and F is not yet 0: for a moment both are 1. Look at
 Now all the parts together. The CPU does the same two things again and again: it takes a command (FETCH) and performs it
 (EXECUTE). Each of them is called a **cycle**.
 
-<img src="../app/help/pictures/cycles.png" width="600" alt="FETCH and EXECUTE follow one another. If an interrupt waits, the INTERRUPT cycle comes between them">
+<img src="../../app/help/pictures/cycles.png" width="600" alt="FETCH and EXECUTE follow one another. If an interrupt waits, the INTERRUPT cycle comes between them">
 
 A computer has a clock, and at every **tick** of it something is done. A cycle has four ticks: t0, t1, t2, t3. So one command
 takes **8 ticks: 4 to fetch it and 4 to execute it.** This is `ADD 99` from cell 102:
@@ -507,7 +507,7 @@ cell.
 **What it does.** *Shift Left.* All the bits of A move one place to the left, and a 0 comes in on the right. When you write a 0
 after a decimal number, it becomes 10 times greater. With bits it becomes 2 times greater.
 
-<img src="../app/help/pictures/shift.png" width="600" alt="000101, which is 5, becomes 001010, which is 10. The left bit goes to the flag C">
+<img src="../../app/help/pictures/shift.png" width="600" alt="000101, which is 5, becomes 001010, which is 10. The left bit goes to the flag C">
 
 **When you need it.** To multiply by 2, 4, 8 and so on. PEMIC has no command to multiply by any number.
 
@@ -966,7 +966,7 @@ Press **More info**, then **Run anyway**.
 
 ### 3.2 The window
 
-![The window with six numbered areas](images/guide/window.png)
+![The window with six numbered areas](../images/guide/window.png)
 
 | | | |
 |---|---|---|
@@ -982,7 +982,7 @@ enough.
 
 In the middle is the computer from Part 1:
 
-![The computer with five numbered parts](images/guide/computer.png)
+![The computer with five numbered parts](../images/guide/computer.png)
 
 | | |
 |---|---|
@@ -996,7 +996,7 @@ If you forget what something is, **right-click it**, and the program will tell y
 
 ### 3.3 The buttons
 
-<img src="images/guide/controls.png" width="620" alt="The buttons, each with an explanation">
+<img src="../images/guide/controls.png" width="620" alt="The buttons, each with an explanation">
 
 **Command, Tick, Movement** are steps of three sizes. The right arrow goes forward, the left arrow goes back.
 
@@ -1027,11 +1027,11 @@ It is the program from [2.1](#21-what-a-program-looks-like). It adds two numbers
 2. Go down to **Examples**, the end of the page, and choose **Add two numbers**.
 3. Press **Open in the editor**.
 
-<img src="images/guide/open-example.png" width="570" alt="The page of the example, the link &quot;Open in the editor&quot; is marked">
+<img src="../images/guide/open-example.png" width="570" alt="The page of the example, the link &quot;Open in the editor&quot; is marked">
 
 #### Read it
 
-<img src="images/guide/editor.png" width="580" alt="The editor with the program, its parts are explained">
+<img src="../images/guide/editor.png" width="580" alt="The editor with the program, its parts are explained">
 
 | Line | What it means |
 |---|---|
@@ -1050,7 +1050,7 @@ Press **Run**. The program goes slowly, one movement in a second, so that you ca
 
 When the program ends, look at the memory:
 
-<img src="images/guide/result.png" width="430" alt="The memory after the run, cell 100 holds 3000">
+<img src="../images/guide/result.png" width="430" alt="The memory after the run, cell 100 holds 3000">
 
 Cell 100 was empty, and now it holds the result, **3000**. The orange row is the next command. Cell 104 is empty, there is
 nothing more to do, and so the program has stopped.
@@ -1079,7 +1079,7 @@ You know what the program does. Now you will see how.
 Open the example again, or press **New Run** in the menu if you have not changed it. Then press the right arrow next to **Tick**
 again and again, without hurry, and watch the computer.
 
-![The number 1000 goes from cell 99, which is blue, to the data bus, which is red](images/guide/movement.png)
+![The number 1000 goes from cell 99, which is blue, to the data bus, which is red](../images/guide/movement.png)
 
 `ADD 99` is being performed here, and the number 1000 has just left cell 99. It is on the data bus, on its way to the CPU. The
 orange row in the memory is the command itself.
@@ -1098,7 +1098,7 @@ cases:
 The picture above is the first case. A moment later comes the second: the ALU adds, **Result** becomes red, and two places are blue, A and
 MBR. The number 3000 has not come from anywhere, it has just been made of these two.
 
-<img src="images/guide/calculate.png" width="460" alt="The ALU adds: A and MBR are blue, Result is red">
+<img src="../images/guide/calculate.png" width="460" alt="The ALU adds: A and MBR are blue, Result is red">
 
 After that the flags S, C, Z and O change one by one. **Result** is blue all this time, because the flags describe it.
 
@@ -1124,11 +1124,11 @@ you can look at the same moment as many times as you like.
 
 Go forward until register A holds 3000. This is tick 15. Now right-click A and choose **What is A?**
 
-<img src="images/guide/right-click.png" width="520" alt="Register A holds 3000, and the menu over it offers What is A?">
+<img src="../images/guide/right-click.png" width="520" alt="Register A holds 3000, and the menu over it offers What is A?">
 
 Help opens and answers two questions: what the register is, and why it holds this number now.
 
-<img src="images/guide/why.png" width="400" alt="Register A now: 3000. It came from Result in the ALU, when ADD 0 99 from cell 102 was performed, tick 15">
+<img src="../images/guide/why.png" width="400" alt="Register A now: 3000. It came from Result in the ALU, when ADD 0 99 from cell 102 was performed, tick 15">
 
 This works with every register, bus, port and cell of the memory.
 
@@ -1210,7 +1210,7 @@ Cell 95 holds 40.
 
 Everybody makes mistakes. Here are two at once:
 
-<img src="images/guide/mistake.png" width="620" alt="The editor with two red lines, and the messages of the compiler under the program">
+<img src="../images/guide/mistake.png" width="620" alt="The editor with two red lines, and the messages of the compiler under the program">
 
 The compiler marks the lines and says what is wrong with each. The program is not loaded until everything is correct.
 These are the most common messages:
@@ -1234,7 +1234,7 @@ command with the orange row: is its address right?
 In 5.1 the commands were performed one after another. A real program must choose: do this or that. Let us find the
 greater of two numbers.
 
-<img src="images/guide/condition.svg" width="560" alt="A = the first number. Is A greater than the second? If yes, put A into cell 92. If no, first A = the second number">
+<img src="../images/guide/condition.svg" width="560" alt="A = the first number. Is A greater than the second? If yes, put A into cell 92. If no, first A = the second number">
 
 ```
 ; The greater of two numbers
@@ -1262,7 +1262,7 @@ Here A is 25, and it is not greater than 40. There is no jump, `LDA 91` takes 40
 
 Load the program and press the right arrow next to **Command** twice, for `LDA` and `CMP`:
 
-<img src="images/guide/compare.png" width="430" alt="The computer after CMP: the flags show S = 1, A is still 25">
+<img src="../images/guide/compare.png" width="430" alt="The computer after CMP: the flags show S = 1, A is still 25">
 
 | | |
 |---|---|
@@ -1300,7 +1300,7 @@ Press the arrow once more. **PC**, the register with the address of the next com
 A jump can also go **back**. Then the same commands are performed again, and a short program can do a lot of work. In a recipe
 this is "add a spoon of flour and stir, 5 times". This program calculates 1 + 2 + 3 + 4 + 5:
 
-<img src="images/guide/loop.svg" width="560" alt="sum = sum + number, number = number + 1. Is the number not greater than 5? If yes, go back to the beginning. If no, the end">
+<img src="../images/guide/loop.svg" width="560" alt="sum = sum + number, number = number + 1. Is the number not greater than 5? If yes, go back to the beginning. If no, the end">
 
 ```
 ; 1 + 2 + 3 + 4 + 5
@@ -1345,7 +1345,7 @@ This is what the two cells hold after every round:
 After round 5 the number is 6. It is neither less than 5 nor equal to it, so there is no jump, and the program ends. The
 answer is **15**.
 
-<img src="images/guide/sum.png" width="460" alt="The memory after the run: cell 90 holds 15, cell 91 holds 6">
+<img src="../images/guide/sum.png" width="460" alt="The memory after the run: cell 90 holds 15, cell 91 holds 6">
 
 Turn on **Fast Run** if you want only the answer. To see one round, go step by step with **Command**.
 
@@ -1359,7 +1359,7 @@ happens. Press **Pause**, correct the program and press **Compile**.
 You do not need to change the text to try another number. Press **New Run**, **double-click** cell 93 in the memory, write
 100 and press Enter:
 
-<img src="images/guide/edit-cell.png" width="460" alt="Cell 93 in the memory is being edited">
+<img src="../images/guide/edit-cell.png" width="460" alt="Cell 93 in the memory is being edited">
 
 Turn on **Fast Run** and press **Run**. The same 9 commands add the numbers from 1 to 100, and cell 90 holds **5050**.
 
@@ -1418,7 +1418,7 @@ Ready programs from Help. Open them as in [4.1](#41-your-first-program): **F1**,
 Numbers that stand in neighbouring cells are called an **array**. To add five numbers you could write five commands `ADD`. But
 for a thousand numbers? One command is enough if its address changes every time, and this is the job of **X**.
 
-<img src="images/guide/array.svg" width="560" alt="X points to the cells 120, 121, 122, 123, 124 one after another. ADD 1 0 takes the number from cell 0 + X">
+<img src="../images/guide/array.svg" width="560" alt="X points to the cells 120, 121, 122, 123, 124 one after another. ADD 1 0 takes the number from cell 0 + X">
 
 ```
 ; The sum of an array
@@ -1548,7 +1548,7 @@ It never ends, and this is right: a device works as long as it is switched on.
 1. Press **Compile**, turn on **Fast Run** and press **Run**.
 2. **Double-click port 0**, write 21 and press Enter.
 
-<img src="images/guide/ports.png" width="340" alt="Port 0 holds 21, port 1 shows 42">
+<img src="../images/guide/ports.png" width="340" alt="Port 0 holds 21, port 1 shows 42">
 
 Port 1 shows **42** at once. Write another number into port 0: the program goes on running, and the answer changes. Press
 **Pause** when you have seen enough.
@@ -1593,7 +1593,7 @@ When an interrupt comes, the CPU leaves the program, does the urgent work and re
 Our cook does the same. The bell rings, the cook puts a bookmark into the recipe, opens the door and then goes on from the same
 line. The bookmark of the CPU is cell 256: the address of the next command is saved there.
 
-<img src="../app/help/pictures/interrupt.png" width="600" alt="After a command of the program an interrupt leads to the procedure, and IRET returns to the next command of the program">
+<img src="../../app/help/pictures/interrupt.png" width="600" alt="After a command of the program an interrupt leads to the procedure, and IRET returns to the next command of the program">
 
 There are 256 interrupts, 0 to 255. How does the CPU know where the procedure is? **The cell with the number of the interrupt
 holds the address of its procedure.** For interrupt 1 it is cell 1.
@@ -1632,7 +1632,7 @@ This program counts how many times interrupt 1 has come:
 1. Press **Compile**, turn on **Fast Run** and press **Run**.
 2. **Click row 1** in the table **INT**. Click it a few times more.
 
-![Row 1 of the table INT is marked, port 3 shows 3](images/guide/interrupt.png)
+![Row 1 of the table INT is marked, port 3 shows 3](../images/guide/interrupt.png)
 
 Every click adds 1 to port 3.
 

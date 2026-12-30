@@ -508,7 +508,7 @@ void test_help(const std::string& directory)
         { "MemoryCell_112", "2" }, { "MemoryCell_119", "9" }, { "MemoryCell_120", "10" }, { "MemoryCell_121", "(empty)" } });
     ports_and_interrupts(directory);
 
-    const std::string guide = read_file(directory + "/../../docs/guide.md");
+    const std::string guide = read_file(directory + "/../../docs/guide/guide.md");
     programs_of_the_guide(guide);
     mistakes_of_the_guide(guide);
     examples_of_the_guide(guide);
