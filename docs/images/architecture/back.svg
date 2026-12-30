@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="260" fill="#f8fafc"/>
+<rect x="110" y="100" width="200" height="60" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="210" y="136" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Tick 14</text>
+<rect x="420" y="100" width="200" height="60" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="520" y="136" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Tick 15</text>
+<rect x="730" y="100" width="200" height="60" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="830" y="136" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Tick 16</text>
+<circle cx="55" cy="130" r="20" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="55" y="135" font-size="14" fill="#1e293b" text-anchor="middle" font-weight="700">S14</text>
+<circle cx="365" cy="130" r="20" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="365" y="135" font-size="14" fill="#1e293b" text-anchor="middle" font-weight="700">S15</text>
+<circle cx="675" cy="130" r="20" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="675" y="135" font-size="14" fill="#1e293b" text-anchor="middle" font-weight="700">S16</text>
+<line x1="75" y1="130" x2="110" y2="130" stroke="#94a3b8" stroke-width="2"/>
+<line x1="310" y1="130" x2="345" y2="130" stroke="#94a3b8" stroke-width="2"/>
+<line x1="385" y1="130" x2="420" y2="130" stroke="#94a3b8" stroke-width="2"/>
+<line x1="620" y1="130" x2="655" y2="130" stroke="#94a3b8" stroke-width="2"/>
+<line x1="695" y1="130" x2="730" y2="130" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="930,115 965,115 965,55 365,55 365,107" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="665" y="46" font-size="14" fill="#475569" text-anchor="middle">1. Back: the computer returns to snapshot S15</text>
+<polyline points="365,150 365,205 600,205 600,163" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="483" y="225" font-size="14" fill="#475569" text-anchor="middle">2. tick 15 is performed again, at once</text>
+<text x="940" y="150" font-size="14" fill="#1e293b" text-anchor="start" font-weight="700">now</text>
+<text x="55" y="180" font-size="14" fill="#475569" text-anchor="middle">snapshot</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="130" viewBox="0 0 1000 130" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="130" fill="#f8fafc"/>
+<rect x="15" y="22" width="190" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="110" y="60.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Line of text</text>
+<text x="110" y="82.5" font-size="15" fill="#475569" text-anchor="middle">101 LDA 98</text>
+<rect x="275" y="22" width="190" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="370" y="60.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Parts</text>
+<text x="370" y="82.5" font-size="15" fill="#475569" text-anchor="middle">101, LDA, 98</text>
+<rect x="535" y="22" width="190" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="630" y="50" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Word</text>
+<text x="630" y="72" font-size="15" fill="#475569" text-anchor="middle">LDA 0 98</text>
+<text x="630" y="94" font-size="15" fill="#475569" text-anchor="middle">as 24 bits</text>
+<rect x="795" y="22" width="190" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="890" y="50" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">AssemblerLine</text>
+<text x="890" y="72" font-size="15" fill="#475569" text-anchor="middle">cell 101 holds</text>
+<text x="890" y="94" font-size="15" fill="#475569" text-anchor="middle">LDA 0 98</text>
+<polyline points="205,65 272,65" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="465,65 532,65" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="725,65 792,65" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="238" y="56" font-size="14" fill="#475569" text-anchor="middle">split</text>
+<text x="498" y="56" font-size="14" fill="#475569" text-anchor="middle">check</text>
+<text x="758" y="56" font-size="14" fill="#475569" text-anchor="middle">+ address</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="330" fill="#f8fafc"/>
+<rect x="20" y="30" width="230" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="135" y="58" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ControlUnit</text>
+<text x="135" y="80" font-size="15" fill="#475569" text-anchor="middle">what it does, and what</text>
+<text x="135" y="102" font-size="15" fill="#475569" text-anchor="middle">moves from where to where</text>
+<rect x="20" y="214" width="230" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="135" y="242" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Elements</text>
+<text x="135" y="264" font-size="15" fill="#475569" text-anchor="middle">registers, buses, ports,</text>
+<text x="135" y="286" font-size="15" fill="#475569" text-anchor="middle">memory cells</text>
+<rect x="385" y="122" width="230" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="500" y="150" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Notifier</text>
+<text x="500" y="172" font-size="15" fill="#475569" text-anchor="middle">the list of observers</text>
+<text x="500" y="194" font-size="15" fill="#475569" text-anchor="middle">of one computer</text>
+<rect x="750" y="14" width="230" height="65" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="865" y="42" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Simulator</text>
+<text x="865" y="64" font-size="15" fill="#475569" text-anchor="middle">makes events for the GUI</text>
+<rect x="750" y="93" width="230" height="65" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="865" y="121" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ConsoleView</text>
+<text x="865" y="143" font-size="15" fill="#475569" text-anchor="middle">prints to the console</text>
+<rect x="750" y="172" width="230" height="65" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="865" y="200" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">FileLog</text>
+<text x="865" y="222" font-size="15" fill="#475569" text-anchor="middle">writes to a file</text>
+<rect x="750" y="251" width="230" height="65" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="865" y="279" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Tests</text>
+<text x="865" y="301" font-size="15" fill="#475569" text-anchor="middle">check every step</text>
+<polyline points="250,73 317,73 317,148 382,148" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="318" y="64" font-size="14" fill="#475569" text-anchor="middle">steps, transfers</text>
+<polyline points="250,257 317,257 317,182 382,182" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="318" y="276" font-size="14" fill="#475569" text-anchor="middle">changes</text>
+<polyline points="615,165 710,165" fill="none" stroke="#334155" stroke-width="2"/>
+<polyline points="710,165 710,46 747,46" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="710,165 710,125 747,125" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="710,165 710,204 747,204" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="710,165 710,283 747,283" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="662" y="156" font-size="14" fill="#475569" text-anchor="middle">to everyone</text>
+</svg>

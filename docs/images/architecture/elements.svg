@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="330" fill="#f8fafc"/>
+<rect x="340" y="20" width="320" height="76" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="500" y="53.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ComputerLogicElement</text>
+<text x="500" y="75.5" font-size="15" fill="#475569" text-anchor="middle">a name, and tells about changes</text>
+<rect x="20" y="160" width="320" height="97" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="180" y="193.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ComputerLogicBuffer</text>
+<text x="180" y="215.5" font-size="15" fill="#475569" text-anchor="middle">a register, a flag, a bus, a port</text>
+<text x="180" y="237.5" font-size="15" fill="#475569" text-anchor="middle">or a memory cell: holds one Word</text>
+<rect x="370" y="160" width="260" height="97" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="500" y="193.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ComputerLogicMemory</text>
+<text x="500" y="215.5" font-size="15" fill="#475569" text-anchor="middle">32768 cells, records</text>
+<text x="500" y="237.5" font-size="15" fill="#475569" text-anchor="middle">what changes</text>
+<rect x="660" y="160" width="320" height="97" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="820" y="193.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ComputerLogicINTReg</text>
+<text x="820" y="215.5" font-size="15" fill="#475569" text-anchor="middle">register INT: 256 bits,</text>
+<text x="820" y="237.5" font-size="15" fill="#475569" text-anchor="middle">one for every interrupt</text>
+<polyline points="180,160 180,128 820,128 820,160" fill="none" stroke="#334155" stroke-width="2"/>
+<polyline points="500,160 500,99" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#t)"/>
+<text x="514" y="120" font-size="14" fill="#475569" text-anchor="start">each of them is an element</text>
+<polyline points="500,257 500,300 180,300 180,260" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="340" y="292" font-size="14" fill="#475569" text-anchor="middle">every cell is one of these</text>
+</svg>

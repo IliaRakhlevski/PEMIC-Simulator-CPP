@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="370" viewBox="0 0 1000 370" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="370" fill="#f8fafc"/>
+<rect x="380" y="20" width="240" height="100" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="500" y="55" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Stopped</text>
+<text x="500" y="77" font-size="15" fill="#475569" text-anchor="middle">not started yet,</text>
+<text x="500" y="99" font-size="15" fill="#475569" text-anchor="middle">or already ended</text>
+<rect x="60" y="255" width="260" height="95" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="190" y="298" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Running</text>
+<text x="190" y="320" font-size="15" fill="#475569" text-anchor="middle">ticks come one after another</text>
+<rect x="680" y="255" width="260" height="95" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="810" y="287.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Paused</text>
+<text x="810" y="309.5" font-size="15" fill="#475569" text-anchor="middle">waits; tick() or step()</text>
+<text x="810" y="331.5" font-size="15" fill="#475569" text-anchor="middle">goes on a little</text>
+<polyline points="380,45 120,45 120,252" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="250" y="36" font-size="14" fill="#475569" text-anchor="middle">start()</text>
+<polyline points="250,255 250,95 377,95" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="313" y="86" font-size="14" fill="#475569" text-anchor="middle">the program ends</text>
+<polyline points="620,45 880,45 880,252" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="750" y="36" font-size="14" fill="#475569" text-anchor="middle">tick() or step()</text>
+<polyline points="750,255 750,95 623,95" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="687" y="86" font-size="14" fill="#475569" text-anchor="middle">the program ends</text>
+<polyline points="320,285 677,285" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="500" y="276" font-size="14" fill="#475569" text-anchor="middle">pause()</text>
+<polyline points="680,325 323,325" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="500" y="316" font-size="14" fill="#475569" text-anchor="middle">start()</text>
+</svg>

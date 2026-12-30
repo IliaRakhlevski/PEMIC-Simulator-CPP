@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="370" viewBox="0 0 1000 370" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="370" fill="#f8fafc"/>
+<rect x="20" y="30" width="230" height="80" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="135" y="65.5" font-size="17" fill="#1e293b" text-anchor="middle" font-weight="700">Mouse and keyboard</text>
+<text x="135" y="87.5" font-size="15" fill="#475569" text-anchor="middle">a button was clicked</text>
+<rect x="20" y="145" width="230" height="80" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="135" y="180.5" font-size="17" fill="#1e293b" text-anchor="middle" font-weight="700">QTimer</text>
+<text x="135" y="202.5" font-size="15" fill="#475569" text-anchor="middle">16 milliseconds have passed</text>
+<rect x="20" y="260" width="230" height="80" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="135" y="295.5" font-size="17" fill="#1e293b" text-anchor="middle" font-weight="700">update()</text>
+<text x="135" y="317.5" font-size="15" fill="#475569" text-anchor="middle">the picture is old</text>
+<rect x="400" y="110" width="220" height="150" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="510" y="159.5" font-size="17" fill="#1e3a8a" text-anchor="middle" font-weight="700">app.exec()</text>
+<text x="510" y="181.5" font-size="15" fill="#475569" text-anchor="middle">takes what has happened,</text>
+<text x="510" y="203.5" font-size="15" fill="#475569" text-anchor="middle">one thing after another,</text>
+<text x="510" y="225.5" font-size="15" fill="#475569" text-anchor="middle">and calls its function</text>
+<rect x="750" y="30" width="230" height="80" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="865" y="65.5" font-size="17" fill="#1e3a8a" text-anchor="middle" font-weight="700">RunController::run()</text>
+<text x="865" y="87.5" font-size="15" fill="#475569" text-anchor="middle">sends RunCommand</text>
+<rect x="750" y="145" width="230" height="80" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="865" y="180.5" font-size="17" fill="#1e3a8a" text-anchor="middle" font-weight="700">takeEvents()</text>
+<text x="865" y="202.5" font-size="15" fill="#475569" text-anchor="middle">takes the events and shows them</text>
+<rect x="750" y="260" width="230" height="80" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="865" y="295.5" font-size="17" fill="#1e3a8a" text-anchor="middle" font-weight="700">paintEvent()</text>
+<text x="865" y="317.5" font-size="15" fill="#475569" text-anchor="middle">draws the computer</text>
+<polyline points="250,70 325,70 325,150 397,150" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="323" y="60" font-size="14" fill="#475569" text-anchor="middle">click</text>
+<polyline points="250,185 397,185" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="325" y="177" font-size="14" fill="#475569" text-anchor="middle">time is up</text>
+<polyline points="250,300 325,300 325,220 397,220" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="323" y="320" font-size="14" fill="#475569" text-anchor="middle">please draw</text>
+<polyline points="620,150 685,150 685,70 747,70" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="683" y="60" font-size="14" fill="#475569" text-anchor="middle">calls</text>
+<polyline points="620,185 747,185" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="684" y="177" font-size="14" fill="#475569" text-anchor="middle">calls</text>
+<polyline points="620,220 685,220 685,300 747,300" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="683" y="320" font-size="14" fill="#475569" text-anchor="middle">calls</text>
+</svg>

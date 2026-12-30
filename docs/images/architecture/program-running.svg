@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="360" fill="#f8fafc"/>
+<rect x="20" y="30" width="300" height="100" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="170" y="65" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ProgramRunning</text>
+<text x="170" y="87" font-size="15" fill="#475569" text-anchor="middle">knows the program: where it</text>
+<text x="170" y="109" font-size="15" fill="#475569" text-anchor="middle">begins and when it ends</text>
+<rect x="680" y="30" width="300" height="100" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="830" y="65" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ControlUnit</text>
+<text x="830" y="87" font-size="15" fill="#475569" text-anchor="middle">knows the ticks: what to do</text>
+<text x="830" y="109" font-size="15" fill="#475569" text-anchor="middle">on t0 – t3 of every cycle</text>
+<rect x="330" y="240" width="340" height="100" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="500" y="275" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Computer</text>
+<text x="500" y="297" font-size="15" fill="#475569" text-anchor="middle">the memory with the program, PC, IR</text>
+<text x="500" y="319" font-size="15" fill="#475569" text-anchor="middle">and all the other registers</text>
+<polyline points="320,60 677,60" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="500" y="51" font-size="14" fill="#475569" text-anchor="middle">tick()</text>
+<polyline points="680,100 323,100" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="500" y="91" font-size="14" fill="#475569" text-anchor="middle">which tick is next, has HLT stopped it, ProgramError</text>
+<polyline points="40,130 40,315 327,315" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="50" y="215" font-size="14" fill="#475569" text-anchor="start">before the run: the program,</text>
+<text x="50" y="235" font-size="14" fill="#475569" text-anchor="start">the start address in PC</text>
+<polyline points="330,275 260,275 260,133" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="270" y="165" font-size="14" fill="#475569" text-anchor="start">before every fetch:</text>
+<text x="270" y="185" font-size="14" fill="#475569" text-anchor="start">is there an instruction at PC?</text>
+<polyline points="760,130 760,275 673,275" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="750" y="205" font-size="14" fill="#475569" text-anchor="end">new values</text>
+<polyline points="670,315 890,315 890,133" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="880" y="205" font-size="14" fill="#475569" text-anchor="end">instruction, values</text>
+</svg>

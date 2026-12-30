@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+</defs>
+<rect width="1000" height="470" fill="#f8fafc"/>
+
+<rect x="20" y="20" width="290" height="430" rx="12" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="165" y="46" font-size="15" fill="#475569" text-anchor="middle">Thread of the window</text>
+<rect x="690" y="20" width="290" height="430" rx="12" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="835" y="46" font-size="15" fill="#475569" text-anchor="middle">Thread of the simulator</text>
+
+<rect x="36" y="60" width="258" height="374" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="165" y="94" font-size="24" fill="#1e3a8a" font-weight="700" text-anchor="middle">GUI</text>
+<text x="165" y="118" font-size="16" fill="#475569" text-anchor="middle">shows and asks</text>
+<rect x="52" y="140" width="226" height="110" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="165" y="172" font-size="17" fill="#1e3a8a" font-weight="700" text-anchor="middle">MainWindow</text>
+<text x="165" y="200" font-size="15" fill="#475569" text-anchor="middle">editor, buttons, picture of</text>
+<text x="165" y="222" font-size="15" fill="#475569" text-anchor="middle">the computer, log, Help</text>
+<rect x="52" y="308" width="226" height="110" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="165" y="340" font-size="17" fill="#1e3a8a" font-weight="700" text-anchor="middle">RunController</text>
+<text x="165" y="368" font-size="15" fill="#475569" text-anchor="middle">sends the commands,</text>
+<text x="165" y="390" font-size="15" fill="#475569" text-anchor="middle">takes the events</text>
+<line x1="100" y1="252" x2="100" y2="305" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="110" y="283" font-size="14" fill="#475569" text-anchor="start">clicks</text>
+<line x1="180" y1="306" x2="180" y2="253" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="190" y="283" font-size="14" fill="#475569" text-anchor="start">what is new</text>
+
+<rect x="390" y="60" width="220" height="374" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+<text x="500" y="94" font-size="24" fill="#7c2d12" font-weight="700" text-anchor="middle">Channel</text>
+<text x="500" y="118" font-size="16" fill="#475569" text-anchor="middle">carries messages</text>
+<rect x="406" y="140" width="188" height="110" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="500" y="172" font-size="17" fill="#7c2d12" font-weight="700" text-anchor="middle">Commands →</text>
+<text x="500" y="200" font-size="15" fill="#475569" text-anchor="middle">load, run, pause,</text>
+<text x="500" y="222" font-size="15" fill="#475569" text-anchor="middle">forward, back…</text>
+<rect x="406" y="308" width="188" height="110" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
+<text x="500" y="340" font-size="17" fill="#7c2d12" font-weight="700" text-anchor="middle">← Events</text>
+<text x="500" y="368" font-size="15" fill="#475569" text-anchor="middle">a value moved, a tick</text>
+<text x="500" y="390" font-size="15" fill="#475569" text-anchor="middle">began, run paused…</text>
+
+<rect x="706" y="60" width="258" height="374" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+<text x="835" y="94" font-size="24" fill="#14532d" font-weight="700" text-anchor="middle">Core</text>
+<text x="835" y="118" font-size="16" fill="#475569" text-anchor="middle">works</text>
+<rect x="722" y="140" width="226" height="110" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="835" y="172" font-size="17" fill="#14532d" font-weight="700" text-anchor="middle">Simulator</text>
+<text x="835" y="200" font-size="15" fill="#475569" text-anchor="middle">performs the commands,</text>
+<text x="835" y="222" font-size="15" fill="#475569" text-anchor="middle">reports every movement</text>
+<rect x="722" y="308" width="226" height="110" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="835" y="340" font-size="17" fill="#14532d" font-weight="700" text-anchor="middle">Computer</text>
+<text x="835" y="368" font-size="15" fill="#475569" text-anchor="middle">registers, buses, ports,</text>
+<text x="835" y="390" font-size="15" fill="#475569" text-anchor="middle">and the memory</text>
+<line x1="770" y1="252" x2="770" y2="305" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="780" y="283" font-size="14" fill="#475569" text-anchor="start">ticks</text>
+<line x1="850" y1="306" x2="850" y2="253" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="860" y="283" font-size="14" fill="#475569" text-anchor="start">changes</text>
+
+<g fill="none" stroke="#334155" stroke-width="2.5">
+<polyline points="278,335 342,335 342,195 403,195" marker-end="url(#d)"/>
+<polyline points="594,195 719,195" marker-end="url(#d)"/>
+<polyline points="722,230 658,230 658,363 597,363" marker-end="url(#d)"/>
+<polyline points="406,385 281,385" marker-end="url(#d)"/>
+</g>
+<text x="372" y="187" font-size="14" fill="#475569" text-anchor="middle">puts</text>
+<text x="650" y="187" font-size="14" fill="#475569" text-anchor="middle">takes</text>
+<text x="634" y="355" font-size="14" fill="#475569" text-anchor="middle">puts</text>
+<text x="350" y="377" font-size="14" fill="#475569" text-anchor="middle">takes</text>
+</svg>

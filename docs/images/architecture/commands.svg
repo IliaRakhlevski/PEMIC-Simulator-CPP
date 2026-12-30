@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="590" fill="#f8fafc"/>
+<rect x="330" y="20" width="340" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="500" y="48" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">PerformAssemblerCommand</text>
+<text x="500" y="70" font-size="15" fill="#475569" text-anchor="middle">t0() must be written,</text>
+<text x="500" y="92" font-size="15" fill="#475569" text-anchor="middle">t1() and t2() do nothing by default</text>
+<rect x="90" y="180" width="300" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="240" y="208" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Read</text>
+<text x="240" y="230" font-size="15" fill="#475569" text-anchor="middle">t0: address → MAR</text>
+<text x="240" y="252" font-size="15" fill="#475569" text-anchor="middle">t1: memory → MBR</text>
+<rect x="440" y="180" width="300" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="590" y="208" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Write</text>
+<text x="590" y="230" font-size="15" fill="#475569" text-anchor="middle">t0: address → MAR</text>
+<text x="590" y="252" font-size="15" fill="#475569" text-anchor="middle">t2: MBR → memory</text>
+<rect x="780" y="180" width="200" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="880" y="208" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">9 other classes</text>
+<text x="880" y="230" font-size="15" fill="#475569" text-anchor="middle">JMP, JE, JG, JL, SHL,</text>
+<text x="880" y="252" font-size="15" fill="#475569" text-anchor="middle">HLT, IRET, IN, OUT</text>
+<rect x="20" y="340" width="200" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="120" y="368" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ALU</text>
+<text x="120" y="390" font-size="15" fill="#475569" text-anchor="middle">t2: calculate,</text>
+<text x="120" y="412" font-size="15" fill="#475569" text-anchor="middle">set the flags</text>
+<rect x="240" y="340" width="220" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="350" y="368" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">LDA, LDX, LDSW</text>
+<text x="350" y="390" font-size="15" fill="#475569" text-anchor="middle">t2: MBR →</text>
+<text x="350" y="412" font-size="15" fill="#475569" text-anchor="middle">A, X or SW</text>
+<rect x="480" y="340" width="220" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="590" y="368" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">STA, STX, STSW</text>
+<text x="590" y="390" font-size="15" fill="#475569" text-anchor="middle">t1: A, X or SW</text>
+<text x="590" y="412" font-size="15" fill="#475569" text-anchor="middle">→ MBR</text>
+<rect x="20" y="494" width="200" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="120" y="522" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">5 ALU classes</text>
+<text x="120" y="544" font-size="15" fill="#475569" text-anchor="middle">ADD, SUB, AND, OR, CMP</text>
+<text x="120" y="566" font-size="15" fill="#475569" text-anchor="middle">nothing of their own</text>
+<polyline points="240,180 240,146 880,146 880,180" fill="none" stroke="#334155" stroke-width="2"/>
+<polyline points="590,180 590,146" fill="none" stroke="#334155" stroke-width="2"/>
+<polyline points="120,340 120,306 350,306 350,340" fill="none" stroke="#334155" stroke-width="2"/>
+<polyline points="500,146 500,109" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#t)"/>
+<polyline points="240,306 240,269" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#t)"/>
+<polyline points="590,340 590,269" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#t)"/>
+<polyline points="120,494 120,429" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#t)"/>
+<text x="516" y="130" font-size="14" fill="#475569" text-anchor="start">is a kind of</text>
+<text x="256" y="292" font-size="14" fill="#475569" text-anchor="start">is a kind of</text>
+<text x="606" y="308" font-size="14" fill="#475569" text-anchor="start">is a kind of</text>
+<text x="136" y="468" font-size="14" fill="#475569" text-anchor="start">is a kind of</text>
+</svg>

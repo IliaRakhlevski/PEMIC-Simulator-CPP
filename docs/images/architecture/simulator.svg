@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="560" fill="#f8fafc"/>
+<rect x="410" y="20" width="220" height="42" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="520" y="47" font-size="17" fill="#7c2d12" text-anchor="middle" font-weight="700">Channel</text>
+<rect x="90" y="150" width="890" height="80" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="535" y="185.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Simulator</text>
+<text x="535" y="207.5" font-size="15" fill="#475569" text-anchor="middle">decides when to go on, when to stop and where to go back</text>
+<rect x="90" y="350" width="240" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="210" y="378" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ProgramRunning</text>
+<text x="210" y="400" font-size="15" fill="#475569" text-anchor="middle">runs one program,</text>
+<text x="210" y="422" font-size="15" fill="#475569" text-anchor="middle">makes the snapshots</text>
+<rect x="410" y="350" width="220" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="520" y="388.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ControlUnit</text>
+<text x="520" y="410.5" font-size="15" fill="#475569" text-anchor="middle">performs one tick</text>
+<rect x="740" y="350" width="240" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="860" y="378" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Computer</text>
+<text x="860" y="400" font-size="15" fill="#475569" text-anchor="middle">registers, buses, ports,</text>
+<text x="860" y="422" font-size="15" fill="#475569" text-anchor="middle">memory</text>
+<rect x="410" y="480" width="220" height="64" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="520" y="507.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Notifier</text>
+<text x="520" y="529.5" font-size="15" fill="#475569" text-anchor="middle">tells what happens</text>
+<polyline points="470,62 470,147" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="460" y="110" font-size="14" fill="#475569" text-anchor="end">commands</text>
+<polyline points="570,150 570,65" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="580" y="110" font-size="14" fill="#475569" text-anchor="start">events</text>
+<polyline points="115,230 115,347" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="125" y="272" font-size="14" fill="#475569" text-anchor="start">load, start(),</text>
+<text x="125" y="292" font-size="14" fill="#475569" text-anchor="start">tick(),</text>
+<text x="125" y="312" font-size="14" fill="#475569" text-anchor="start">go back</text>
+<polyline points="235,350 235,233" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="245" y="282" font-size="14" fill="#475569" text-anchor="start">snapshots,</text>
+<text x="245" y="302" font-size="14" fill="#475569" text-anchor="start">has it ended?</text>
+<polyline points="520,350 520,233" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="530" y="282" font-size="14" fill="#475569" text-anchor="start">which cycle,</text>
+<text x="530" y="302" font-size="14" fill="#475569" text-anchor="start">which tick</text>
+<polyline points="770,230 770,347" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="780" y="282" font-size="14" fill="#475569" text-anchor="start">changes</text>
+<text x="780" y="302" font-size="14" fill="#475569" text-anchor="start">by hand</text>
+<polyline points="870,350 870,233" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="880" y="282" font-size="14" fill="#475569" text-anchor="start">all values</text>
+<text x="880" y="302" font-size="14" fill="#475569" text-anchor="start">for the GUI</text>
+<polyline points="330,393 407,393" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="368" y="384" font-size="14" fill="#475569" text-anchor="middle">tick()</text>
+<polyline points="630,393 737,393" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="683" y="384" font-size="14" fill="#475569" text-anchor="middle">new values</text>
+<polyline points="520,436 520,477" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="530" y="462" font-size="14" fill="#475569" text-anchor="start">steps, transfers</text>
+<polyline points="860,436 860,512 633,512" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="745" y="503" font-size="14" fill="#475569" text-anchor="middle">changes</text>
+<polyline points="410,512 40,512 40,190 87,190" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="225" y="503" font-size="14" fill="#475569" text-anchor="middle">steps, transfers, changes</text>
+</svg>

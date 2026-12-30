@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="250" fill="#f8fafc"/>
+<rect x="20" y="30" width="240" height="90" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="140" y="60" font-size="17" fill="#1e3a8a" text-anchor="middle" font-weight="700">showMovement()</text>
+<text x="140" y="82" font-size="15" fill="#475569" text-anchor="middle">a value came</text>
+<text x="140" y="104" font-size="15" fill="#475569" text-anchor="middle">to register A</text>
+<rect x="390" y="30" width="220" height="90" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="500" y="60" font-size="17" fill="#1e3a8a" text-anchor="middle" font-weight="700">m_cells</text>
+<text x="500" y="82" font-size="15" fill="#475569" text-anchor="middle">name, place, value,</text>
+<text x="500" y="104" font-size="15" fill="#475569" text-anchor="middle">light of every cell</text>
+<rect x="740" y="30" width="240" height="90" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="860" y="60" font-size="17" fill="#1e3a8a" text-anchor="middle" font-weight="700">paintEvent()</text>
+<text x="860" y="82" font-size="15" fill="#475569" text-anchor="middle">draws everything</text>
+<text x="860" y="104" font-size="15" fill="#475569" text-anchor="middle">from the beginning</text>
+<polyline points="260,75 387,75" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="323" y="66" font-size="14" fill="#475569" text-anchor="middle">1. new value,</text>
+<text x="323" y="97" font-size="14" fill="#475569" text-anchor="middle">red light</text>
+<polyline points="740,75 613,75" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="677" y="66" font-size="14" fill="#475569" text-anchor="middle">4. reads</text>
+<rect x="390" y="170" width="220" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="500" y="195.5" font-size="17" fill="#1e293b" text-anchor="middle" font-weight="700">Qt</text>
+<text x="500" y="217.5" font-size="15" fill="#475569" text-anchor="middle">decides when to draw</text>
+<polyline points="140,120 140,200 387,200" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="265" y="191" font-size="14" fill="#475569" text-anchor="middle">2. update()</text>
+<polyline points="610,200 860,200 860,123" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="737" y="191" font-size="14" fill="#475569" text-anchor="middle">3. calls when it is time</text>
+</svg>

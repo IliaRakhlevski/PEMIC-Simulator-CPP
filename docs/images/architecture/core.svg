@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="635" viewBox="0 0 1000 635" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+<defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="t" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1000" height="635" fill="#f8fafc"/>
+<rect x="375" y="20" width="260" height="42" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="505" y="47" font-size="17" fill="#7c2d12" text-anchor="middle" font-weight="700">Channel</text>
+<rect x="20" y="110" width="220" height="86" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="130" y="137" font-size="17" fill="#1e293b" text-anchor="middle" font-weight="700">Program text</text>
+<text x="130" y="159" font-size="15" fill="#475569" text-anchor="middle">what a person writes:</text>
+<text x="130" y="180" font-size="15" fill="#475569" text-anchor="middle">101 LDA 98</text>
+<rect x="375" y="110" width="260" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="505" y="138" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Simulator</text>
+<text x="505" y="160" font-size="15" fill="#475569" text-anchor="middle">performs the commands,</text>
+<text x="505" y="182" font-size="15" fill="#475569" text-anchor="middle">goes back in time</text>
+<rect x="20" y="246" width="220" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="130" y="274" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Compiler</text>
+<text x="130" y="296" font-size="15" fill="#475569" text-anchor="middle">checks the text, turns it</text>
+<text x="130" y="318" font-size="15" fill="#475569" text-anchor="middle">into words of 24 bits</text>
+<rect x="375" y="246" width="260" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="505" y="274" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ProgramRunning</text>
+<text x="505" y="296" font-size="15" fill="#475569" text-anchor="middle">runs one program:</text>
+<text x="505" y="318" font-size="15" fill="#475569" text-anchor="middle">start, pause, tick, step</text>
+<rect x="765" y="246" width="200" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="865" y="274" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Notifier</text>
+<text x="865" y="296" font-size="15" fill="#475569" text-anchor="middle">tells the observers</text>
+<text x="865" y="318" font-size="15" fill="#475569" text-anchor="middle">what happens</text>
+<rect x="20" y="382" width="220" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="130" y="410" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Command classes</text>
+<text x="130" y="432" font-size="15" fill="#475569" text-anchor="middle">20: what each instruction</text>
+<text x="130" y="454" font-size="15" fill="#475569" text-anchor="middle">does on t0, t1 and t2</text>
+<rect x="375" y="382" width="260" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="505" y="410" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">ControlUnit</text>
+<text x="505" y="432" font-size="15" fill="#475569" text-anchor="middle">performs one tick, t0 – t3,</text>
+<text x="505" y="454" font-size="15" fill="#475569" text-anchor="middle">of the current cycle</text>
+<rect x="765" y="382" width="200" height="86" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="865" y="410" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">DataOperation</text>
+<text x="865" y="432" font-size="15" fill="#475569" text-anchor="middle">the ALU: calculates</text>
+<text x="865" y="454" font-size="15" fill="#475569" text-anchor="middle">bit by bit</text>
+<rect x="375" y="518" width="260" height="97" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="505" y="551.5" font-size="17" fill="#14532d" text-anchor="middle" font-weight="700">Computer</text>
+<text x="505" y="573.5" font-size="15" fill="#475569" text-anchor="middle">registers, buses, ports, memory:</text>
+<text x="505" y="595.5" font-size="15" fill="#475569" text-anchor="middle">every value in them is a Word</text>
+<polyline points="440,62 440,107" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="570,110 570,65" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="430" y="91" font-size="14" fill="#475569" text-anchor="end">commands</text>
+<text x="580" y="91" font-size="14" fill="#475569" text-anchor="start">events</text>
+<polyline points="130,196 130,243" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="142" y="225" font-size="14" fill="#475569" text-anchor="start">text</text>
+<polyline points="240,289 372,289" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="306" y="280" font-size="14" fill="#475569" text-anchor="middle">program</text>
+<polyline points="505,196 505,243" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="517" y="225" font-size="14" fill="#475569" text-anchor="start">load, tick</text>
+<polyline points="505,332 505,379" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="517" y="361" font-size="14" fill="#475569" text-anchor="start">tick</text>
+<polyline points="375,408 243,408" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="308" y="399" font-size="14" fill="#475569" text-anchor="middle">t0, t1 or t2</text>
+<polyline points="240,442 372,442" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="308" y="462" font-size="14" fill="#475569" text-anchor="middle">micro-operations</text>
+<polyline points="635,408 762,408" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="699" y="399" font-size="14" fill="#475569" text-anchor="middle">two numbers</text>
+<polyline points="765,442 638,442" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="701" y="462" font-size="14" fill="#475569" text-anchor="middle">result, flags</text>
+<polyline points="470,468 470,515" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<polyline points="540,515 540,471" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="460" y="497" font-size="14" fill="#475569" text-anchor="end">new values</text>
+<text x="550" y="497" font-size="14" fill="#475569" text-anchor="start">values</text>
+<polyline points="635,566 985,566 985,289 968,289" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="800" y="557" font-size="14" fill="#475569" text-anchor="middle">steps and changes</text>
+<polyline points="865,246 865,153 638,153" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#d)"/>
+<text x="755" y="144" font-size="14" fill="#475569" text-anchor="middle">steps and changes</text>
+</svg>
