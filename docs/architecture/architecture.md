@@ -3,7 +3,7 @@
 How the code of PEMIC Interactive Computer Simulator is built, for programmers. We go from the top down: first the whole
 program, then each of its parts.
 
-What the simulated computer is and how it works is explained in the [textbook](../guide/guide.md).
+What the simulated computer is and how it works is explained in the [Beginner's Guide](../guide/guide.md).
 
 **[Download this document as PDF](architecture.pdf)** to read it offline.
 
@@ -964,7 +964,7 @@ The tests are one console program, `pemic_tests`. It needs neither Qt nor any ot
 | `test_simulator.cpp` | the simulator in its own thread: commands, events, changes by hand |
 | `test_history.cpp` | steps back: after each the computer must be exactly as it was |
 | `test_origin.cpp` | the answers to "Why does it hold this value?" |
-| `test_help.cpp` | the programs from Help and from the textbook are really performed, so the examples cannot become wrong |
+| `test_help.cpp` | the programs from Help and from the Beginner's Guide are really performed, so the examples cannot become wrong |
 
 **A test instead of the window.** The simulator does not know who stands at the other end of the channel. In the window it is `RunController`, and in the tests it is a small
 class `Remote`: it puts commands into the same queue and looks at the events that come back. So most of what the buttons do is tested without a
@@ -1072,7 +1072,7 @@ Help, `command-xor.html`, a link to it in the contents, and the new number of in
 
 ## Appendix. Details of the simulated computer
 
-The textbook leaves these out, but a programmer who reads the code will meet them.
+The Beginner's Guide leaves these out, but a programmer who reads the code will meet them.
 
 **What is done on every tick:**
 

@@ -1,10 +1,10 @@
 # Learn PEMIC step by step
 
-This textbook is for a person who knows a little programming and has never looked inside a computer. You will learn how a
+This guide is for a person who knows a little programming and has never looked inside a computer. You will learn how a
 computer is built and what language it understands, run a program, watch every number travel inside the machine, and
 then write programs of your own.
 
-**[Download this textbook as PDF](guide.pdf)** to read it offline.
+**[Download this guide as PDF](guide.pdf)** to read it offline.
 
 **[Part 1. The computer](#part-1-the-computer)**
 
